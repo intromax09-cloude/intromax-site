@@ -365,6 +365,18 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   .review-tags{display:flex;gap:8px;flex-wrap:wrap;}
   .reviews-cta{text-align:center;margin-top:34px;}
   .reviews-cta .hint{display:block;font-size:12.5px;color:var(--text-dim);margin-top:12px;}
+  /* відгуки з форми: переноси рядків і дуже довгі слова не розпирають картку */
+  .reviews-scroller .review-card{min-width:0;}
+  .reviews-scroller .review-text{white-space:pre-line;overflow-wrap:anywhere;}
+  .review-card .review-name{overflow-wrap:anywhere;}
+  .review-tags .tag{max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+  /* довгий відгук згортається, щоб одна картка не розтягувала весь ряд */
+  .review-body{flex:1;}
+  .review-body .review-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;line-clamp:8;overflow:hidden;}
+  .review-card.open .review-text{display:block;}
+  .review-more{margin-top:10px;padding:4px 0;background:none;border:none;color:var(--amber);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .review-more:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  @media (max-width:760px){ .review-body .review-text{-webkit-line-clamp:10;line-clamp:10;} }
 
   /* ---------- REVIEW MODAL ---------- */
   html.modal-lock,html.modal-lock body{overflow:hidden;}
@@ -2511,7 +2523,7 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
       </details>
       <details>
         <summary>Чи є у вас кейси й відгуки?</summary>
-        <div class="ans"><p>Intromax тільки починає роботу з клієнтами, тому відгуків поки мало, і вигадувати їх ми не будемо. Замість них є те, що можна перевірити просто зараз: здані клієнтам проєкти й наші власні розробки з повним технічним розбором у розділі «Кейси», бот у Direct і прозорий прайс.</p></div>
+        <div class="ans"><p>Так. Відгуки замовників зібрані в розділі «Відгуки»: частину залишено на Freelancehunt, нові надходять із форми на сайті. Здані клієнтам проєкти й наші власні розробки з технічним розбором дивіться в розділі «Кейси», а ще перевірте бота в Direct і прозорий прайс.</p></div>
       </details>
       <details>
         <summary>Як відбувається оплата?</summary>
@@ -2559,8 +2571,8 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
     <div id="reviews-body">
       <div class="reviews-empty bloom">
         <div class="icon">💬</div>
-        <h3>Тут з'являться перші відгуки</h3>
-        <p>Intromax тільки починає роботу з клієнтами. Вигадувати відгуки не будемо — з'являться справжні, одразу опублікуємо тут.</p>
+        <h3>Поділіться враженнями</h3>
+        <p>Працювали з нами? Залиште відгук: ми перевіримо його й опублікуємо тут.</p>
         <button type="button" class="btn btn-ghost" data-open-review style="margin-top:22px;">Залишити відгук</button>
       </div>
     </div>
@@ -2751,52 +2763,30 @@ window.IMX_MONEY = function(usd){
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0\u0433\u0440\u043d';
 };
 </script>
+<script src="/reviews-data.js"></script>
 <script>
 /* ===========================================================================
    ВІДГУКИ
    ---------------------------------------------------------------------------
-   Як додати відгук:
-   1. Відгук надходить вам у Telegram (Cloudflare Pages Function /api/review).
-   2. Перевірили → додали новий об'єкт ПЕРШИМ у масив REVIEWS нижче.
-   3. Задеплоїли сайт. Усе.
+   Список складається з двох джерел, новіші зверху:
+   1. /reviews-data.js (window.IMX_REVIEWS) — відгуки з Freelancehunt, показуються одразу.
+      service там — обʼєкт {uk, en, ru}; тексти не перекладаються.
+   2. GET /api/reviews — відгуки з форми сайту, опубліковані кнопкою в Telegram
+      (functions/_lib/reviews.js); додаються після завантаження. Помилка API розділ не ламає.
+   Новий відгук зʼявляється без правки коду й деплою.
+   Порожній список = розділ і посилання на нього приховані.
 
-   Порожній масив = на сайті блок «тут з'являться перші відгуки».
-
-   name     — ім'я, як підписати                     (обов'язково)
-   handle   — '@нік' в Instagram/Telegram або ''
-   niche    — ніша й місто або ''  — напр. 'бьюті-студія, Київ'
-   service  — що робили            — напр. 'Instagram-бот'
-   timeline — за який час зробили  — напр. 'запуск за 3 дні'
-   rating   — 1..5
-   date     — 'РРРР-ММ-ДД'
-   text     — текст відгуку
+   Поля: name, handle ('@нік' або ''), service, timeline, rating 1..5, date 'РРРР-ММ-ДД', text, source.
 =========================================================================== */
 (function(){
-  var REVIEWS = [
-    {
-      name:'Yuliia M.',
-      niche:'замовниця Freelancehunt, ресторан',
-      service:'доробка сайту на Framer',
-      rating:5,
-      date:'2026-10-06',
-      text:'Дуже задоволена роботою! Усе було виконано максимально точно відповідно до моїх побажань і технічного завдання. Якщо щось було незрозуміло — завжди уточнював, а в моментах, де я сама не дуже розбиралась, пропонував кращі й більш професійні рішення, додаткові функції та ідеї, про які я навіть не знала. Працює дуже швидко, якісно, завжди на зв’язку та оперативно дає зворотний зв’язок. Дуже вдячна за роботу і точно буду звертатися з наступними проєктами!'
-    },
-    // {
-    //   name:'Вікторія',
-    //   handle:'@muse__viktoria',
-    //   niche:'бьюті-студія, Київ',
-    //   service:'Instagram-бот',
-    //   timeline:'запуск за 3 дні',
-    //   rating:5,
-    //   date:'2026-09-02',
-    //   text:'Раніше на «скільки коштує» відповідала по тридцять разів на день, часто вже вночі. Тепер бот закриває це сам, а мені лишаються тільки записи.'
-    // },
-  ];
+  var LANG = (document.documentElement.lang || 'uk').slice(0, 2);
+  var REVIEWS = merge(window.IMX_REVIEWS, []);
 
   var DIRECT_URL = 'https://ig.me/m/intromax.tech';
 
-  /* Cloudflare Pages -> /api/review (функція шле відгук у Telegram). */
+  /* Cloudflare Pages Functions: прийняти відгук і віддати опубліковані */
   var REVIEW_ENDPOINT = '/api/review';
+  var REVIEWS_URL = '/api/reviews';
 
   var MONTHS = ['січня','лютого','березня','квітня','травня','червня',
                 'липня','серпня','вересня','жовтня','листопада','грудня'];
@@ -2806,7 +2796,16 @@ window.IMX_MONEY = function(usd){
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
       .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
+  function valid(rv){
+    return !!(rv && typeof rv.name === 'string' && rv.name && typeof rv.text === 'string' && rv.text && rv.rating >= 1 && rv.rating <= 5);
+  }
+  /* відгуки з сервера стоять першими: за однакової дати вони новіші (сортування стабільне) */
+  function merge(base, fresh){
+    return [].concat(fresh || [], base || []).filter(valid)
+      .sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
+  }
   function plural(n, one, few, many){
+    if(LANG === 'en') return n === 1 ? one : many;
     var d = n % 10, h = n % 100;
     if(d === 1 && h !== 11) return one;
     if(d >= 2 && d <= 4 && (h < 12 || h > 14)) return few;
@@ -2830,17 +2829,23 @@ window.IMX_MONEY = function(usd){
   }
 
   /* ---------- витрина ---------- */
+  function serviceName(s){
+    if(s && typeof s === 'object') return s[LANG] || s.uk || '';
+    return s || '';
+  }
   function cardHtml(rv){
-    var sub = [rv.handle, rv.niche].filter(Boolean).map(esc).join(' · ');
-    var tags = [rv.service, rv.timeline].filter(Boolean)
+    var from = rv.source === 'freelancehunt' ? 'Відгук із Freelancehunt' : '';
+    var sub = [rv.handle, from].filter(Boolean).map(esc).join(' · ');
+    var tags = [serviceName(rv.service), rv.timeline].filter(Boolean)
       .map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('');
-    var initial = esc((rv.name || '?').trim().charAt(0).toUpperCase());
+    var initial = esc(String.fromCodePoint(rv.name.trim().codePointAt(0) || 63).toUpperCase());
     return '' +
       '<article class="review-card">' +
         '<div class="review-card-top">' + starsRow(rv.rating) +
           '<span class="review-date">' + esc(fmtDate(rv.date)) + '</span>' +
         '</div>' +
-        '<p class="review-text">' + esc(rv.text) + '</p>' +
+        '<div class="review-body"><p class="review-text">' + esc(rv.text) + '</p>' +
+          '<button type="button" class="review-more" aria-expanded="false" hidden>Читати повністю</button></div>' +
         '<div class="review-foot">' +
           '<div class="review-ava" aria-hidden="true">' + initial + '</div>' +
           '<div class="review-who">' +
@@ -2852,29 +2857,14 @@ window.IMX_MONEY = function(usd){
       '</article>';
   }
 
-  function renderReviews(){
-    var host = document.getElementById('reviews-body');
-    if(!host) return;
-    if(!REVIEWS.length){
-      /* відгуків ще немає: розділ і посилання на нього приховані, зʼявляться з першим відгуком */
-      var sec = document.getElementById('reviews');
-      if(sec) sec.hidden = true;
-      [].forEach.call(document.querySelectorAll('a[href="#reviews"],[data-tab="reviews"]'), function(a){ a.hidden = true; });
-      return;
-    }
-
-    var n = REVIEWS.length;
-    var summary = '';
-
-    if(n >= 3){
-      var sum = REVIEWS.reduce(function(a, r){ return a + (Number(r.rating) || 0); }, 0);
-      var avg = (sum / n).toFixed(1).replace('.', ',');
-      summary = '<div class="reviews-summary">' +
-                  '<span class="avg">' + avg + '</span>' + starsRow(sum / n) +
-                  '<span>' + n + ' ' + plural(n, 'відгук', 'відгуки', 'відгуків') + '</span>' +
-                '</div>';
-    }
-
+  var relayout = null, painted = false;
+  /* без жодного відгуку розділ і посилання на нього приховані */
+  function showSection(on){
+    var sec = document.getElementById('reviews');
+    if(sec) sec.hidden = !on;
+    [].forEach.call(document.querySelectorAll('a[href="#reviews"],[data-tab="reviews"]'), function(a){ a.hidden = !on; });
+  }
+  function buildShell(host){
     var arrow = function(dir, label, d){
       return '<button type="button" class="rv-arrow" data-dir="' + dir + '" aria-label="' + label + '">' +
                '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>' +
@@ -2883,15 +2873,14 @@ window.IMX_MONEY = function(usd){
 
     host.innerHTML =
       '<div class="reviews-shell bloom">' +
-        '<div class="reviews-bar">' + summary +
+        '<div class="reviews-bar"><div class="reviews-summary" id="reviews-summary"></div>' +
           '<div class="reviews-nav" id="reviews-nav">' +
             arrow(-1, 'Попередні відгуки', 'M15 5l-7 7 7 7') +
             arrow(1,  'Наступні відгуки',  'M9 5l7 7-7 7') +
           '</div>' +
         '</div>' +
-        '<div class="reviews-scroller' + (n === 1 ? ' solo' : '') + '" id="reviews-scroller" ' +
+        '<div class="reviews-scroller" id="reviews-scroller" ' +
              'tabindex="0" role="region" aria-label="Відгуки клієнтів — гортайте вбік">' +
-          REVIEWS.map(cardHtml).join('') +
         '</div>' +
         '<div class="reviews-progress" id="reviews-progress"><span></span></div>' +
       '</div>' +
@@ -2900,7 +2889,43 @@ window.IMX_MONEY = function(usd){
         '<span class="hint">Працювали з нами? На відгук потрібна одна хвилина.</span>' +
       '</div>';
 
-    wireScroller();
+    /* каркас, створений після першого малювання, спостерігач появи вже не побачить */
+    if(painted) host.firstChild.classList.add('reveal');
+    relayout = wireScroller();
+  }
+  function renderReviews(){
+    var host = document.getElementById('reviews-body');
+    if(!host) return;
+    var n = REVIEWS.length;
+    showSection(n > 0);
+    if(!n){ painted = true; return; }
+    if(!document.getElementById('reviews-scroller')) buildShell(host);
+    painted = true;
+
+    var summary = document.getElementById('reviews-summary');
+    summary.hidden = n < 3;
+    if(n >= 3){
+      var sum = REVIEWS.reduce(function(a, r){ return a + (Number(r.rating) || 0); }, 0);
+      var avg = (sum / n).toFixed(1).replace('.', LANG === 'en' ? '.' : ',');
+      summary.innerHTML = '<span class="avg">' + avg + '</span>' + starsRow(sum / n) +
+                          '<span>' + n + ' ' + plural(n, 'відгук', 'відгуки', 'відгуків') + '</span>';
+    }
+    var sc = document.getElementById('reviews-scroller');
+    sc.classList.toggle('solo', n === 1);
+    sc.innerHTML = REVIEWS.map(cardHtml).join('');
+    sc.scrollTo({left:0, behavior:'instant'});
+    relayout();
+  }
+  function loadReviews(){
+    if(!window.fetch) return;
+    fetch(REVIEWS_URL)
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(data){
+        if(!data || !Array.isArray(data.reviews) || !data.reviews.length) return;
+        REVIEWS = merge(window.IMX_REVIEWS, data.reviews);
+        renderReviews();
+      })
+      .catch(function(){ /* без API лишаються відгуки з файлу */ });
   }
 
   function wireScroller(){
@@ -2939,8 +2964,20 @@ window.IMX_MONEY = function(usd){
       if(!scrollable) sc.classList.add('fill');
       nav.hidden  = !scrollable;
       prog.hidden = !scrollable;
+      /* кнопка потрібна лише там, де текст справді обрізано */
+      [].forEach.call(sc.querySelectorAll('.review-card:not(.open)'), function(card){
+        var t = card.querySelector('.review-text');
+        card.querySelector('.review-more').hidden = t.scrollHeight - t.clientHeight <= 2;
+      });
       update();
     }
+    sc.addEventListener('click', function(e){
+      var b = e.target.closest('.review-more');
+      if(!b) return;
+      var open = b.closest('.review-card').classList.toggle('open');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.textContent = open ? 'Згорнути' : 'Читати повністю';
+    });
 
     arrows.forEach(function(btn){
       btn.addEventListener('click', function(){
@@ -2951,7 +2988,7 @@ window.IMX_MONEY = function(usd){
     sc.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', layout);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
-    layout();
+    return layout;
   }
 
   /* ---------- модалка ---------- */
@@ -2965,7 +3002,7 @@ window.IMX_MONEY = function(usd){
   var starsBox  = document.getElementById('stars-input');
   var lastFocus = null;
 
-  if(!overlay || !form){ renderReviews(); return; }
+  if(!overlay || !form){ renderReviews(); loadReviews(); return; }
 
   /* зірки-перемикачі */
   var STAR_LABELS = ['Погано','Так собі','Нормально','Добре','Чудово'];
@@ -3099,19 +3136,28 @@ window.IMX_MONEY = function(usd){
     submitBtn.textContent = 'Надсилаю…';
     setStatus('', false);
 
+    /* завислий запит обриваємо: повтор безпечний, той самий відгук сервер удруге не заведе */
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctl) ctl.abort(); }, 25000);
+
     fetch(REVIEW_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(new FormData(form)).toString()
+      body: new URLSearchParams(new FormData(form)).toString(),
+      signal: ctl ? ctl.signal : undefined
     })
     .then(function(res){
-      if(!res.ok) throw new Error('HTTP ' + res.status);
+      clearTimeout(timer);
+      if(!res.ok){ var e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
       showDone();
     })
-    .catch(function(){
+    .catch(function(err){
+      clearTimeout(timer);
       submitBtn.disabled = false;
       submitBtn.textContent = 'Надіслати відгук →';
-      setStatus('Не вдалось надіслати — схоже, зв’язок зник.', true, true);
+      setStatus(err && err.status === 429
+        ? 'Сьогодні надійшло забагато відгуків. Надішліть свій у Direct або спробуйте завтра.'
+        : 'Не вдалось надіслати — схоже, зв’язок зник.', true, true);
     });
   });
 
@@ -3154,7 +3200,8 @@ window.IMX_MONEY = function(usd){
     overlay.classList.add('open');
     document.documentElement.classList.add('modal-lock');
     box.setAttribute('tabindex','-1');
-    box.focus(); // читалка озвучує заголовок діалогу, а не кнопку «закрити»
+    box.focus({preventScroll:true}); // читалка озвучує заголовок діалогу, а не кнопку «закрити»
+    overlay.scrollTop = 0;
   }
   function closeModal(){
     overlay.classList.remove('open');
@@ -3185,6 +3232,16 @@ window.IMX_MONEY = function(usd){
   });
 
   renderReviews();
+  loadReviews();
+
+  /* пряме посилання на форму: /?review. Чекаємо, поки заставка відпустить сторінку */
+  if(/[?&]review(?:[=&]|$)/.test(location.search)){
+    var waitIntro = function(){
+      if(document.getElementById('intro') || document.documentElement.classList.contains('intro-lock')) return setTimeout(waitIntro, 150);
+      openModal(null);
+    };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', waitIntro); else waitIntro();
+  }
 })();
 </script>
 <script>
@@ -4159,6 +4216,10 @@ window.IMX_MONEY = function(usd){
       {t:'📂 Кейси на сторінці', go:'scroll', to:'cases'},
       BACK
     ]]; },
+    reviews: function(){ return [['Відгуки замовників зібрані в розділі «Відгуки»: частину залишено на Freelancehunt, нові надходять із форми на сайті.'], [
+      {t:'⭐ Відгуки на сторінці', go:'scroll', to:'reviews', wide:true},
+      LEAD, BACK
+    ]]; },
     faq: function(){ return [['Що нас найчастіше питають:'], [
       {t:'🔑 Пароль від Instagram', go:'f_pass'}, {t:'🚫 Блокування', go:'f_ban'},
       {t:'🤷 Бот не зрозуміє', go:'f_miss'}, {t:'👀 Демо до оплати', go:'f_demo'},
@@ -4849,7 +4910,8 @@ window.IMX_MONEY = function(usd){
     ['f_pass', /парол|password/i],
     ['f_ban', /блок|бан(ят|ять|и|ы)?(\s|$|\?)|\bban|block|заблок/i],
     ['demo', /демо|demo|спробу|попробо|потестит|протестув|як (це )?працює|как (это )?работает|how (does )?it work|show me/i],
-    ['cases', /кейс|портфол|ваші роботи|ваши работы|приклади робіт|примеры работ|portfolio|\bcase|відгук|отзыв|review/i],
+    ['reviews', /відгук|отзыв|review/i],
+    ['cases', /кейс|портфол|ваші роботи|ваши работы|приклади робіт|примеры работ|portfolio|\bcase/i],
     ['f_time', /строк|термін|срок|як швидко|как быстро|скільки (днів|часу|триває|чекати)|сколько (дней|времени|ждать)|коли буде готов|когда будет готов|how long|deadline/i],
     ['f_pay', /оплат|передоплат|предоплат|аванс|розстрочк|рассрочк|prepay|payment|\bpay\b/i],
     ['f_support', /підтримк|поддержк|супровід|сопровожд|support|maintenance/i],
@@ -4878,7 +4940,8 @@ window.IMX_MONEY = function(usd){
     ['calc', /порахувати посчитать калькулятор комплект набір набор/.source],
     ['quiz', /підібрати підберіть підбери подобрать подберите подбери порадьте посоветуйте/.source],
     ['demo', /демо спробувати попробовать приклад пример/.source],
-    ['cases', /кейси кейсы портфоліо портфолио відгуки отзывы/.source],
+    ['reviews', /відгуки отзывы/.source],
+    ['cases', /кейси кейсы портфоліо портфолио/.source],
     ['f_time', /строки терміни сроки швидко быстро/.source],
     ['f_pay', /оплата передоплата предоплата/.source],
     ['f_support', /підтримка поддержка/.source],
@@ -5021,7 +5084,9 @@ window.IMX_MONEY = function(usd){
         if(r.action === 'lead' && text.length > 20) st.task = text;
         if(TOPICS[r.action]) remember('topic', r.action);
         bubble('in ai', '<span class="who">AI-агент</span>' + esc(r.answer));
-        keyboard(aiButtons(r));
+        var btns = aiButtons(r);
+        if(/відгук|отзыв|review/i.test(text)) btns = [{t:'⭐ Відгуки на сторінці', go:'scroll', to:'reviews', wide:true}].concat(btns);
+        keyboard(btns);
       });
     });
     return q;
