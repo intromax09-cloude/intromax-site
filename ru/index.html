@@ -1679,25 +1679,25 @@
     <div class="cases">
       <article class="case bloom poster" data-kind="own" id="case-finance" style="--s:1.12;--x:.9">
         <div class="case-bar">Telegram Mini App<span>работает</span></div>
-        <div class="case-shot"><img src="/img/work-finance.jpg" alt="Экраны Finance App: главная, история, статистика" width="1200" height="750" loading="lazy" decoding="async"></div>
+        <div class="case-shot"><img src="/img/work-finance.jpg?v=2" alt="Экраны MoneyTrack: главная, история, статистика" width="1200" height="750" loading="lazy" decoding="async"></div>
         <div class="case-body">
           <div class="case-meta">Telegram Mini App · финансы · 2026</div>
-          <h3>Finance App</h3>
+          <h3>MoneyTrack</h3>
           <p>Учёт личных и бизнес-финансов прямо в Telegram. Запись одним сообщением «кофе 85», статистика и бюджеты, общие кошельки, синхронизация с Monobank и ИИ, который читает чеки.</p>
           <div class="case-num"><b>20</b><span>языков интерфейса, включая арабский и фарси справа налево</span></div>
           <div class="case-tags"><i>Next.js</i><i>Supabase</i><i>Telegram Stars</i><i>ИИ</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
-          <div class="cm-phones"><img src="/img/work-finance-1.jpg" alt="Экраны Finance App: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-2.jpg" alt="Экраны Finance App: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-3.jpg" alt="Экраны Finance App: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"></div>
+          <div class="cm-phones"><img src="/img/work-finance-1.jpg" alt="Экраны MoneyTrack: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-2.jpg" alt="Экраны MoneyTrack: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-3.jpg" alt="Экраны MoneyTrack: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"></div>
           <div class="cm-text">
             <div class="case-meta">Telegram Mini App · финансы · 2026</div>
-            <h3 class="cm-title">Finance App</h3>
+            <h3 class="cm-title">MoneyTrack</h3>
             <p class="cm-lead">Наш собственный продукт: полноценное приложение учёта денег, которое открывается в Telegram за секунду, без установки и регистрации. Строили его как финтех: строгий дизайн, скорость, защита данных и монетизация с первого дня.</p>
             <div class="cm-facts"><div><b>20</b><span>языков</span></div><div><b>115</b><span>валют</span></div><div><b>22</b><span>таблицы под RLS</span></div><div><b>15 мин</b><span>цикл фоновых задач</span></div></div>
             <div class="cm-block"><h4>Что умеет</h4><ul><li>Запись одним сообщением: «кофе 85», «такси 120 наличкой», «+500$ на приват». Сервер сам определяет сумму, валюту, кошелёк и категорию по словарю на 1500 слов на трёх языках, а выбранную вручную категорию запоминает.</li><li>Главная с балансом, прогнозом на месяц и суммой «можно потратить сегодня»; статистика за месяц и год, тренд за полгода, бюджеты с уведомлениями на 80% и 100%.</li><li>Общие кошельки до пяти участников по ссылке, копилки с целью, регулярные платежи, долги с напоминаниями, инвестиционный портфель с котировками акций и криптовалют.</li><li>Импорт выписок CSV и Excel любого банка: колонки и кодировка определяются автоматически, категории подбираются по описанию и 300 MCC-кодам. Monobank синхронизируется каждый час.</li><li>Бизнес-режим: кошельки проектов, отчёт о прибылях и убытках, движение денег между счетами, налог к уплате.</li><li>ИИ-функции: фото чека становится записью с нужной картой, сложный текст «обед 120 и такси 80 вчера» разбирается на две операции, есть разбор месяца и ответы на вопросы о деньгах. Повторный чек приложение замечает и переспрашивает.</li><li>Отчёты Excel, PDF и CSV за любой период приходят файлом в чат; «Итоги года» карточками для сторис.</li><li>Тарифы Free, Premium и Pro с оплатой Telegram Stars, премиальные темы оформления с металлическим переливом сумм.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Next.js с TypeScript на Vercel; серверные функции работают в том же регионе, что и база, поэтому задержка минимальна.</li><li>PostgreSQL в Supabase: 20 миграций, Row Level Security на каждой таблице, доступ к данным только через сервер. Триггеры базы относят записи к проектам независимо от источника.</li><li>Вход через подписанные данные Telegram, поэтому пароли не нужны. Банковские токены хранятся зашифрованными.</li><li>Первый экран грузится одним запросом, а последнее состояние хранится на телефоне: интерфейс появляется мгновенно, данные обновляются в фоне.</li><li>Фоновая задача каждые 15 минут через pg_cron: регулярные платежи, курсы валют, цены активов, напоминания, синхронизация банков.</li><li>Каждую ночь зашифрованный бэкап базы через GitHub Actions; о сбоях администратор узнаёт в Telegram.</li><li>ИИ-поддержка внутри приложения отвечает по базе знаний, а сложные вопросы передаёт человеку с черновиком ответа. Расходы на ИИ ограничены лимитами на человека и на сутки.</li><li>20 языков с отдельной загрузкой языкового пакета и раскладкой справа налево для арабского и фарси.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Next.js</i><i>TypeScript</i><i>Supabase</i><i>PostgreSQL</i><i>pg_cron</i><i>Vercel</i><i>Telegram Mini Apps</i><i>Bot API</i><i>Telegram Stars</i><i>Monobank API</i><i>GitHub Actions</i></div></div>
-            <div class="cm-actions"><a href="https://t.me/finance_Intro_bot" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть в Telegram ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
+            <div class="cm-actions"><a href="https://t.me/MoneyTrackAppBot" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть в Telegram ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
       </article>
@@ -1774,7 +1774,7 @@
         </div>
       </article>
       <article class="case bloom" data-kind="client" id="case-phyto">
-        <div class="case-bar">fotoanalyzer.com<span>онлайн</span></div>
+        <div class="case-bar">fotoanalyzer.com<span>сдано</span></div>
         <div class="case-shot"><img src="/img/case-fotoanalyzer.jpg" alt="Главная страница fotoanalyzer.com" width="799" height="506" loading="lazy" decoding="async"></div>
         <div class="case-body">
           <div class="case-meta">Веб-сервис · распознавание растений · 2026</div>
@@ -1793,7 +1793,7 @@
             <div class="cm-facts"><div><b>117</b><span>автотестов на сдаче</span></div><div><b>109</b><span>видов в словаре названий</span></div><div><b>6</b><span>дней до запуска</span></div><div><b>UA / EN</b><span>интерфейс</span></div></div>
             <div class="cm-block"><h4>Что сделано</h4><ul><li>Человек загружает фото, сервис через Pl@ntNet API определяет растение и показывает название на украинском; низкая уверенность даёт честное предупреждение.</li><li>Четыре состояния на одной странице, опрос, форма связи с reCAPTCHA v3.</li><li>Журнал запросов с просмотром и выгрузкой в Excel, страница лимитов со сбросом блокировок по IP под паролем.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>FastAPI на VPS заказчика, автозапуск через systemd, SSL и DNS через Cloudflare.</li><li>Защита: проверка файла по сигнатуре, лимит 20 МБ, rate limiting, геолокация по локальной базе.</li><li>Ежедневный бэкап фото и настроек, мониторинг места на диске, документ передачи с доступами и инструкциями.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Python</i><i>FastAPI</i><i>Pl@ntNet API</i><i>reCAPTCHA v3</i><i>systemd</i><i>Cloudflare</i><i>pytest</i></div></div>
-            <div class="cm-actions"><a href="https://fotoanalyzer.com" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть живой сайт ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
+            <div class="cm-actions"><button type="button" class="btn btn-primary btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
       </article>
@@ -1803,8 +1803,8 @@
         <div class="case-body">
           <div class="case-meta">Сайт · ресторан, Италия · 2026</div>
           <h3>DOM Risto Lounge Bar</h3>
-          <p>Сайт итальянского ресторана с кухней, баром и винной картой. Позиции и цены владелица меняет сама, а бронирования приходят в WhatsApp.</p>
-          <div class="case-num"><b>3</b><span>меню в CMS, которые обновляются без разработчика</span></div>
+          <p>Сайт итальянского ресторана с кухней, баром и винной картой. Меню открывается с телефона по QR-коду, а бронирования приходят в WhatsApp.</p>
+          <div class="case-num"><b>3</b><span>раздела меню: кухня, бар и вина</span></div>
           <div class="case-tags"><i>Framer</i><i>CMS</i><i>свой домен</i><i>на итальянском</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
@@ -1813,9 +1813,9 @@
           <div class="cm-text">
             <div class="case-meta">Сайт · ресторан, Италия · 2026</div>
             <h3 class="cm-title">DOM Risto Lounge Bar</h3>
-            <p class="cm-lead">Заказ с Freelancehunt: сайт итальянского ресторана DOM Risto Lounge Bar на собственном домене domlounge.it. Владелица сама обновляет меню, а гости бронируют столик в WhatsApp.</p>
-            <div class="cm-facts"><div><b>175</b><span>позиций меню в CMS</span></div><div><b>3</b><span>раздела меню</span></div><div><b>IT</b><span>язык сайта</span></div></div>
-            <div class="cm-block"><h4>Что сделано</h4><ul><li>Главная и три раздела меню: кухня, бар, вина и шампанское; кнопки «меню», «винная карта» и «забронировать столик» на первом экране.</li><li>QR-код на столы ведёт прямо в меню, OG-картинка для красивых ссылок в мессенджерах.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Framer с CMS: 175 позиций, которые владелица меняет без разработчика; для меню кухни отдельный код-компонент.</li><li>Подключение домена .it, переадресация www, ежечасный мониторинг доступности.</li></ul></div>
+            <p class="cm-lead">Заказ с Freelancehunt: сайт итальянского ресторана DOM Risto Lounge Bar на собственном домене domlounge.it. Гости открывают меню с телефона и бронируют столик в WhatsApp.</p>
+            <div class="cm-facts"><div><b>QR</b><span>меню со стола</span></div><div><b>3</b><span>раздела меню</span></div><div><b>IT</b><span>язык сайта</span></div></div>
+            <div class="cm-block"><h4>Что сделано</h4><ul><li>Главная и три раздела меню: кухня, бар, вина и шампанское; кнопки «меню», «винная карта» и «забронировать столик» на первом экране.</li><li>QR-код на столы ведёт прямо в меню, OG-картинка для красивых ссылок в мессенджерах.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Framer: меню бара и вин собрано в CMS, для меню кухни написали отдельный код-компонент.</li><li>Подключение домена .it, переадресация www, ежечасный мониторинг доступности.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Framer</i><i>CMS</i><i>код-компоненты</i><i>свой домен</i></div></div>
             <div class="cm-actions"><a href="https://domlounge.it" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть живой сайт ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
@@ -3787,16 +3787,15 @@ window.IMX_MONEY = function(usd){
       LEAD, BACK
     ]]; },
     cases: function(){ return [[
-      'Сданные клиентам проекты и наши собственные разработки, все работают.',
-      'Finance App: учёт финансов в Telegram. Запись одним сообщением, статистика, банки, ИИ для чеков, 20 языков.',
+      'Сданные клиентам проекты и наши собственные разработки.',
+      'MoneyTrack: учёт финансов в Telegram. Запись одним сообщением, статистика, банки, ИИ для чеков, 20 языков.',
       'Lavka: маркетплейс с тремя ролями, чатом в реальном времени и аналитикой продавца.',
       'Монитор OLX: находит технику дешевле рынка за 1–2 минуты и считает прибыль сделки.',
       'PhytoAnalyzer AI: человек загружает фото растения и получает его название. Заказчик видит журнал запросов, выгружает его в Excel и ежедневно получает резервную копию. Сдано за 6 дней.',
-      'DOM Risto Lounge Bar: сайт ресторана в Италии. Меню и цены владелица меняет сама, бронирования приходят в WhatsApp.'
+      'DOM Risto Lounge Bar: сайт ресторана в Италии. Меню кухни, бара и вин открывается с телефона, бронирования приходят в WhatsApp.'
     ], [
-      {t:'💰 Finance App', href:'https://t.me/finance_Intro_bot'},
+      {t:'💰 MoneyTrack', href:'https://t.me/MoneyTrackAppBot'},
       {t:'🧺 Lavka', href:'https://lavka-green.vercel.app'},
-      {t:'🌿 fotoanalyzer.com', href:'https://fotoanalyzer.com'},
       {t:'🍷 domlounge.it', href:'https://domlounge.it'},
       {t:'📂 Кейсы на странице', go:'scroll', to:'cases'},
       BACK

@@ -1679,25 +1679,25 @@
     <div class="cases">
       <article class="case bloom poster" data-kind="own" id="case-finance" style="--s:1.12;--x:.9">
         <div class="case-bar">Telegram Mini App<span>running</span></div>
-        <div class="case-shot"><img src="/img/work-finance.jpg" alt="Finance App screens: home, history, statistics" width="1200" height="750" loading="lazy" decoding="async"></div>
+        <div class="case-shot"><img src="/img/work-finance.jpg?v=2" alt="MoneyTrack screens: home, history, statistics" width="1200" height="750" loading="lazy" decoding="async"></div>
         <div class="case-body">
           <div class="case-meta">Telegram Mini App · finance · 2026</div>
-          <h3>Finance App</h3>
+          <h3>MoneyTrack</h3>
           <p>Personal and business finance tracking right inside Telegram. One message like “coffee 85” makes an entry; statistics and budgets, shared wallets, Monobank sync and AI that reads receipts.</p>
           <div class="case-num"><b>20</b><span>interface languages, including right-to-left Arabic and Farsi</span></div>
           <div class="case-tags"><i>Next.js</i><i>Supabase</i><i>Telegram Stars</i><i>AI</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Details<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
-          <div class="cm-phones"><img src="/img/work-finance-1.jpg" alt="Finance App screens: home, history, statistics" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-2.jpg" alt="Finance App screens: home, history, statistics" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-3.jpg" alt="Finance App screens: home, history, statistics" width="585" height="1266" loading="lazy" decoding="async"></div>
+          <div class="cm-phones"><img src="/img/work-finance-1.jpg" alt="MoneyTrack screens: home, history, statistics" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-2.jpg" alt="MoneyTrack screens: home, history, statistics" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-3.jpg" alt="MoneyTrack screens: home, history, statistics" width="585" height="1266" loading="lazy" decoding="async"></div>
           <div class="cm-text">
             <div class="case-meta">Telegram Mini App · finance · 2026</div>
-            <h3 class="cm-title">Finance App</h3>
+            <h3 class="cm-title">MoneyTrack</h3>
             <p class="cm-lead">Our own product: a full money-tracking app that opens inside Telegram in a second, with no install and no sign-up. We built it like fintech: a strict design, speed, data protection and monetization from day one.</p>
             <div class="cm-facts"><div><b>20</b><span>languages</span></div><div><b>115</b><span>currencies</span></div><div><b>22</b><span>tables under RLS</span></div><div><b>15 min</b><span>background job cycle</span></div></div>
             <div class="cm-block"><h4>What it does</h4><ul><li>One message makes an entry: “coffee 85”, “taxi 120 cash”, “+500$ to privat”. The server works out the amount, currency, wallet and category from a 1,500-word dictionary in three languages and remembers any category picked by hand.</li><li>A home screen with the balance, a month forecast and “safe to spend today”; monthly and yearly statistics, a six-month trend, budgets with alerts at 80% and 100%.</li><li>Shared wallets for up to five people via a link, savings goals, recurring payments, debts with reminders and an investment portfolio with stock and crypto quotes.</li><li>CSV and Excel statement import from any bank: columns and encoding are detected automatically, categories come from the description and 300 MCC codes. Monobank syncs every hour.</li><li>Business mode: project wallets, a profit and loss report, cash flow between accounts and tax due.</li><li>AI features: a receipt photo becomes an entry on the right card, a complex text like “lunch 120 and taxi 80 yesterday” becomes two transactions, plus a monthly review and answers to money questions. A duplicate receipt is caught and confirmed.</li><li>Excel, PDF and CSV reports for any period arrive as a file in the chat; “Year in review” cards for stories.</li><li>Free, Premium and Pro plans paid with Telegram Stars, premium themes with metallic shimmer on the numbers.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>Next.js with TypeScript on Vercel; server functions run in the same region as the database to keep latency minimal.</li><li>PostgreSQL on Supabase: 20 migrations, Row Level Security on every table, data access only through the server. Database triggers assign entries to projects whatever their source.</li><li>Sign-in through signed Telegram data, so no passwords are needed. Bank tokens are stored encrypted.</li><li>The first screen loads with a single request and the last state is cached on the phone, so the UI appears instantly while data refreshes in the background.</li><li>A background job every 15 minutes via pg_cron: recurring payments, exchange rates, asset prices, reminders and bank sync.</li><li>A nightly encrypted database backup via GitHub Actions; the admin learns about failures in Telegram.</li><li>In-app AI support answers from a knowledge base and hands complex questions to a person with a draft reply. AI spending is capped per user and per day.</li><li>20 languages with per-language bundle loading and a right-to-left layout for Arabic and Farsi.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Stack</h4><div class="case-tags"><i>Next.js</i><i>TypeScript</i><i>Supabase</i><i>PostgreSQL</i><i>pg_cron</i><i>Vercel</i><i>Telegram Mini Apps</i><i>Bot API</i><i>Telegram Stars</i><i>Monobank API</i><i>GitHub Actions</i></div></div>
-            <div class="cm-actions"><a href="https://t.me/finance_Intro_bot" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Open in Telegram ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">I want a similar project</button></div>
+            <div class="cm-actions"><a href="https://t.me/MoneyTrackAppBot" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Open in Telegram ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">I want a similar project</button></div>
           </div>
         </div>
       </article>
@@ -1774,7 +1774,7 @@
         </div>
       </article>
       <article class="case bloom" data-kind="client" id="case-phyto">
-        <div class="case-bar">fotoanalyzer.com<span>online</span></div>
+        <div class="case-bar">fotoanalyzer.com<span>delivered</span></div>
         <div class="case-shot"><img src="/img/case-fotoanalyzer.jpg" alt="Home page of fotoanalyzer.com" width="799" height="506" loading="lazy" decoding="async"></div>
         <div class="case-body">
           <div class="case-meta">Web service · plant recognition · 2026</div>
@@ -1793,7 +1793,7 @@
             <div class="cm-facts"><div><b>117</b><span>tests at handover</span></div><div><b>109</b><span>species in the name dictionary</span></div><div><b>6</b><span>days to launch</span></div><div><b>UA / EN</b><span>interface</span></div></div>
             <div class="cm-block"><h4>What was built</h4><ul><li>A visitor uploads a photo, the service identifies the plant via the Pl@ntNet API and shows its Ukrainian name; low confidence triggers an honest warning.</li><li>Four states on one page, a survey and a contact form with reCAPTCHA v3.</li><li>A request log with viewing and Excel export, and a password-protected limits page for resetting IP blocks.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>FastAPI on the client’s VPS, autostart via systemd, SSL and DNS via Cloudflare.</li><li>Protection: file signature checks, a 20 MB limit, rate limiting and geolocation from a local database.</li><li>Daily backups of photos and settings, disk space monitoring and a handover document with access details and instructions.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Stack</h4><div class="case-tags"><i>Python</i><i>FastAPI</i><i>Pl@ntNet API</i><i>reCAPTCHA v3</i><i>systemd</i><i>Cloudflare</i><i>pytest</i></div></div>
-            <div class="cm-actions"><a href="https://fotoanalyzer.com" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Open the live site ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">I want a similar project</button></div>
+            <div class="cm-actions"><button type="button" class="btn btn-primary btn-sm" data-lead="unsure">I want a similar project</button></div>
           </div>
         </div>
       </article>
@@ -1803,8 +1803,8 @@
         <div class="case-body">
           <div class="case-meta">Website · restaurant, Italy · 2026</div>
           <h3>DOM Risto Lounge Bar</h3>
-          <p>A website for an Italian restaurant with a kitchen, bar and wine list. The owner edits items and prices herself, and reservations arrive in WhatsApp.</p>
-          <div class="case-num"><b>3</b><span>menus in a CMS, updated without a developer</span></div>
+          <p>A website for an Italian restaurant with a kitchen, bar and wine list. The menu opens on a phone from a QR code, and reservations arrive in WhatsApp.</p>
+          <div class="case-num"><b>3</b><span>menu sections: kitchen, bar and wine</span></div>
           <div class="case-tags"><i>Framer</i><i>CMS</i><i>custom domain</i><i>in Italian</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Details<span class="arr" aria-hidden="true">→</span></button>
         </div>
@@ -1813,9 +1813,9 @@
           <div class="cm-text">
             <div class="case-meta">Website · restaurant, Italy · 2026</div>
             <h3 class="cm-title">DOM Risto Lounge Bar</h3>
-            <p class="cm-lead">A Freelancehunt order: a website for the Italian restaurant DOM Risto Lounge Bar on its own domain, domlounge.it. The owner updates the menu herself and guests book a table on WhatsApp.</p>
-            <div class="cm-facts"><div><b>175</b><span>menu items in the CMS</span></div><div><b>3</b><span>menu sections</span></div><div><b>IT</b><span>site language</span></div></div>
-            <div class="cm-block"><h4>What was built</h4><ul><li>A home page and three menu sections: kitchen, bar, wine and champagne; “menu”, “wine list” and “book a table” buttons on the first screen.</li><li>A table QR code leads straight to the menu, plus an OG image for neat links in messengers.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>Framer with a CMS: 175 items the owner edits without a developer; a separate code component for the kitchen menu.</li><li>Connecting the .it domain, www redirect and hourly uptime monitoring.</li></ul></div>
+            <p class="cm-lead">A Freelancehunt order: a website for the Italian restaurant DOM Risto Lounge Bar on its own domain, domlounge.it. Guests open the menu on their phones and book a table in WhatsApp.</p>
+            <div class="cm-facts"><div><b>QR</b><span>menu at the table</span></div><div><b>3</b><span>menu sections</span></div><div><b>IT</b><span>site language</span></div></div>
+            <div class="cm-block"><h4>What was built</h4><ul><li>A home page and three menu sections: kitchen, bar, wine and champagne; “menu”, “wine list” and “book a table” buttons on the first screen.</li><li>A table QR code leads straight to the menu, plus an OG image for neat links in messengers.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>Framer: the bar and wine menus are built in the CMS, and we wrote a separate code component for the kitchen menu.</li><li>Connecting the .it domain, www redirect and hourly uptime monitoring.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Stack</h4><div class="case-tags"><i>Framer</i><i>CMS</i><i>code components</i><i>custom domain</i></div></div>
             <div class="cm-actions"><a href="https://domlounge.it" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Open the live site ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">I want a similar project</button></div>
           </div>
@@ -3787,16 +3787,15 @@ window.IMX_MONEY = function(usd){
       LEAD, BACK
     ]]; },
     cases: function(){ return [[
-      'Projects delivered to clients and our own products, all of them live.',
-      'Finance App: finance tracking in Telegram. One-message entries, statistics, banks, AI for receipts, 20 languages.',
+      'Projects delivered to clients and our own products.',
+      'MoneyTrack: finance tracking in Telegram. One-message entries, statistics, banks, AI for receipts, 20 languages.',
       'Lavka: a marketplace with three roles, real-time chat and seller analytics.',
       'OLX monitor: finds electronics below market price within 1–2 minutes and calculates the deal profit.',
       'PhytoAnalyzer AI: a person uploads a plant photo and gets its name. The client sees a request log, exports it to Excel and gets a daily backup. Delivered in 6 days.',
-      'DOM Risto Lounge Bar: a website for a restaurant in Italy. The owner edits menus and prices herself, bookings arrive in WhatsApp.'
+      'DOM Risto Lounge Bar: a website for a restaurant in Italy. The kitchen, bar and wine menus open on a phone, and reservations arrive in WhatsApp.'
     ], [
-      {t:'💰 Finance App', href:'https://t.me/finance_Intro_bot'},
+      {t:'💰 MoneyTrack', href:'https://t.me/MoneyTrackAppBot'},
       {t:'🧺 Lavka', href:'https://lavka-green.vercel.app'},
-      {t:'🌿 fotoanalyzer.com', href:'https://fotoanalyzer.com'},
       {t:'🍷 domlounge.it', href:'https://domlounge.it'},
       {t:'📂 Cases on the page', go:'scroll', to:'cases'},
       BACK
