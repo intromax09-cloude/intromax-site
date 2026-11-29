@@ -314,7 +314,7 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   @media (max-width:720px){ .reviews-nav{display:none;} }
 
   .reviews-scroller{
-    display:flex;gap:22px;align-items:stretch;
+    display:flex;gap:22px;align-items:flex-start;
     overflow-x:auto;overflow-y:hidden;
     scroll-snap-type:x mandatory;scroll-behavior:smooth;
     scrollbar-width:none;-ms-overflow-style:none;
@@ -343,9 +343,9 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
 
   .review-card{
     background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);
-    padding:26px;display:flex;flex-direction:column;gap:16px;align-self:stretch;
+    padding:26px;display:flex;flex-direction:column;gap:16px;
   }
-  .review-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .review-card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;}
   .stars{display:inline-flex;gap:2px;}
   .stars svg{width:15px;height:15px;display:block;}
   .stars .on{fill:var(--amber);}
@@ -361,7 +361,7 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   }
   .review-who{min-width:0;}
   .review-name{font-weight:700;font-size:14.5px;display:block;}
-  .review-sub{font-size:12px;color:var(--text-dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .review-sub{font-size:12px;color:var(--text-dim);display:block;overflow-wrap:anywhere;}
   .review-tags{display:flex;gap:8px;flex-wrap:wrap;}
   .reviews-cta{text-align:center;margin-top:34px;}
   .reviews-cta .hint{display:block;font-size:12.5px;color:var(--text-dim);margin-top:12px;}
@@ -374,9 +374,10 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   .review-body{flex:1;}
   .review-body .review-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;line-clamp:8;overflow:hidden;}
   .review-card.open .review-text{display:block;}
-  .review-more{margin-top:10px;padding:4px 0;background:none;border:none;color:var(--amber);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+  .review-more{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:none;color:var(--amber);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
   .review-more:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   @media (max-width:760px){ .review-body .review-text{-webkit-line-clamp:10;line-clamp:10;} }
+  @media (max-width:360px){ .reviews-scroller .review-card{padding:22px 18px;} }
 
   /* ---------- REVIEW MODAL ---------- */
   html.modal-lock,html.modal-lock body{overflow:hidden;}
@@ -393,11 +394,12 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   }
   @media (max-width:520px){ .review-modal{padding:26px 20px;} .review-modal-overlay{padding:14px;} }
   @keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.98);}to{opacity:1;transform:none;}}
-  .review-modal h3{font-family:'Manrope',sans-serif;font-size:20px;margin-bottom:8px;padding-right:30px;}
+  .review-modal h3{font-family:'Manrope',sans-serif;font-size:20px;margin-bottom:8px;padding-right:40px;}
   .review-modal-sub{font-size:13px;color:var(--text-dim);margin-bottom:22px;line-height:1.55;}
   .review-modal-close{
-    position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text-dim);
-    font-size:16px;cursor:pointer;line-height:1;padding:6px;border-radius:8px;
+    position:absolute;top:8px;right:8px;background:none;border:none;color:var(--text-dim);
+    font-size:16px;cursor:pointer;line-height:1;padding:0;border-radius:8px;
+    width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   }
   .review-modal-close:hover{color:var(--text);}
   .review-modal-close:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
@@ -425,15 +427,13 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   .field.invalid input,.field.invalid select,.field.invalid textarea{border-color:#e08a8a;}
   .field .hint{display:block;font-size:11.5px;color:var(--text-dim);margin-top:6px;}
   .field .hint.count{text-align:right;}
-  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  @media (max-width:520px){ .field-row{grid-template-columns:1fr;gap:0;} }
 
   .rating-field{border:none;margin:0 0 18px;padding:0;}
   .rating-field legend{font-size:12.5px;color:var(--text-dim);margin-bottom:8px;padding:0;}
   .rating-field.invalid legend{color:#e08a8a;}
-  .stars-input{display:flex;gap:4px;position:relative;}
+  .stars-input{display:flex;position:relative;margin-left:-8px;}
   .stars-input input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;}
-  .stars-input label{cursor:pointer;line-height:0;padding:3px;border-radius:8px;}
+  .stars-input label{cursor:pointer;line-height:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;}
   .stars-input svg{width:27px;height:27px;fill:var(--line);transition:fill .15s ease,transform .18s cubic-bezier(.34,1.56,.64,1);}
   .stars-input label.on svg{fill:var(--amber);}
   .stars-input label:hover svg{transform:scale(1.14);}
@@ -449,6 +449,10 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   .check input:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .check.invalid{color:#e08a8a;}
   .check.invalid input{border-color:#e08a8a;}
+  .check a{color:var(--amber);text-decoration:underline;text-underline-offset:3px;}
+  .field-error{font-size:13px;line-height:1.5;color:#e08a8a;margin:-8px 0 18px;}
+  /* на телефоні поле з шрифтом менше 16 px змушує браузер наближати сторінку */
+  @media (max-width:700px){ #review-form .field input,#review-form .field select,#review-form .field textarea{font-size:16px;} }
 
   #submit-review-btn{width:100%;justify-content:center;}
   #submit-review-btn[disabled]{opacity:.55;cursor:default;transform:none;}
@@ -2628,45 +2632,36 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
           <span class="hint">Покажемо поруч із відгуком — так видно, що він від живої людини.</span>
         </label>
 
-        <div class="field-row">
-          <label class="field" for="rv-service">Що робили
-            <select id="rv-service" name="service">
-              <optgroup label="Боти">
-                <option>Бот у Direct</option>
-                <option>Telegram-бот</option>
-                <option>AI-агент</option>
-                <option>Telegram Mini App</option>
-              </optgroup>
-              <optgroup label="Сайти">
-                <option>Сайт-візитка</option>
-                <option>Розширений сайт або магазин</option>
-              </optgroup>
-              <optgroup label="Заявки та CRM">
-                <option>CRM / дошка заявок</option>
-                <option>Сайт + CRM</option>
-                <option>Автоматизація процесів (n8n)</option>
-              </optgroup>
-              <optgroup label="Пакети">
-                <option>Аудит Instagram і сайту</option>
-                <option>Пакет «Старт»</option>
-                <option>Пакет «Сайт + панель заявок»</option>
-                <option>Пакет «Система»</option>
-              </optgroup>
-              <optgroup label="Інше">
-                <option>Підтримка готового рішення</option>
-                <option>Інше</option>
-              </optgroup>
-            </select>
-          </label>
-          <label class="field" for="rv-timeline">За який час запустили
-            <select id="rv-timeline" name="timeline">
-              <option>1–2 дні</option>
-              <option>3–5 днів</option>
-              <option>до тижня</option>
-              <option>більше тижня</option>
-            </select>
-          </label>
-        </div>
+        <label class="field" for="rv-service">Що робили
+          <select id="rv-service" name="service">
+            <option value="" selected>Не вказувати</option>
+            <optgroup label="Боти">
+              <option>Бот у Direct</option>
+              <option>Telegram-бот</option>
+              <option>AI-агент</option>
+              <option>Telegram Mini App</option>
+            </optgroup>
+            <optgroup label="Сайти">
+              <option>Сайт-візитка</option>
+              <option>Розширений сайт або магазин</option>
+            </optgroup>
+            <optgroup label="Заявки та CRM">
+              <option>CRM / дошка заявок</option>
+              <option>Сайт + CRM</option>
+              <option>Автоматизація процесів (n8n)</option>
+            </optgroup>
+            <optgroup label="Пакети">
+              <option>Аудит Instagram і сайту</option>
+              <option>Пакет «Старт»</option>
+              <option>Пакет «Сайт + панель заявок»</option>
+              <option>Пакет «Система»</option>
+            </optgroup>
+            <optgroup label="Інше">
+              <option>Підтримка готового рішення</option>
+              <option>Інше</option>
+            </optgroup>
+          </select>
+        </label>
 
         <label class="field" for="rv-service-other" id="rv-other-wrap" hidden>Що саме замовляли <span class="req">*</span>
           <input type="text" id="rv-service-other" name="service_other" maxlength="80" placeholder="Напишіть своїми словами">
@@ -2680,7 +2675,7 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
 
         <label class="check" id="rv-consent-wrap">
           <input type="checkbox" id="rv-consent" name="consent" value="так">
-          <span>Дозволяю опублікувати цей відгук та моє ім'я на сайті Intromax.</span>
+          <span>Дозволяю опублікувати цей відгук та моє ім'я на сайті Intromax. <a href="/privacy" target="_blank" rel="noopener">Політика конфіденційності</a></span>
         </label>
 
         <button type="submit" class="btn btn-primary" id="submit-review-btn">Надіслати відгук →</button>
@@ -2763,7 +2758,7 @@ window.IMX_MONEY = function(usd){
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0\u0433\u0440\u043d';
 };
 </script>
-<script src="/reviews-data.js"></script>
+<script src="/reviews-data.js?v=20261129"></script>
 <script>
 /* ===========================================================================
    ВІДГУКИ
@@ -2774,9 +2769,10 @@ window.IMX_MONEY = function(usd){
    2. GET /api/reviews — відгуки з форми сайту, опубліковані кнопкою в Telegram
       (functions/_lib/reviews.js); додаються після завантаження. Помилка API розділ не ламає.
    Новий відгук зʼявляється без правки коду й деплою.
+   Після правки reviews-data.js змінити ?v= у тегу script, інакше браузер візьме стару копію.
    Порожній список = розділ і посилання на нього приховані.
 
-   Поля: name, handle ('@нік' або ''), service, timeline, rating 1..5, date 'РРРР-ММ-ДД', text, source.
+   Поля: name, handle ('@нік' або ''), service, rating 1..5, date 'РРРР-ММ-ДД', text, source.
 =========================================================================== */
 (function(){
   var LANG = (document.documentElement.lang || 'uk').slice(0, 2);
@@ -2795,6 +2791,13 @@ window.IMX_MONEY = function(usd){
     return String(s == null ? '' : s)
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
       .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  /* текст і однорядкові поля чистимо так само, як сервер: довжина тут і там рахується однаково */
+  function cleanLine(v){
+    return String(v || '').replace(/[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function cleanText(v){
+    return String(v || '').replace(/\r\n?|[\p{Zl}\p{Zp}]/gu, '\n').replace(/(?:(?!\n)[\p{Cc}\p{Bidi_Control}])+/gu, ' ').replace(/\n{3,}/g, '\n\n').trim();
   }
   function valid(rv){
     return !!(rv && typeof rv.name === 'string' && rv.name && typeof rv.text === 'string' && rv.text && rv.rating >= 1 && rv.rating <= 5);
@@ -2836,8 +2839,8 @@ window.IMX_MONEY = function(usd){
   function cardHtml(rv){
     var from = rv.source === 'freelancehunt' ? 'Відгук із Freelancehunt' : '';
     var sub = [rv.handle, from].filter(Boolean).map(esc).join(' · ');
-    var tags = [serviceName(rv.service), rv.timeline].filter(Boolean)
-      .map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('');
+    var service = serviceName(rv.service);
+    var tags = service ? '<span class="tag">' + esc(service) + '</span>' : '';
     var initial = esc(String.fromCodePoint(rv.name.trim().codePointAt(0) || 63).toUpperCase());
     return '' +
       '<article class="review-card">' +
@@ -3001,6 +3004,7 @@ window.IMX_MONEY = function(usd){
   var submitBtn = document.getElementById('submit-review-btn');
   var starsBox  = document.getElementById('stars-input');
   var lastFocus = null;
+  var unseenDone = false;
 
   if(!overlay || !form){ renderReviews(); loadReviews(); return; }
 
@@ -3056,9 +3060,26 @@ window.IMX_MONEY = function(usd){
 
   /* валідація */
   function markInvalid(el){ if(el) el.classList.add('invalid'); }
-  function clearInvalid(el){ if(el) el.classList.remove('invalid'); }
+  function clearInvalid(el){
+    if(!el) return;
+    el.classList.remove('invalid');
+    var note = el.nextElementSibling;
+    if(note && note.classList.contains('field-error')) note.remove();
+  }
+  function showProblem(p){
+    var wrap = p.el && p.el.closest('.field, .check, .rating-field');
+    if(!wrap){ setStatus(p.msg, true); return; }
+    setStatus('', false);
+    var note = document.createElement('div');
+    note.className = 'field-error';
+    note.setAttribute('role', 'alert');
+    note.textContent = p.msg;
+    wrap.insertAdjacentElement('afterend', note);
+    p.el.focus({preventScroll:true});
+    wrap.scrollIntoView({block:'center'});
+  }
   form.addEventListener('input', function(e){
-    var w = e.target.closest('.field, .check');
+    var w = e.target.closest('.field, .check, .rating-field');
     if(w) clearInvalid(w);
     if(statusEl.classList.contains('err')) setStatus('', false);
   });
@@ -3075,6 +3096,7 @@ window.IMX_MONEY = function(usd){
       statusEl.appendChild(document.createElement('br'));
       statusEl.appendChild(b);
     }
+    if(isError) statusEl.scrollIntoView({block:'nearest'});
   }
 
   function validate(){
@@ -3086,15 +3108,15 @@ window.IMX_MONEY = function(usd){
       markInvalid(document.getElementById('rating-field'));
       problems.push({ el: document.getElementById('rv-star-5'), msg: 'Поставте, будь ласка, оцінку.' });
     }
-    if(!nameEl.value.trim()){
+    if(!cleanLine(nameEl.value)){
       markInvalid(nameEl.closest('.field'));
       problems.push({ el: nameEl, msg: 'Вкажіть ім’я — як вас підписати.' });
     }
-    if(textEl.value.trim().length < 10){
+    if(cleanText(textEl.value).length < 10){
       markInvalid(textEl.closest('.field'));
       problems.push({ el: textEl, msg: 'Напишіть хоча б одне речення — так відгук буде корисним.' });
     }
-    if(otherWrap && !otherWrap.hidden && !otherInput.value.trim()){
+    if(otherWrap && !otherWrap.hidden && !cleanLine(otherInput.value)){
       markInvalid(otherWrap);
       problems.push({ el: otherInput, msg: 'Напишіть, що саме замовляли.' });
     }
@@ -3107,11 +3129,11 @@ window.IMX_MONEY = function(usd){
 
   function copyToDirect(){
     var data = new FormData(form);
+    var what = data.get('service_other') || data.get('service');
     var msg = 'Відгук про Intromax\n\n' +
               'Ім’я: ' + (data.get('name') || '—') + '\n' +
               'Оцінка: ' + (data.get('rating') || '—') + '/5\n' +
-              'Що робили: ' + (data.get('service_other') || data.get('service') || '—') + '\n' +
-              'За який час: ' + (data.get('timeline') || '—') + '\n\n' +
+              (what ? 'Що робили: ' + what + '\n' : '') + '\n' +
               (data.get('text') || '');
     function go(){ window.open(DIRECT_URL, '_blank', 'noopener'); }
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -3127,8 +3149,7 @@ window.IMX_MONEY = function(usd){
 
     var problems = validate();
     if(problems.length){
-      setStatus(problems[0].msg, true);
-      if(problems[0].el) problems[0].el.focus();
+      showProblem(problems[0]);
       return;
     }
 
@@ -3155,9 +3176,10 @@ window.IMX_MONEY = function(usd){
       clearTimeout(timer);
       submitBtn.disabled = false;
       submitBtn.textContent = 'Надіслати відгук →';
-      setStatus(err && err.status === 429
-        ? 'Сьогодні надійшло забагато відгуків. Надішліть свій у Direct або спробуйте завтра.'
-        : 'Не вдалось надіслати — схоже, зв’язок зник.', true, true);
+      var msg = 'Не вдалось надіслати — схоже, зв’язок зник.';
+      if(err && err.status) msg = 'Не вдалось надіслати. Спробуйте ще раз за хвилину.';
+      if(err && err.status === 429) msg = 'Сьогодні надійшло забагато відгуків. Надішліть свій у Direct або спробуйте завтра.';
+      setStatus(msg, true, true);
     });
   });
 
@@ -3171,7 +3193,8 @@ window.IMX_MONEY = function(usd){
     submitBtn.disabled = false;
     submitBtn.textContent = 'Надіслати відгук →';
     setStatus('', false);
-    document.getElementById('done-close-btn').focus();
+    if(overlay.classList.contains('open')) document.getElementById('done-close-btn').focus();
+    else unseenDone = true;
   }
 
   /* відкрити / закрити */
@@ -3195,13 +3218,15 @@ window.IMX_MONEY = function(usd){
 
   function openModal(trigger){
     lastFocus = trigger || document.activeElement;
-    formPane.hidden = false;
-    donePane.hidden = true;
+    formPane.hidden = unseenDone;
+    donePane.hidden = !unseenDone;
+    unseenDone = false;
     overlay.classList.add('open');
     document.documentElement.classList.add('modal-lock');
     box.setAttribute('tabindex','-1');
     box.focus({preventScroll:true}); // читалка озвучує заголовок діалогу, а не кнопку «закрити»
     overlay.scrollTop = 0;
+    if(statusEl.classList.contains('err')) statusEl.scrollIntoView({block:'nearest'});
   }
   function closeModal(){
     overlay.classList.remove('open');
@@ -3233,6 +3258,8 @@ window.IMX_MONEY = function(usd){
 
   renderReviews();
   loadReviews();
+
+  window.IMX_REVIEW_FORM = function(){ openModal(null); };
 
   /* пряме посилання на форму: /?review. Чекаємо, поки заставка відпустить сторінку */
   if(/[?&]review(?:[=&]|$)/.test(location.search)){
@@ -4218,6 +4245,7 @@ window.IMX_MONEY = function(usd){
     ]]; },
     reviews: function(){ return [['Відгуки замовників зібрані в розділі «Відгуки»: частину залишено на Freelancehunt, нові надходять із форми на сайті.'], [
       {t:'⭐ Відгуки на сторінці', go:'scroll', to:'reviews', wide:true},
+      {t:'📝 Залишити відгук', go:'review', wide:true},
       LEAD, BACK
     ]]; },
     faq: function(){ return [['Що нас найчастіше питають:'], [
@@ -4376,6 +4404,10 @@ window.IMX_MONEY = function(usd){
     if(key === 'pass'){ st.task = st.pending; st.topic = st.topic || 'Повідомлення в чаті'; st.brief = 'light'; return nextStep(); }
     if(key === 'contact'){ st.contact = ''; return nextStep(); }
     if(key === 'resend' || key === 'send') return send();
+    if(key === 'review'){
+      if(window.IMX_REVIEW_FORM) window.IMX_REVIEW_FORM();
+      return bot(['Відкрив форму відгуку.'], [BACK]);
+    }
     if(key === 'scroll'){
       scrollToId(b.to);
       return bot(['Відкрив на сторінці. Повертайтесь, якщо залишаться питання.'], [BACK]);
@@ -5085,7 +5117,7 @@ window.IMX_MONEY = function(usd){
         if(TOPICS[r.action]) remember('topic', r.action);
         bubble('in ai', '<span class="who">AI-агент</span>' + esc(r.answer));
         var btns = aiButtons(r);
-        if(/відгук|отзыв|review/i.test(text)) btns = [{t:'⭐ Відгуки на сторінці', go:'scroll', to:'reviews', wide:true}].concat(btns);
+        if(/відгук|отзыв|review/i.test(text)) btns = [{t:'⭐ Відгуки на сторінці', go:'scroll', to:'reviews', wide:true}, {t:'📝 Залишити відгук', go:'review', wide:true}].concat(btns);
         keyboard(btns);
       });
     });

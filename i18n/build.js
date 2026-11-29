@@ -69,8 +69,8 @@ function localizeIndex(html, lang){
   s = s.split(cur).join(cur + ' aria-current="page"');
   // JSON-LD: адреса сторінки
   rep(`"url":"${SITE}/",`, `"url":"${SITE}/${L.dir}/",`);
-  // посилання на політику конфіденційності (футер і згоди у формі та чаті) — на мовну версію
-  rep('href="/privacy"', `href="/${L.dir}/privacy"`, 3);
+  // посилання на політику конфіденційності (футер і згоди у формах та чаті) — на мовну версію
+  rep('href="/privacy"', `href="/${L.dir}/privacy"`, 4);
   // ціни: українська версія в гривні, en/ і ru/ — у доларах (правило й курс — i18n/currency.js)
   s = currency.offersToUsd(currency.toUsd(s, lang));
   return s;

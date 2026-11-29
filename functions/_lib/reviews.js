@@ -3,7 +3,7 @@
  * і надсилає картку в робочий чат із кнопками «Опублікувати» / «Відхилити» (обробляє /api/tg).
  * Опубліковані віддає GET /api/reviews. «Відхилити» й «Сховати» видаляють рядок.
  * Таблиці створюються звідси (CREATE TABLE IF NOT EXISTS), ручна міграція не потрібна:
- *   review     — відгуки: status 'new' | 'pub'; dup — відбиток імені й тексту (повтор не створює дубль);
+ *   review     — відгуки: status 'new' | 'pub'; dup — відбиток імені, тексту, оцінки й послуги (повтор не створює дубль);
  *                mid — картка в Telegram (NULL, доки не дійшла: тоді її досилає /api/tick);
  *   review_use — добові лічильники від спаму: k = 'ip:<хеш>' | 'all' | 'capped'; живуть 3 доби.
  * Без бази або коли вона не відповідає, відгук однаково йде в Telegram текстом, без кнопок.
@@ -16,6 +16,7 @@ const KEEP_USE_MS = 3 * 86400 * 1000;
 const SEND_TIMEOUT_MS = 8000;
 const RETRY_MS = 700;
 
+/* timeline: поля у формі вже немає; значення зі старої копії сторінки приймаємо, але ніде не показуємо */
 export const MAX = { name: 60, contact: 60, service: 80, timeline: 40, textMin: 10, text: 600 };
 
 const TABLES = [
@@ -64,11 +65,16 @@ export function validate(get) {
   return { review: { rating: Number(rating), name, contact, service: other || chosen, timeline, text } };
 }
 
-/* на сайт виходить тільки нік Instagram чи Telegram: телефон або пошта, вписані в це поле, лишаються в картці */
+/* вписане без «@» і з таким закінченням — адреса сайту, а не нік (@nails.ua із «@» лишається ніком) */
+const DOMAIN = /\.(?:com|net|org|info|biz|ua|ru|by|pl|de|eu|uk|us|io|co|me|app|dev|pro|site|online|shop|store|website|space|top|xyz|club|life|art|studio|salon|beauty|kyiv|lviv)$/i;
+
+/* на сайт виходить тільки нік Instagram чи Telegram: телефон, пошта або сайт, вписані в це поле, лишаються в картці */
 export function publicHandle(contact) {
   const s = String(contact || '').trim();
   const link = s.match(/^(?:https?:\/\/)?(?:www\.)?(?:instagram\.com|t\.me|telegram\.me)\/@?([A-Za-z0-9._]{3,32})\/?(?:\?\S*)?$/i);
-  const nick = link || s.match(/^@?([A-Za-z0-9._]{3,32})$/);
+  const bare = s.match(/^(@?)([A-Za-z0-9._]{3,32})$/);
+  if (!link && bare && !bare[1] && (DOMAIN.test(bare[2]) || /^www\./i.test(bare[2]))) return '';
+  const nick = link || (bare && [bare[0], bare[2]]);
   return nick && /[A-Za-z]/.test(nick[1]) ? '@' + nick[1] : '';
 }
 
@@ -81,9 +87,11 @@ export function cardText(rv, note) {
     '<b>Оцінка:</b> ' + escapeHtml(rv.rating) + ' з 5',
     '<b>Ім’я:</b> ' + escapeHtml(rv.name)
   ];
-  if (rv.contact) lines.push('<b>Контакт:</b> ' + escapeHtml(rv.contact) + (handle ? '' : ' <i>(на сайті не покажемо: це не нік)</i>'));
+  if (rv.contact) {
+    lines.push('<b>Контакт:</b> ' + escapeHtml(rv.contact));
+    lines.push(handle ? '<b>З контакту на сайт вийде:</b> ' + escapeHtml(handle) : '<b>З контакту на сайт не вийде нічого</b> <i>(це не нік Instagram чи Telegram)</i>');
+  }
   if (rv.service) lines.push('<b>Що робили:</b> ' + escapeHtml(rv.service));
-  if (rv.timeline) lines.push('<b>За який час:</b> ' + escapeHtml(rv.timeline));
   lines.push('<b>Згода на публікацію:</b> так', '', '<b>Відгук:</b>', escapeHtml(rv.text));
   if (note) lines.push('', note);
   return lines.join('\n');
@@ -171,7 +179,7 @@ function newRid() {
 async function store(env, request, rv, now) {
   const db = env.DB;
   await ensure(db);
-  const dup = (await sha256(rv.name + '\n' + rv.text)).slice(0, 32);
+  const dup = (await sha256([rv.name, rv.text, rv.rating, rv.service].join('\n'))).slice(0, 32);
   const find = () => db.prepare('SELECT * FROM review WHERE dup=?').bind(dup).first();
 
   const known = await find();
