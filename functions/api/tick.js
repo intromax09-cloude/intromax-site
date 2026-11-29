@@ -5,12 +5,14 @@
  * ).
  * Що робить: один раз на тиждень переконується, що вебхук бота зареєстровано; перебирає
  * нагадування rem:* у KV; ті, до яких лишилась година або менше, надсилає клієнту (якщо він
- * натиснув Start у боті) і нам у робочий чат, після чого видаляє. Також чистить старі розмови живого чату (D1). Без ключа: виклик нічого
- * не змінює, крім надсилання вже належних нагадувань, тому зловживати ним нема чим.
+ * натиснув Start у боті) і нам у робочий чат, після чого видаляє. Також чистить старі розмови живого чату (D1)
+ * і досилає картки відгуків, що не дійшли. Без ключа: виклик нічого
+ * не змінює, крім надсилання вже належних нагадувань і карток, тому зловживати ним нема чим.
  */
 import { webhookSecret, send, escapeHtml, dueAt, minutesLeft, kyivTime, STALE_MS } from '../_lib/rem.js';
 import { tg } from '../_lib/rem.js';
 import { purge } from '../_lib/chat.js';
+import { reviewsTick } from '../_lib/reviews.js';
 
 export async function onRequestGet({ request, env }) {
   if (!env.TG_TOKEN || !env.TG_CHAT_ID || !env.REM) return new Response('Not configured', { status: 500 });
@@ -56,6 +58,9 @@ export async function onRequestGet({ request, env }) {
 
   /* живий чат: розмови старші за 30 днів прибираємо */
   if (env.DB) { try { await purge(env.DB, now); out.purged = true; } catch (e) { out.purged = false; } }
+
+  /* відгуки: досилаємо картки, що не дійшли до Telegram, і прибираємо старі лічильники */
+  if (env.DB) { try { out.reviews = await reviewsTick(env, now); } catch (e) { out.reviews = 'failed'; } }
 
   return new Response(JSON.stringify(out), { status: 200, headers: { 'Content-Type': 'application/json' } });
 }

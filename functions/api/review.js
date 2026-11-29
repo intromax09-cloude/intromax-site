@@ -1,77 +1,49 @@
 /**
  * POST /api/review — відгуки з модалки «Залишити відгук».
  * Форма шле звичайний form-urlencoded (той самий формат, що й раніше на Netlify).
- * Шле повідомлення в Telegram. Змінні оточення: TG_TOKEN, TG_CHAT_ID (Secret).
+ * Перевіряє поля, зберігає в D1 і надсилає картку в Telegram із кнопками публікації
+ * (устрій — functions/_lib/reviews.js). Змінні оточення: TG_TOKEN, TG_CHAT_ID (Secret), привʼязка DB.
  */
+import { validate, accept } from '../_lib/reviews.js';
 
-const FIELDS = [
-  ['rating',   'Оцінка'],
-  ['name',     'Ім\u2019я'],
-  ['contact',  'Контакт'],
-  ['service',  'Що робили'],
-  ['service_other', 'Що саме (Інше)'],
-  ['timeline', 'За який час'],
-  ['consent',  'Згода на публікацію'],
-  ['text',     'Відгук']
-];
+const MAX_BODY = 16000;
 
-function escapeHtml(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function clip(s, n) {
-  s = String(s == null ? '' : s).trim();
-  return s.length > n ? s.slice(0, n) + '…' : s;
+function reply(status, text) {
+  return new Response(text, { status });
 }
 
 export async function onRequestPost({ request, env }) {
   if (!env.TG_TOKEN || !env.TG_CHAT_ID) {
-    return new Response('Not configured', { status: 500 });
+    return reply(500, 'Not configured');
   }
 
   let get;
   const ct = request.headers.get('content-type') || '';
   try {
+    const raw = await request.text();
+    if (raw.length > MAX_BODY) return reply(413, 'Too large');
     if (ct.includes('application/json')) {
-      const data = await request.json();
+      const data = JSON.parse(raw);
       get = (k) => data[k];
+    } else if (ct.includes('multipart/form-data')) {
+      const form = await new Response(raw, { headers: { 'content-type': ct } }).formData();
+      get = (k) => form.get(k);
     } else {
-      const form = await request.formData();
+      const form = new URLSearchParams(raw);
       get = (k) => form.get(k);
     }
+    /* honeypot з форми */
+    if (get('bot-field')) return reply(200, 'OK');
   } catch (e) {
-    return new Response('Bad request', { status: 400 });
+    return reply(400, 'Bad request');
   }
 
-  // honeypot з форми
-  if (get('bot-field')) return new Response('OK', { status: 200 });
+  const { review, error } = validate(get);
+  if (error) return reply(400, 'Bad field: ' + error);
 
-  const text = clip(get('text'), 900);
-  if (!text) return new Response('Empty', { status: 400 });
-
-  const lines = ['<b>⭐ Новий відгук з сайту</b>', ''];
-  for (const [key, label] of FIELDS) {
-    const v = clip(get(key), 900);
-    if (v) lines.push('<b>' + label + ':</b> ' + escapeHtml(v));
-  }
-  lines.push('');
-  lines.push('<i>Опублікувати: додати об\u2019єкт першим у масив REVIEWS в index.html і задеплоїти.</i>');
-
-  const res = await fetch('https://api.telegram.org/bot' + env.TG_TOKEN + '/sendMessage', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: env.TG_CHAT_ID,
-      text: lines.join('\n'),
-      parse_mode: 'HTML',
-      disable_web_page_preview: true
-    })
-  });
-
-  if (!res.ok) return new Response('Telegram error', { status: 502 });
+  const status = await accept(env, request, review);
+  if (status === 429) return reply(429, 'Too many');
+  if (status !== 200) return reply(status, 'Telegram error');
 
   return new Response(JSON.stringify({ ok: true }), {
     status: 200,
