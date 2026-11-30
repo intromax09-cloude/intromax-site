@@ -18,48 +18,48 @@ window.IMX_REVIEWS = [
       uk: {
         task: 'Доповнити систему керування шлагбаумами доступом для мешканців: відкриття за дзвінком, база квартир, телефонів і авто, Telegram-бот для мешканців та адміністратора.',
         done: [
-          'Дзвінок став ключем: GSM-модем на сервері приймає виклик і звіряє номер із базою. Авто на кадрах камер шукає легка модель YOLOX-tiny на процесорі, тож відкривається шлагбаум, біля якого воно стоїть.',
+          'Дзвінок став ключем: GSM-модем на сервері приймає виклик і звіряє номер із базою.',
           'База SQLite на самому сервері: імпорт з Excel, перевірка номерів квартир і авто, щоденна копія, вивантаження назад в Excel.',
           'Telegram-бот: мешканець реєструється через свій контакт, погоджується з правилами (зберігається їх версія) та додає авто. Адміністратор має команди для історії та статусів доступу.',
-          'Журнал проїздів із часом, напрямком, фото й квартирою за дзвінком; дії користувачів записуються з точністю до секунди.',
+          'Журнал проїздів із часом, напрямком і квартирою за дзвінком; дії користувачів записуються з точністю до секунди.',
           'SMS кирилицею для тих, хто не користується Telegram, зокрема довгі повідомлення з кількох частин.'
         ],
         tech: [
           'Читання номерів авто працює в тестовому режимі: номер потрапляє в журнал як підказка й на відкриття не впливає. Після кількох збігів бот пропонує адміністратору привʼязати номер до квартири.',
           'Тексти бота, SMS і параметри винесені у файли налаштувань; нові тексти діють без перезапуску.',
-          'Сервіс перенесли на міні-ПК з автоувімкненням після зникнення світла; він сам відновлює звʼязок із камерами й працює далі, якщо реле відʼєднане.'
+          'Сервіс перенесли на міні-ПК з автоувімкненням після зникнення світла.'
         ],
         result: 'На момент здачі відкриття за дзвінком уже тиждень працювало на реальних викликах. Передали код, звіт, інструкцію адміністратору та памʼятку мешканцям; замовник прийняв етап.'
       },
       en: {
         task: 'Extend a barrier gate system with resident access: opening by phone call, a database of apartments, phones and cars, and a Telegram bot for residents and the administrator.',
         done: [
-          'A phone call works as the key: a GSM modem on the server receives it and checks the number against the database. A lightweight YOLOX-tiny model running on the CPU finds the car in camera frames, so the barrier next to it opens.',
+          'A phone call works as the key: a GSM modem on the server receives it and checks the number against the database.',
           'SQLite database on the server itself: Excel import, validation of apartment and plate numbers, a daily copy and export back to Excel.',
           'Telegram bot: a resident signs up by sharing their contact, accepts the rules (the version is stored) and adds cars. The administrator has commands for history and access statuses.',
-          'A passage log with time, direction, photo and the apartment behind the call; user actions are recorded to the second.',
+          'A passage log with time, direction and the apartment behind the call; user actions are recorded to the second.',
           'SMS in Cyrillic for people who do not use Telegram, including long multi-part messages.'
         ],
         tech: [
           'Number plate reading runs in test mode: the plate goes into the log as a hint and has no effect on opening. After several matches the bot asks the administrator to link the plate to an apartment.',
           'Bot texts, SMS and parameters live in settings files; new texts apply without a restart.',
-          'The service was moved to a mini PC that powers on again after an outage; it reconnects to the cameras on its own and keeps running if the relay is unplugged.'
+          'The service was moved to a mini PC that powers on again after an outage.'
         ],
         result: 'By handover, opening by phone call had been running on real calls for a week. We delivered the code, a report, an administrator guide and a memo for residents; the client accepted the stage.'
       },
       ru: {
         task: 'Дополнить систему управления шлагбаумами доступом для жильцов: открытие по звонку, база квартир, телефонов и авто, Telegram-бот для жильцов и администратора.',
         done: [
-          'Звонок стал ключом: GSM-модем на сервере принимает вызов и сверяет номер с базой. Авто на кадрах камер ищет лёгкая модель YOLOX-tiny на процессоре, поэтому открывается шлагбаум, у которого оно стоит.',
+          'Звонок стал ключом: GSM-модем на сервере принимает вызов и сверяет номер с базой.',
           'База SQLite на самом сервере: импорт из Excel, проверка номеров квартир и авто, ежедневная копия, выгрузка обратно в Excel.',
           'Telegram-бот: жилец регистрируется через свой контакт, соглашается с правилами (сохраняется их версия) и добавляет авто. У администратора есть команды для истории и статусов доступа.',
-          'Журнал проездов со временем, направлением, фото и квартирой по звонку; действия пользователей записываются с точностью до секунды.',
+          'Журнал проездов со временем, направлением и квартирой по звонку; действия пользователей записываются с точностью до секунды.',
           'SMS кириллицей для тех, кто не пользуется Telegram, включая длинные сообщения из нескольких частей.'
         ],
         tech: [
           'Чтение номеров авто работает в тестовом режиме: номер попадает в журнал как подсказка и на открытие не влияет. После нескольких совпадений бот предлагает администратору привязать номер к квартире.',
           'Тексты бота, SMS и параметры вынесены в файлы настроек; новые тексты действуют без перезапуска.',
-          'Сервис перенесли на мини-ПК с автовключением после отключения света; он сам восстанавливает связь с камерами и работает дальше, если реле отсоединено.'
+          'Сервис перенесли на мини-ПК с автовключением после отключения света.'
         ],
         result: 'К моменту сдачи открытие по звонку уже неделю работало на реальных вызовах. Передали код, отчёт, инструкцию администратору и памятку жильцам; заказчик принял этап.'
       }
@@ -132,50 +132,50 @@ window.IMX_REVIEWS = [
     text: 'Роботу над проєктом виконано на найвищому професійному рівні. Проявив себе не просто як програміст, а як сильний системний інженер, приємно мати справу, рекомендую.',
     details: {
       uk: {
-        task: 'Навчити сервер замовника впізнавати на відео з IP-камер швидку та пожежну машини й давати команду на відкриття шлагбаума.',
+        task: 'Навчити сервер замовника розпізнавати на відео потрібні типи авто й автоматично передавати команду обладнанню.',
         done: [
-          'Python-служба на Ubuntu стежить за відеопотоком двох камер і сама помічає авто в зоні вʼїзду.',
-          'Нейромережу YOLO11s-cls донавчили розрізняти швидку, пожежну та інші авто, зокрема на кадрах з камер обʼєкта; вона працює через ONNX на процесорі без відеокарти.',
-          'Відкриття виконує USB-реле коротким імпульсом, із паузою між спрацюваннями.',
-          'Журнал відкриттів із фото; старі кадри система прибирає сама за строком і розміром.'
+          'Python-служба на Ubuntu стежить за відеопотоком і сама помічає авто в потрібній зоні.',
+          'Нейромережу YOLO11s-cls донавчили розрізняти потрібні класи авто, зокрема на кадрах з обʼєкта; вона працює через ONNX на процесорі без відеокарти.',
+          'Команду обладнанню віддає USB-реле коротким імпульсом, із паузою між спрацюваннями.',
+          'Журнал спрацювань; старі кадри система прибирає сама за строком і розміром.'
         ],
         tech: [
-          'Заміри показали, що власні події камер запізнюються на секунди. Тому рух шукаємо самі по відеопотоку, а події камер лишили запасним шляхом.',
+          'Заміри показали, що готові сигнали обладнання запізнюються на секунди. Тому рух шукаємо самі по відеопотоку, а готові сигнали лишили запасним шляхом.',
           'Обробка одного кадру на процесорі: близько 70 мс (медіана за замірами на сервері).',
-          'Від хибних спрацювань захищають підтвердження кількома кадрами, відсів нерухомих обʼєктів і донавчання на помилках із реальних камер.',
-          'Налаштування у файлі конфігурації, паролі окремо, автозапуск через systemd, перепідключення до камер після обриву, синхронізація часу камер із сервером.'
+          'Від хибних спрацювань захищають підтвердження кількома кадрами, відсів нерухомих обʼєктів і донавчання на помилках із реальних кадрів.',
+          'Налаштування у файлі конфігурації, паролі окремо, автозапуск через systemd, перепідключення після обриву звʼязку, синхронізація часу обладнання із сервером.'
         ],
         result: 'Здали код та інструкцію, замовник прийняв етап. До монтажу реле система працювала в тестовому режимі з журналом, потім перейшла в робочий.'
       },
       en: {
-        task: 'Teach the client’s server to recognise ambulances and fire engines in IP camera video and send the command that opens the barrier.',
+        task: 'Teach the client’s server to recognise the required vehicle types in video and pass a command to the equipment automatically.',
         done: [
-          'A Python service on Ubuntu watches the video streams of two cameras and detects cars in the entry area on its own.',
-          'A YOLO11s-cls neural network was fine-tuned to tell ambulances, fire engines and other cars apart, including on frames from the site cameras; it runs through ONNX on the CPU with no graphics card.',
-          'A USB relay opens the barrier with a short pulse, with a pause between triggers.',
-          'An opening log with photos; old frames are cleaned up automatically by age and size.'
+          'A Python service on Ubuntu watches the video stream and detects cars in the required area on its own.',
+          'A YOLO11s-cls neural network was fine-tuned to tell the required vehicle classes apart, including on frames from the site; it runs through ONNX on the CPU with no graphics card.',
+          'A USB relay sends the command to the equipment as a short pulse, with a pause between triggers.',
+          'A trigger log; old frames are cleaned up automatically by age and size.'
         ],
         tech: [
-          'Measurements showed that the cameras’ own events arrive seconds late. So we detect motion in the video stream ourselves and keep camera events as a fallback.',
+          'Measurements showed that the ready-made equipment signals arrive seconds late. So we detect motion in the video stream ourselves and keep those signals as a fallback.',
           'Processing one frame on the CPU takes about 70 ms (median measured on the server).',
-          'False triggers are held back by confirmation across several frames, filtering of still objects and retraining on mistakes from the real cameras.',
-          'Settings in a config file, passwords kept separately, autostart through systemd, reconnection to cameras after a drop, camera clocks synced with the server.'
+          'False triggers are held back by confirmation across several frames, filtering of still objects and retraining on mistakes from real frames.',
+          'Settings in a config file, passwords kept separately, autostart through systemd, reconnection after a dropped link, equipment clocks synced with the server.'
         ],
         result: 'We delivered the code and instructions, and the client accepted the stage. Until the relay was installed the system ran in test mode with a log, then switched to live operation.'
       },
       ru: {
-        task: 'Научить сервер заказчика узнавать на видео с IP-камер скорую и пожарную машины и давать команду на открытие шлагбаума.',
+        task: 'Научить сервер заказчика распознавать на видео нужные типы авто и автоматически передавать команду оборудованию.',
         done: [
-          'Python-служба на Ubuntu следит за видеопотоком двух камер и сама замечает авто в зоне въезда.',
-          'Нейросеть YOLO11s-cls дообучили различать скорую, пожарную и остальные авто, в том числе на кадрах с камер объекта; она работает через ONNX на процессоре без видеокарты.',
-          'Открытие выполняет USB-реле коротким импульсом, с паузой между срабатываниями.',
-          'Журнал открытий с фото; старые кадры система убирает сама по сроку и размеру.'
+          'Python-служба на Ubuntu следит за видеопотоком и сама замечает авто в нужной зоне.',
+          'Нейросеть YOLO11s-cls дообучили различать нужные классы авто, в том числе на кадрах с объекта; она работает через ONNX на процессоре без видеокарты.',
+          'Команду оборудованию отдаёт USB-реле коротким импульсом, с паузой между срабатываниями.',
+          'Журнал срабатываний; старые кадры система убирает сама по сроку и размеру.'
         ],
         tech: [
-          'Замеры показали, что собственные события камер запаздывают на секунды. Поэтому движение ищем сами по видеопотоку, а события камер оставили запасным путём.',
+          'Замеры показали, что готовые сигналы оборудования запаздывают на секунды. Поэтому движение ищем сами по видеопотоку, а готовые сигналы оставили запасным путём.',
           'Обработка одного кадра на процессоре: около 70 мс (медиана по замерам на сервере).',
-          'От ложных срабатываний защищают подтверждение несколькими кадрами, отсев неподвижных объектов и дообучение на ошибках с реальных камер.',
-          'Настройки в файле конфигурации, пароли отдельно, автозапуск через systemd, переподключение к камерам после обрыва, синхронизация времени камер с сервером.'
+          'От ложных срабатываний защищают подтверждение несколькими кадрами, отсев неподвижных объектов и дообучение на ошибках с реальных кадров.',
+          'Настройки в файле конфигурации, пароли отдельно, автозапуск через systemd, переподключение после обрыва связи, синхронизация времени оборудования с сервером.'
         ],
         result: 'Сдали код и инструкцию, заказчик принял этап. До монтажа реле система работала в тестовом режиме с журналом, затем перешла в рабочий.'
       }
