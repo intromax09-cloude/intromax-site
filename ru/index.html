@@ -975,6 +975,7 @@
   .cm-lead{font-size:17px;line-height:1.65;color:var(--text);max-width:820px;}
   .cm-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:30px 0 8px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
   .cm-facts div{background:var(--ink-2);padding:18px 20px;}
+  .cm-facts.n3{grid-template-columns:repeat(3,1fr);}
   .cm-facts b{display:block;font-family:'Manrope',sans-serif;font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.03em;color:var(--amber);}
   .cm-facts span{display:block;font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.4;}
   .cm-quote{margin:30px 0 0;max-width:860px;padding-left:20px;border-left:2px solid var(--amber);}
@@ -992,7 +993,8 @@
     .case-overlay{padding:0;}
     .case-modal{border-radius:0;min-height:100%;border:0;}
     .cm-text{padding:26px 20px 34px;}
-    .cm-facts{grid-template-columns:repeat(2,1fr);}
+    .cm-facts,.cm-facts.n3{grid-template-columns:repeat(2,1fr);}
+    .cm-facts.n3 div:last-child{grid-column:1 / -1;}
     .cm-facts b{font-size:24px;}
     .cm-phones{gap:10px;padding:36px 12px 0;max-height:360px;}
     .cm-phones img{width:31%;border-radius:18px;}
@@ -1694,7 +1696,7 @@
   <div class="wrap">
     <div class="section-head">
       <h2>Проекты, в которые можно <em>заглянуть</em></h2>
-      <p class="lead">Заказы клиентов и наши собственные разработки. Нажмите на карточку, чтобы увидеть полный разбор: задача, что сделано, технические решения и стек.</p>
+      <p class="lead">Заказы клиентов, наши продукты и проект-пример. Откройте карточку, чтобы увидеть, что получает бизнес и как это сделано.</p>
     </div>
     <div class="case-filter" role="group" aria-label="Фильтр кейсов">
       <button type="button" data-f="all" aria-pressed="true">Все</button><button type="button" data-f="client" aria-pressed="false">Для клиентов</button><button type="button" data-f="own" aria-pressed="false">Собственные разработки</button>
@@ -1704,23 +1706,23 @@
         <div class="case-bar">malina.intromax.com.ua<span>работает</span></div>
         <div class="case-shot"><img src="/img/work-malina.jpg" alt="Главная страница сайта Malina Nails" width="1200" height="750" loading="lazy" decoding="async"></div>
         <div class="case-body">
-          <div class="case-meta">Сайт и бот записи · маникюр, Чернигов · 2026</div>
+          <div class="case-meta">Клиентский сайт и бот · маникюр, Чернигов · 2026</div>
           <h3>Malina Nails</h3>
-          <p>Сайт, Telegram-бот и админ-панель для мастера маникюра из Чернигова. Клиентка выбирает окошко и отправляет заявку с телефона, а мастер подтверждает её в боте и сама меняет цены и фото.</p>
-          <div class="case-num"><b>2</b><span>напоминания клиентке в боте: за сутки и за 2 часа до визита</span></div>
-          <div class="case-tags"><i>Сайт</i><i>Telegram-бот</i><i>Админ-панель</i><i>UA / RU</i></div>
+          <p>Для мастера маникюра из Чернигова: клиентка сама выбирает окошко и отправляет заявку, а мастер отвечает кнопкой и сама меняет цены.</p>
+          <div class="case-num"><b>2</b><span>напоминания в боте: за сутки и за 2 часа до визита</span></div>
+          <div class="case-tags"><i>Telegram-бот</i><i>Расширенный сайт или магазин</i><i>Админ-панель</i><i>Онлайн-запись</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
           <div class="cm-media"><img class="cm-main" src="/img/work-malina-1.jpg" alt="Главная страница сайта Malina Nails" width="1200" height="750" loading="lazy" decoding="async"><div class="cm-thumbs"><button type="button" aria-label="Скриншот 1" data-src="/img/work-malina-1.jpg" class="on"><img src="/img/work-malina-1.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Скриншот 2" data-src="/img/work-malina-2.jpg"><img src="/img/work-malina-2.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Скриншот 3" data-src="/img/work-malina-3.jpg"><img src="/img/work-malina-3.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button></div></div>
           <div class="cm-text">
-            <div class="case-meta">Сайт и бот записи · маникюр, Чернигов · 2026</div>
+            <div class="case-meta">Клиентский сайт и бот · маникюр, Чернигов · 2026</div>
             <h3 class="cm-title">Malina Nails</h3>
-            <p class="cm-lead">Мы сделали мастеру маникюра из Чернигова сайт, Telegram-бота записи и админ-панель. Заявки с сайта и бота приходят ей в Telegram, а записи, о которых договорились в Direct, она вносит туда вручную. Запустили 29 ноября 2026 года.</p>
-            <div class="cm-facts"><div><b>17</b><span>фото в галерее на старте</span></div><div><b>UA / RU</b><span>сайт, бот и панель</span></div><div><b>3</b><span>набора цветов</span></div><div><b>184</b><span>автотеста на сдаче</span></div></div>
+            <p class="cm-lead">Запись вели через Direct и Telegram, а окошки и прайс публиковали в сторис. Мы сделали мастеру сайт, Telegram-бота записи и админ-панель, чтобы записи сходились в одном списке. Это заказ клиентки, сайт и бот уже работают.</p>
+            <div class="cm-facts"><div><b>29.11</b><span>запуск сайта и бота, 2026 год</span></div><div><b>24 ч</b><span>граница для переноса и отмены</span></div><div><b>UA / RU</b><span>языки сайта, бота и панели</span></div><div><b>3</b><span>набора цветов на выбор мастера</span></div></div>
             <figure class="cm-quote"><blockquote>Сайт получился удобным, красивым и полностью соответствует моим ожиданиям.</blockquote><figcaption>Милана</figcaption></figure>
-            <div class="cm-block"><h4>Что сделано</h4><ul><li>Сайт, удобный с телефона: ближайшие окошки на первом экране, галерея работ, прайс с расчётом стоимости, отзывы, правила, вопросы и контакты.</li><li>Заявка с сайта: услуга, окошко, имя и один контакт, по желанию комментарий и фото-пример маникюра. Дальше клиентка может кнопкой открыть бота.</li><li>Бот клиентки: запись, свои визиты, перенос и отмена не позднее чем за 24 часа, цены, правила, адрес и сообщение мастеру.</li><li>Напоминания о подтверждённом визите за сутки и за 2 часа тем, кто подключил бота. Точный адрес клиентка получает там вместе с подтверждением.</li><li>Бот мастера: новые заявки с кнопками «Подтвердить», «Перенести» и «Отклонить», записи на сегодня, неделю и месяц, запись вручную клиенток из Direct.</li><li>Там же окошки и готовый текст для сторис, предоплата и отметка постоянной клиентки, карточки с историей визитов и итоги месяца.</li><li>Админ-панель со входом по коду из бота: мастер сама меняет окошки, цены, фото, тексты, отзывы, правила и контакты и выбирает один из трёх наборов цветов.</li><li>Украинский и русский на сайте, в боте и панели. Сначала открывается украинский.</li></ul></div><div class="cm-block"><h4>Что теперь могут мастер и клиентка</h4><ul><li>Было: чтобы записаться, клиентке предлагали написать в Direct или Telegram. Теперь она может и сама выбрать свободное окошко на сайте или в боте и отправить заявку.</li><li>Было: свободные окошки в сторис. Теперь их показывают сайт и бот, а готовый текст для сторис мастер берёт в боте или панели.</li><li>Было: прайс в сторис. Теперь цены стоят на сайте с расчётом стоимости, а опубликованные в панели изменения появляются и на сайте, и в боте.</li><li>Было: условие предоплаты для новых клиенток объясняла сторис. Теперь сумму им называет бот и просит скриншот, а постоянных мастер отмечает одной кнопкой.</li><li>Было: два канала записи, Direct и Telegram. Теперь записи с сайта, из бота и внесённые вручную стоят в одном списке на сегодня, неделю или месяц.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Сайт, API и админ-панель работают на Cloudflare Pages Functions, записи хранит база D1, опубликованное содержимое и фото лежат в KV.</li><li>На одно время не запишутся две клиентки: уникальность проверяет сама база. Повторная отправка той же заявки после обрыва связи не создаёт дубля.</li><li>Сообщения бота стоят в очереди: если Telegram их не принял, система пробует ещё раз. Крон-воркер запускает напоминания и повторы каждые 5 минут.</li><li>Тексты, цены и фото сначала попадают в черновик. Опубликованную раньше версию можно вернуть.</li><li>Точного адреса нет на публичных страницах. Фото-пример система удаляет из своего хранилища через 30 дней после визита или 7 дней после отмены или отказа.</li></ul></div>
-            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>JavaScript</i><i>Cloudflare Pages</i><i>Pages Functions</i><i>D1</i><i>KV</i><i>Cloudflare Workers</i><i>Telegram Bot API</i><i>node:test</i></div></div>
+            <div class="cm-block"><h4>Что это даёт мастеру и клиентке</h4><ul><li>Клиентка смотрит работы и цены, выбирает свободное окошко и отправляет заявку с телефона.</li><li>Мастер подтверждает, переносит или отклоняет заявку кнопкой в боте.</li><li>Она сама меняет окошки, цены, фото и тексты без разработчика.</li><li>Для сторис мастер берёт в боте готовый текст со свободными окошками.</li></ul></div><div class="cm-block"><h4>Что сделано</h4><ul><li>Сайт под телефон: ближайшие окошки на первом экране, галерея работ, прайс с расчётом стоимости, отзывы и правила.</li><li>Заявка: услуга, окошко, имя и один контакт, по желанию комментарий и фото-пример маникюра.</li><li>Бот клиентки: запись, свои визиты, перенос и отмена, адрес и сообщение мастеру. Напоминания получают те, кто подключил бота.</li><li>Бот мастера: записи на сегодня, неделю и месяц, запись вручную, предоплата, карточки клиенток и итоги месяца.</li><li>Админ-панель со входом по коду из бота: там же меняются отзывы, правила и контакты.</li></ul></div><div class="cm-block"><h4>Почему можно доверять</h4><ul><li>Две клиентки не займут одно время: это проверяет база данных.</li><li>Повторная отправка заявки после обрыва связи не создаёт дубля, а непрошедшее сообщение бот отправляет ещё раз.</li><li>Изменения сначала попадают в черновик, а прошлую опубликованную версию можно вернуть.</li><li>На сдаче у проекта было 184 автотеста.</li></ul></div>
+            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>JavaScript</i><i>Cloudflare Pages</i><i>Pages Functions</i><i>D1</i><i>KV</i><i>Cloudflare Workers</i><i>Telegram Bot API</i></div></div>
             <div class="cm-actions"><a href="https://malina.intromax.com.ua" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть живой сайт ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
@@ -1729,142 +1731,142 @@
         <div class="case-bar">Telegram Mini App<span>работает</span></div>
         <div class="case-shot"><img src="/img/work-finance.jpg?v=2" alt="Экраны MoneyTrack: главная, история, статистика" width="1200" height="750" loading="lazy" decoding="async"></div>
         <div class="case-body">
-          <div class="case-meta">Telegram Mini App · финансы · 2026</div>
+          <div class="case-meta">Собственный продукт · учёт финансов · 2026</div>
           <h3>MoneyTrack</h3>
-          <p>Учёт личных и бизнес-финансов прямо в Telegram. Запись одним сообщением «кофе 85», статистика и бюджеты, общие кошельки, синхронизация с Monobank и ИИ, который читает чеки.</p>
-          <div class="case-num"><b>20</b><span>языков интерфейса, включая арабский и фарси справа налево</span></div>
-          <div class="case-tags"><i>Next.js</i><i>Supabase</i><i>Telegram Stars</i><i>ИИ</i></div>
+          <p>Для людей и малого бизнеса: учёт доходов, расходов и проектов прямо в Telegram, с бюджетами и платными тарифами. Наш собственный продукт.</p>
+          <div class="case-num"><b>1</b><span>сообщение, чтобы записать расход: кофе 85</span></div>
+          <div class="case-tags"><i>Telegram Mini App</i><i>Учёт финансов</i><i>Бизнес-режим</i><i>Платные тарифы</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
           <div class="cm-phones"><img src="/img/work-finance-1.jpg" alt="Экраны MoneyTrack: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-2.jpg" alt="Экраны MoneyTrack: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"><img src="/img/work-finance-3.jpg" alt="Экраны MoneyTrack: главная, история, статистика" width="585" height="1266" loading="lazy" decoding="async"></div>
           <div class="cm-text">
-            <div class="case-meta">Telegram Mini App · финансы · 2026</div>
+            <div class="case-meta">Собственный продукт · учёт финансов · 2026</div>
             <h3 class="cm-title">MoneyTrack</h3>
-            <p class="cm-lead">Наш собственный продукт: учёт доходов и расходов, который открывается прямо в Telegram. Запись добавляется одним сообщением вроде кофе 85, а приложение ведёт баланс, статистику и бюджеты.</p>
-            <div class="cm-facts"><div><b>20</b><span>языков</span></div><div><b>115</b><span>валют</span></div><div><b>144</b><span>автотеста</span></div><div><b>15 мин</b><span>цикл фоновых задач</span></div></div>
-            <div class="cm-block"><h4>Что умеет</h4><ul><li>Быстрый ввод: сервер определяет сумму и категорию, а выбранную вручную категорию запоминает.</li><li>Главная с балансом, прогнозом на месяц и суммой, которую можно потратить сегодня.</li><li>Статистика за месяц и год, бюджеты с уведомлениями на 80% и 100%.</li><li>Общие кошельки по приглашению, копилки с целью, регулярные платежи, долги с напоминаниями, инвестиционный портфель.</li><li>Импорт выписок CSV и Excel: колонки определяются автоматически, категории подбираются по описанию и примерно 300 кодам MCC.</li><li>Бизнес-режим: проекты, прибыль с учётом налога, подотчётные деньги сотрудника.</li><li>Платный тариф Premium с оплатой Telegram Stars: темы оформления, PDF-отчёты, расширенная аналитика, обмен с Monobank каждый час.</li><li>ИИ-функции тарифа Pro: фото чека, голосовые сообщения, разбор месяца и ответы на вопросы о деньгах.</li><li>QR-код чека подставляет сумму и дату.</li><li>Отчёты Excel и CSV приходят файлом в чат.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Серверные функции работают в том же регионе, что и база, чтобы ответ приходил быстрее.</li><li>PostgreSQL в Supabase: защита на уровне строк включена на каждой таблице, доступ к данным только через сервер.</li><li>Вход по подписанным данным Telegram, банковские токены хранятся зашифрованными.</li><li>Первый экран загружается одним запросом, последнее состояние хранится на телефоне.</li><li>Фоновая задача каждые 15 минут; каждую ночь зашифрованная копия базы, раз в неделю проверка восстановления.</li><li>144 автотеста.</li></ul></div>
-            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Next.js</i><i>TypeScript</i><i>Supabase</i><i>PostgreSQL</i><i>pg_cron</i><i>Vercel</i><i>Telegram Mini Apps</i><i>Bot API</i><i>Telegram Stars</i><i>Monobank API</i><i>GitHub Actions</i></div></div>
+            <p class="cm-lead">Чтобы вести деньги, не нужно ставить отдельное приложение и придумывать пароль: MoneyTrack открывается прямо в Telegram и ведёт доходы, расходы и бюджеты. Это наш собственный продукт, тарифы в нём оплачиваются там же.</p>
+            <div class="cm-facts n3"><div><b>20</b><span>языков, арабский и фарси справа налево</span></div><div><b>115</b><span>валют</span></div><div><b>80%</b><span>бюджета: первое предупреждение</span></div></div>
+            <div class="cm-block"><h4>Что это даёт человеку и бизнесу</h4><ul><li>Человек пишет расход несколькими словами, а приложение само определяет сумму и категорию.</li><li>Он видит баланс и сколько можно потратить сегодня.</li><li>Семья или команда ведёт общий кошелёк по приглашению.</li><li>Владелец бизнеса видит прибыль проектов с учётом налога и деньги, выданные сотруднику.</li></ul></div><div class="cm-block"><h4>Что сделано</h4><ul><li>Статистика за месяц и год, бюджеты, а выбранную вручную категорию приложение запоминает.</li><li>Копилки с целью, регулярные платежи, долги с напоминаниями и инвестиционный портфель.</li><li>Импорт банковских выписок CSV и Excel, а QR-код чека подставляет сумму и дату.</li><li>Отчёты Excel и CSV приходят файлом в чат.</li><li>Premium: темы оформления, PDF-отчёты, расширенная аналитика и ежечасный обмен с Monobank.</li></ul></div><div class="cm-block"><h4>Почему можно доверять</h4><ul><li>Каждую ночь делается зашифрованная копия базы, а раз в неделю проверяется, что из неё можно восстановить данные.</li><li>Вход происходит по подписанным данным Telegram.</li><li>Ключи доступа к банку хранятся зашифрованными, а данные отдаёт только сервер.</li><li>Работу приложения проверяют 144 автотеста.</li></ul></div>
+            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Next.js</i><i>TypeScript</i><i>Supabase</i><i>PostgreSQL</i><i>Vercel</i><i>Telegram Mini Apps</i><i>Telegram Stars</i><i>Monobank API</i></div></div>
             <div class="cm-actions"><a href="https://t.me/MoneyTrackAppBot" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть в Telegram ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
       </article>
       <article class="case bloom poster" data-kind="own" id="case-lavka" style="--s:1;--x:1">
-        <div class="case-bar">lavka-green.vercel.app<span>онлайн</span></div>
+        <div class="case-bar">lavka-green.vercel.app<span>наш пример</span></div>
         <div class="case-shot"><img src="/img/work-lavka.jpg" alt="Маркетплейс Lavka: главная, каталог, товар, подбор подарка" width="1200" height="750" loading="lazy" decoding="async"></div>
         <div class="case-body">
-          <div class="case-meta">Маркетплейс · веб-платформа · 2026</div>
+          <div class="case-meta">Маркетплейс · изделия ручной работы · 2026</div>
           <h3>Lavka</h3>
-          <p>Маркетплейс авторских изделий с тремя ролями: покупатель, мастер, администратор. Заказы, чат в реальном времени, аналитика продавца, поиск по цвету и три языка интерфейса.</p>
-          <div class="case-num"><b>82</b><span>автотеста проверяют каждый релиз</span></div>
-          <div class="case-tags"><i>Next.js</i><i>Supabase</i><i>Realtime</i><i>UA / EN / RU</i></div>
+          <p>Наш проект-пример для магазина с несколькими продавцами: каталог, заказы и чат покупателя с мастером работают на настоящей базе данных.</p>
+          <div class="case-num"><b>3</b><span>отдельных кабинета: покупателя, мастера и администратора</span></div>
+          <div class="case-tags"><i>Расширенный сайт или магазин</i><i>Маркетплейс</i><i>Кабинеты</i><i>Чат</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
           <div class="cm-media"><img class="cm-main" src="/img/work-lavka-1.jpg" alt="Маркетплейс Lavka: главная, каталог, товар, подбор подарка" width="1200" height="750" loading="lazy" decoding="async"><div class="cm-thumbs"><button type="button" aria-label="Скриншот 1" data-src="/img/work-lavka-1.jpg" class="on"><img src="/img/work-lavka-1.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Скриншот 2" data-src="/img/work-lavka-2.jpg"><img src="/img/work-lavka-2.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Скриншот 3" data-src="/img/work-lavka-3.jpg"><img src="/img/work-lavka-3.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Скриншот 4" data-src="/img/work-lavka-4.jpg"><img src="/img/work-lavka-4.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button></div></div>
           <div class="cm-text">
-            <div class="case-meta">Маркетплейс · веб-платформа · 2026</div>
+            <div class="case-meta">Маркетплейс · изделия ручной работы · 2026</div>
             <h3 class="cm-title">Lavka</h3>
-            <p class="cm-lead">Полнофункциональный маркетплейс ручной работы на реальной базе данных: 10 лавок, 69 товаров, заказы, отзывы и переписка. На нём видно, как мы строим сложные продукты с несколькими ролями и собственной логикой.</p>
-            <div class="cm-facts"><div><b>3</b><span>роли</span></div><div><b>3</b><span>языка</span></div><div><b>82</b><span>автотеста</span></div><div><b>7</b><span>миграций базы</span></div></div>
-            <div class="cm-block"><h4>Что сделано</h4><ul><li>Покупатель: каталог с фильтрами по категории, цене, материалу и региону, карточка товара с галереей, избранное, корзина, оформление с промокодами, история заказов, отзывы и рейтинги.</li><li>Мастер: собственная лавка с обложкой, товары с фото и остатками, заказы со статусами, индивидуальные заказы (покупатель описывает, мастер называет цену и срок), аналитика просмотров, выручки и конверсии.</li><li>Администратор: модерация товаров и лавок, управление ролями, сводная статистика площадки.</li><li>Чат покупателя с мастером и центр уведомлений в реальном времени: заказы, сообщения, отзывы, снижение цены и возврат в наличие товаров из избранного.</li><li>Поиск с опечатками и подсказкой «возможно, вы искали», мгновенный поиск Ctrl+K на любой раскладке.</li><li>Поиск по цвету: палитра каждого товара извлекается из фото на сервере. Подбор подарка за четыре вопроса, интерактивная карта мастеров по регионам, счётчик «кто смотрит сейчас».</li><li>Сравнение до четырёх товаров, публичные коллекции, вопросы и ответы под товаром, плавный переход фото из каталога в карточку товара.</li><li>Интерфейс на украинском, английском и русском с автоопределением языка, тёмная тема, вход в один клик под каждой ролью для демонстрации.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Next.js App Router, React и TypeScript в строгом режиме, Tailwind; PostgreSQL в Supabase с Row Level Security и хранилищем фото; деплой на Vercel.</li><li>Уведомления пишут только триггеры Postgres, поэтому подделать их из браузера невозможно; доставка через Supabase Realtime с фильтром по пользователю.</li><li>Нечёткий поиск на pg_trgm, палитры товаров считаются на сервере по фото, переход между страницами на View Transitions API.</li><li>Собственная лёгкая локализация: словари типизированы, поэтому TypeScript не даст пропустить перевод; склонения и даты под каждый язык.</li><li>SEO: OG-картинки, sitemap, robots, разметка JSON-LD.</li><li>Каждый релиз проходит lint, проверку типов, 82 теста и production build и только потом уходит на сервер. Код открыт на GitHub.</li></ul></div>
-            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Next.js</i><i>React</i><i>TypeScript</i><i>Tailwind</i><i>Supabase</i><i>PostgreSQL</i><i>Realtime</i><i>pg_trgm</i><i>Zod</i><i>Vitest</i><i>Vercel</i></div></div>
+            <p class="cm-lead">Когда продавцов несколько, заказы и переписку нужно держать в одном месте. Lavka показывает, как мы это строим: маркетплейс изделий ручной работы, наш проект-пример. Лавки, товары и оплата здесь демонстрационные.</p>
+            <div class="cm-facts"><div><b>10</b><span>демонстрационных лавок</span></div><div><b>69</b><span>демонстрационных товаров</span></div><div><b>3</b><span>языка интерфейса</span></div><div><b>82</b><span>автотеста на 21.10.2026</span></div></div>
+            <div class="cm-block"><h4>Что это даёт площадке с продавцами</h4><ul><li>Покупатель ищет товар по фильтрам, цвету или подбором подарка и оформляет заказ с промокодом.</li><li>Мастер ведёт свою лавку: товары и остатки, статусы заказов, просмотры и выручку.</li><li>Администратор проверяет товары и лавки и управляет ролями.</li><li>Посетитель входит под любой ролью в одно нажатие и проходит её путь.</li></ul></div><div class="cm-block"><h4>Что сделано</h4><ul><li>Карточка товара, избранное, корзина, история заказов, отзывы, рейтинги и тёмная тема.</li><li>Индивидуальные заказы: покупатель описывает вещь, а мастер называет цену и срок.</li><li>Чат покупателя с мастером и центр уведомлений в реальном времени.</li><li>Поиск, прощающий опечатки, и карта мастеров по регионам.</li><li>Сравнение до четырёх товаров, публичные коллекции, вопросы и ответы под товаром.</li></ul></div><div class="cm-block"><h4>Почему можно доверять</h4><ul><li>Каталог, заказы, чат и кабинеты работают на настоящей базе данных.</li><li>Уведомления создаёт только сама база, поэтому из браузера их не подделать.</li><li>Перед выкладкой проходят проверка кода, тесты и пробная сборка.</li></ul></div>
+            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Next.js</i><i>React</i><i>TypeScript</i><i>Tailwind</i><i>Supabase</i><i>PostgreSQL</i><i>Vitest</i><i>Vercel</i></div></div>
             <div class="cm-actions"><a href="https://lavka-green.vercel.app" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть живой сайт ↗</a><a href="https://github.com/ValentynKoval/lavka" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">GitHub ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
       </article>
       <article class="case bloom poster" data-kind="own" id="case-olx" style="--s:1.12;--x:1">
-        <div class="case-bar">Telegram-бот и веб-панель<span>работает</span></div>
+        <div class="case-bar">Telegram-бот и веб-панель<span>внутренний инструмент</span></div>
         <div class="case-shot"><img src="/img/work-olx.jpg" alt="Карточка выгодного предложения в Telegram и показатели системы" width="1200" height="750" loading="lazy" decoding="async"></div>
         <div class="case-body">
-          <div class="case-meta">Telegram-бот · аналитика рынка · 2026</div>
+          <div class="case-meta">Анализ рынка · перепродажа техники · 2026</div>
           <h3>Монитор выгодных объявлений OLX</h3>
-          <p>Система следит за объявлениями по всей Украине, считает возможную чистую прибыль и присылает горячие находки в Telegram.</p>
-          <div class="case-num"><b>86%</b><span>годных среди 45 вручную проверенных сигналов после доработок, до них было 36%</span></div>
-          <div class="case-tags"><i>Node.js</i><i>PostgreSQL</i><i>Gemini</i><i>Ollama</i></div>
+          <p>Для перепродажи техники: система следит за объявлениями, считает возможную сделку и присылает в Telegram то, что стоит проверить человеку.</p>
+          <div class="case-num"><b>1–2 мин</b><span>от появления объявления в поиске OLX до сообщения</span></div>
+          <div class="case-tags"><i>Автоматизация процессов</i><i>Telegram-бот</i><i>Веб-панель</i><i>Анализ рынка</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
           <div class="cm-media"><img class="cm-main" src="/img/work-olx.jpg" alt="Карточка выгодного предложения в Telegram и показатели системы" width="1200" height="750" loading="lazy" decoding="async"></div>
           <div class="cm-text">
-            <div class="case-meta">Telegram-бот · аналитика рынка · 2026</div>
+            <div class="case-meta">Анализ рынка · перепродажа техники · 2026</div>
             <h3 class="cm-title">Монитор выгодных объявлений OLX</h3>
-            <p class="cm-lead">Внутренний инструмент нашей команды для перепродажи подержанной техники. Задача: находить ноутбуки, смартфоны, видеокарты и ПК дешевле рынка раньше других и обходить мошенников.</p>
-            <div class="cm-facts"><div><b>54 тыс.</b><span>объявлений в базе на 21 октября 2026</span></div><div><b>86%</b><span>годных на 45 проверенных сигналах</span></div><div><b>8</b><span>категорий объявлений</span></div><div><b>1–2 мин</b><span>от появления в поиске до горячей находки</span></div></div>
-            <div class="cm-block"><h4>Что сделано</h4><ul><li>Сбор объявлений из восьми категорий и отдельный ежеминутный цикл для горячих находок.</li><li>Рыночная цена модели: медиана за 30 дней с поправкой на объявления, которые уже ушли с продажи. ПК и ноутбуки оцениваются ещё и по комплектующим.</li><li>Расчёт сделки: доставка, комиссия, резерв и состояние аккумулятора дают чистую прибыль, оценку от A до D и максимальную цену, по которой выгодно покупать.</li><li>Фильтр мошенников: новый аккаунт, переход в мессенджеры, подмена букв, одинаковые тексты и фото у разных продавцов.</li><li>Карточка в Telegram с кнопками: план торга, чек-лист проверки товара, вопросы продавцу; журнал сделок и список желаемых моделей.</li><li>Веб-панель: цены по моделям с графиками, скорость продажи, лента сигналов, настройки комиссий и доставки.</li><li>Обзор около 1200 категорий для поиска новых ниш.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Правила разбирают около 80% описаний, остальное обрабатывают модель Gemini пакетами по 10 и локальная модель Qwen через Ollama.</li><li>ИИ проверяет фото на повреждения и чужие снимки.</li><li>Словарь моделей техники пополняется из ответов ИИ.</li><li>Пропуски дефектов на проверенных кандидатах снизились с 8,4% до 2%.</li><li>Службы с автозапуском после перезапуска догоняют пропущенное.</li><li>Умеренная нагрузка на источник: около 15 запросов в минуту.</li></ul></div>
-            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Node.js</i><i>TypeScript</i><i>PostgreSQL 17</i><i>Telegram Bot API</i><i>Gemini</i><i>Ollama</i><i>Qwen</i><i>веб-панель</i></div></div>
+            <p class="cm-lead">Выгодное разбирают быстро, а среди дешёвого встречаются мошенники. Мы сделали для своей команды монитор: он просматривает рынок подержанной техники, считает сделку и выделяет лучшие предложения. Это наш внутренний инструмент.</p>
+            <div class="cm-facts"><div><b>86%</b><span>годных из 45 проверенных, было 36%</span></div><div><b>92%</b><span>с оценкой A исчезли за 48 ч, 21.10</span></div><div><b>8%</b><span>обычных исчезли за те же 48 ч</span></div><div><b>54 тыс.</b><span>объявлений в базе на 21.10.2026</span></div></div>
+            <div class="cm-block"><h4>Что это даёт тому, кто перепродаёт</h4><ul><li>Перепродавец получает предложение с возможной чистой прибылью и ценой, до которой выгодно покупать.</li><li>Перед разговором с продавцом у него есть план торга, чек-лист проверки товара и готовые вопросы.</li><li>Он задаёт нужную модель и предельную цену, а подходящее новое объявление приходит сразу.</li><li>В веб-панели сравнивает цены по моделям и ведёт журнал сделок.</li></ul></div><div class="cm-block"><h4>Что сделано</h4><ul><li>Сбор объявлений из восьми категорий по всей Украине и ежеминутный цикл для горячих находок.</li><li>Рыночная цена модели за 30 дней; компьютеры и ноутбуки оцениваются ещё и по комплектующим.</li><li>Доставка, комиссия, резерв и состояние аккумулятора дают оценку сделки от A до D.</li><li>Пометки риска мошенничества: новый аккаунт, переход в мессенджеры, подмена букв, одинаковые тексты и фото.</li><li>Графики цен, скорость продажи и лента сигналов в веб-панели.</li><li>Обзор около 1200 категорий для поиска новых ниш.</li></ul></div><div class="cm-block"><h4>Почему можно доверять</h4><ul><li>Фото сильных предложений ИИ проверяет на повреждения и чужие снимки.</li><li>На проверенных кандидатах пропуски дефектов уменьшились с 8,4% до 2%.</li><li>После перезапуска система догоняет пропущенное.</li><li>Продавцам пишет и покупает только человек.</li></ul></div>
+            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Node.js</i><i>TypeScript</i><i>PostgreSQL 17</i><i>Telegram Bot API</i><i>Gemini</i><i>Ollama</i><i>Qwen</i></div></div>
             <div class="cm-actions"><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
       </article>
       <article class="case bloom poster" data-kind="own" id="case-fh" style="--s:1.2;--x:1">
-        <div class="case-bar">Telegram-бот<span>работает</span></div>
+        <div class="case-bar">Telegram-бот<span>внутренний инструмент</span></div>
         <div class="case-shot"><img src="/img/work-fh.jpg" alt="Карточка нового заказа с оценкой в Telegram" width="1200" height="750" loading="lazy" decoding="async"></div>
         <div class="case-body">
-          <div class="case-meta">Telegram-бот · ИИ-ассистент · 2026</div>
+          <div class="case-meta">Автоматизация · фриланс-заказы · 2026</div>
           <h3>Монитор заказов с ИИ-оценкой</h3>
-          <p>Telegram-бот следит за биржей фриланса через официальный API, ловит новые заказы в первые секунды, отсеивает неподходящие и за 5–15 секунд оценивает каждый с помощью языковой модели.</p>
+          <p>Для работы, где важно ответить первым: бот следит за новыми заказами, отсеивает лишние и кладёт в Telegram карточку с готовым решением.</p>
           <div class="case-num"><b>15 с</b><span>между проверками ленты новых заказов</span></div>
-          <div class="case-tags"><i>Telegram Bot API</i><i>REST API</i><i>LLM</i><i>автозапуск</i></div>
+          <div class="case-tags"><i>Автоматизация процессов</i><i>Telegram-бот</i><i>ИИ-оценка</i><i>Уведомления</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
           <div class="cm-media"><img class="cm-main" src="/img/work-fh.jpg" alt="Карточка нового заказа с оценкой в Telegram" width="1200" height="750" loading="lazy" decoding="async"></div>
           <div class="cm-text">
-            <div class="case-meta">Telegram-бот · ИИ-ассистент · 2026</div>
+            <div class="case-meta">Автоматизация · фриланс-заказы · 2026</div>
             <h3 class="cm-title">Монитор заказов с ИИ-оценкой</h3>
-            <p class="cm-lead">Внутренний инструмент нашей команды. На биржах решает скорость: заказ с нулём откликов за несколько часов набирает 60–90 предложений. Бот даёт человеку реагировать первым и тратить время только на то, что команда действительно сделает.</p>
-            <div class="cm-facts"><div><b>15 с</b><span>цикл опроса</span></div><div><b>5–15 с</b><span>вердикт модели</span></div><div><b>3</b><span>уровня решения</span></div><div><b>24/7</b><span>с автозапуском</span></div></div>
-            <div class="cm-block"><h4>Что сделано</h4><ul><li>Опрос ленты каждые 15 секунд через официальный API биржи; старые заказы и те, где отклик уже есть, пропускаются.</li><li>Бесплатный отсев правилами: закрытые заказы, больше 100 откликов, запрещённые темы и категории вне нашей экспертизы.</li><li>Оценка моделью за 5–15 секунд с учётом заказчика (отзывы, стаж) и тремя решениями: «берём», «можно взять», «не берём» с причиной.</li><li>Карточка в Telegram с кнопками: изучить глубже, переписать черновик ответа, пропустить. Ответ редактирует и отправляет человек, автоматически ничего не уходит.</li><li>После отклика бот следит за перепиской: сообщения заказчика и персональные предложения приходят в Telegram сразу, вместе с лентой результатов.</li><li>Учёт дневного лимита откликов с паузой до сброса, статистика откликов и побед за неделю командой /stats.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Оценка в две фазы: быстрый вердикт и отдельный, более тщательный этап для черновика ответа; системный промпт кэшируется, поэтому ответ быстрее и дешевле.</li><li>Служба стартует вместе с компьютером ещё до входа в систему и перезапускается при сбое; после простоя бот сообщает, сколько был выключен, и не оценивает устаревшие заказы.</li><li>Ключ API хранится вне кода, бот отвечает только своему владельцу.</li></ul></div>
+            <p class="cm-lead">Новых запросов много, нужных среди них мало, а реагировать надо быстро. Мы сделали для своей команды Telegram-бота, который следит за фриланс-биржей и показывает, на что стоит тратить время. Это наш внутренний инструмент.</p>
+            <div class="cm-facts n3"><div><b>5–15 с</b><span>на оценку одного заказа</span></div><div><b>3</b><span>варианта решения по заказу</span></div><div><b>100+</b><span>откликов: такие заказы отсеиваются</span></div></div>
+            <div class="cm-block"><h4>Что это даёт команде</h4><ul><li>Человек получает в Telegram карточку заказа с решением: берём, можно взять или не берём.</li><li>При отказе он сразу видит причину.</li><li>Кнопками просит изучить заказ глубже или пропускает его.</li><li>После отклика на заказ команда получает сообщения заказчика в Telegram.</li></ul></div><div class="cm-block"><h4>Что сделано</h4><ul><li>Проверка ленты через официальный доступ биржи: старые заказы и те, где отклик уже есть, бот пропускает.</li><li>Бесплатный отсев правилами: закрытые заказы, запретные темы и чужие нам категории.</li><li>Оценка языковой моделью с учётом отзывов и стажа заказчика.</li><li>Учёт дневного лимита откликов с паузой до его сброса.</li></ul></div><div class="cm-block"><h4>Почему можно доверять</h4><ul><li>Ответ заказчику редактирует и отправляет человек, сам бот ничего не отправляет.</li><li>Программа запускается вместе с компьютером и перезапускается после сбоя.</li><li>После простоя бот сообщает, сколько был выключен, и не оценивает устаревшие заказы.</li><li>Бот отвечает только своему владельцу.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Telegram Bot API</i><i>REST API</i><i>LLM</i><i>prompt caching</i><i>служба Windows</i></div></div>
             <div class="cm-actions"><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
       </article>
       <article class="case bloom" data-kind="client" id="case-phyto">
-        <div class="case-bar">fotoanalyzer.com<span>сдано</span></div>
-        <div class="case-shot"><img src="/img/case-fotoanalyzer.jpg" alt="Главная страница fotoanalyzer.com" width="799" height="506" loading="lazy" decoding="async"></div>
+        <div class="case-bar">Веб-сервис<span>сдано</span></div>
+        <div class="case-shot"><img src="/img/case-fotoanalyzer.jpg" alt="Главная страница сервиса PhytoAnalyzer AI" width="799" height="506" loading="lazy" decoding="async"></div>
         <div class="case-body">
-          <div class="case-meta">Веб-сервис · распознавание растений · 2026</div>
+          <div class="case-meta">Клиентская работа · распознавание растений · 2026</div>
           <h3>PhytoAnalyzer AI</h3>
-          <p>Человек загружает фото растения и получает его название. Заказчик видит журнал запросов, выгружает его в Excel и ежедневно получает резервную копию.</p>
-          <div class="case-num"><b>117</b><span>автотестов проверяют сервис перед каждым обновлением</span></div>
-          <div class="case-tags"><i>FastAPI</i><i>Pl@ntNet API</i><i>UA / EN</i><i>сдано за 6 дней</i></div>
+          <p>Заказ клиента: сервис, где человек загружал фото растения и получал его название, а владелец видел журнал всех запросов и мог его выгрузить.</p>
+          <div class="case-num"><b>6</b><span>дней от демо до запуска на домене заказчика</span></div>
+          <div class="case-tags"><i>Автоматизация процессов</i><i>Веб-сервис</i><i>Распознавание фото</i><i>Журнал запросов</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
-          <div class="cm-media"><img class="cm-main" src="/img/case-fotoanalyzer.jpg" alt="Главная страница fotoanalyzer.com" width="799" height="506" loading="lazy" decoding="async"></div>
+          <div class="cm-media"><img class="cm-main" src="/img/case-fotoanalyzer.jpg" alt="Главная страница сервиса PhytoAnalyzer AI" width="799" height="506" loading="lazy" decoding="async"></div>
           <div class="cm-text">
-            <div class="case-meta">Веб-сервис · распознавание растений · 2026</div>
+            <div class="case-meta">Клиентская работа · распознавание растений · 2026</div>
             <h3 class="cm-title">PhytoAnalyzer AI</h3>
-            <p class="cm-lead">Заказ с Freelancehunt: веб-сервис распознавания растений по фото для fotoanalyzer.com. От демо до работы на сервере заказчика со своим доменом за шесть дней.</p>
-            <div class="cm-facts"><div><b>117</b><span>автотестов на сдаче</span></div><div><b>109</b><span>видов в словаре названий</span></div><div><b>6</b><span>дней до запуска</span></div><div><b>UA / EN</b><span>интерфейс</span></div></div>
-            <div class="cm-block"><h4>Что сделано</h4><ul><li>Человек загружает фото, сервис через Pl@ntNet API определяет растение и показывает название на украинском; низкая уверенность даёт честное предупреждение.</li><li>Четыре состояния на одной странице, опрос, форма связи с reCAPTCHA v3.</li><li>Журнал запросов с просмотром и выгрузкой в Excel, страница лимитов со сбросом блокировок по IP под паролем.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>FastAPI на VPS заказчика, автозапуск через systemd, SSL и DNS через Cloudflare.</li><li>Защита: проверка файла по сигнатуре, лимит 20 МБ, rate limiting, геолокация по локальной базе.</li><li>Ежедневный бэкап фото и настроек, мониторинг места на диске, документ передачи с доступами и инструкциями.</li></ul></div>
+            <p class="cm-lead">Заказчику был нужен рабочий сервис на собственном домене с журналом запросов. Мы довели демо до запуска на его сервере. Это заказ с Freelancehunt, сданный в сентябре 2026 года.</p>
+            <div class="cm-facts"><div><b>6</b><span>дней от демо до запуска</span></div><div><b>UA / EN</b><span>языки интерфейса</span></div><div><b>109</b><span>видов в словаре названий</span></div><div><b>117</b><span>автотестов на сдаче</span></div></div>
+            <div class="cm-block"><h4>Что получили посетитель и заказчик</h4><ul><li>Посетитель загружал фото и видел название растения на украинском.</li><li>При низкой уверенности сервис честно предупреждал его об этом.</li><li>Заказчик просматривал журнал запросов и выгружал его в Excel.</li></ul></div><div class="cm-block"><h4>Что сделано</h4><ul><li>Подключили к странице внешний сервис, который определял растение по фото.</li><li>Собрали четыре состояния на одной странице, опрос и форму связи с защитой от спама.</li><li>Добавили страницу лимитов, где блокировки сбрасываются под паролем.</li><li>Запустили на сервере заказчика с собственным доменом и защищённым соединением.</li></ul></div><div class="cm-block"><h4>Почему можно доверять</h4><ul><li>Отзыв на Freelancehunt (Микола М.), перевод с украинского: «Хороший исполнитель, выполнил все дополнительные просьбы. Рекомендую.»</li><li>Заказчик вернулся со следующим заказом.</li><li>Настроили ежедневную резервную копию фото и настроек и слежение за местом на диске.</li><li>Передали документ с доступами и инструкциями.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Python</i><i>FastAPI</i><i>Pl@ntNet API</i><i>reCAPTCHA v3</i><i>systemd</i><i>Cloudflare</i><i>pytest</i></div></div>
             <div class="cm-actions"><button type="button" class="btn btn-primary btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
       </article>
       <article class="case bloom" data-kind="client" id="case-dom">
-        <div class="case-bar">domlounge.it<span>онлайн</span></div>
-        <div class="case-shot"><img src="/img/case-domlounge.jpg" alt="Главная страница domlounge.it" width="799" height="506" loading="lazy" decoding="async"></div>
+        <div class="case-bar">domlounge.it<span>работает</span></div>
+        <div class="case-shot"><img src="/img/case-domlounge.jpg" alt="Главная страница сайта DOM Risto Lounge Bar" width="799" height="506" loading="lazy" decoding="async"></div>
         <div class="case-body">
-          <div class="case-meta">Сайт · ресторан, Италия · 2026</div>
+          <div class="case-meta">Клиентский сайт · ресторан, Италия · 2026</div>
           <h3>DOM Risto Lounge Bar</h3>
-          <p>Сайт итальянского ресторана с кухней, баром и винной картой. Меню открывается с телефона по QR-коду, а бронирования приходят в WhatsApp.</p>
-          <div class="case-num"><b>3</b><span>раздела меню: кухня, бар и вина</span></div>
-          <div class="case-tags"><i>Framer</i><i>CMS</i><i>свой домен</i><i>на итальянском</i></div>
+          <p>Сайт итальянского ресторана на доработанном готовом шаблоне: гость открывает меню с телефона и бронирует столик в WhatsApp в одно касание.</p>
+          <div class="case-num"><b>3</b><span>раздела меню в телефоне: кухня, бар и вина</span></div>
+          <div class="case-tags"><i>Расширенный сайт или магазин</i><i>Меню по QR</i><i>Бронирование</i><i>Свой домен</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Подробнее<span class="arr" aria-hidden="true">→</span></button>
         </div>
         <div class="case-more" hidden>
-          <div class="cm-media"><img class="cm-main" src="/img/case-domlounge.jpg" alt="Главная страница domlounge.it" width="799" height="506" loading="lazy" decoding="async"></div>
+          <div class="cm-media"><img class="cm-main" src="/img/case-domlounge.jpg" alt="Главная страница сайта DOM Risto Lounge Bar" width="799" height="506" loading="lazy" decoding="async"></div>
           <div class="cm-text">
-            <div class="case-meta">Сайт · ресторан, Италия · 2026</div>
+            <div class="case-meta">Клиентский сайт · ресторан, Италия · 2026</div>
             <h3 class="cm-title">DOM Risto Lounge Bar</h3>
-            <p class="cm-lead">Заказ с Freelancehunt: сайт итальянского ресторана DOM Risto Lounge Bar на собственном домене domlounge.it. Гости открывают меню с телефона и бронируют столик в WhatsApp.</p>
-            <div class="cm-facts"><div><b>QR</b><span>меню со стола</span></div><div><b>3</b><span>раздела меню</span></div><div><b>IT</b><span>язык сайта</span></div></div>
-            <div class="cm-block"><h4>Что сделано</h4><ul><li>Главная и три раздела меню: кухня, бар, вина и шампанское; кнопки «меню», «винная карта» и «забронировать столик» на первом экране.</li><li>QR-код на столы ведёт прямо в меню, OG-картинка для красивых ссылок в мессенджерах.</li></ul></div><div class="cm-block"><h4>Технические решения</h4><ul><li>Framer: меню бара и вин собрано в CMS, для меню кухни написали отдельный код-компонент.</li><li>Подключение домена .it, переадресация www, ежечасный мониторинг доступности.</li></ul></div>
-            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Framer</i><i>CMS</i><i>код-компоненты</i><i>свой домен</i></div></div>
+            <p class="cm-lead">Гостю с телефона нужны меню и быстрое бронирование. Для ресторана в Италии мы доработали готовый шаблон сайта и опубликовали его на собственном домене. Это заказ клиента с Freelancehunt, работа принята.</p>
+            <div class="cm-facts n3"><div><b>29.09</b><span>запуск сайта, 2026 год</span></div><div><b>5/5</b><span>оценка заказчицы на Freelancehunt</span></div><div><b>IT</b><span>язык сайта</span></div></div>
+            <div class="cm-block"><h4>Что это даёт гостю и ресторану</h4><ul><li>Гость за столом сканирует QR-код и сразу открывает меню.</li><li>Столик он бронирует с первого экрана: кнопка открывает WhatsApp.</li><li>Ресторан отправляет ссылку на сайт, и в мессенджере она показывается с картинкой.</li></ul></div><div class="cm-block"><h4>Что сделано</h4><ul><li>Главная и три отдельные страницы меню.</li><li>Кнопки меню, винной карты и бронирования на первом экране.</li><li>QR-код для столов и картинка для ссылок.</li><li>Подключение домена .it и переадресация с адреса с www.</li></ul></div><div class="cm-block"><h4>Почему можно доверять</h4><ul><li>Отзыв Yuliia M., 6 октября 2026, перевод с украинского: «Всё было выполнено максимально точно в соответствии с моими пожеланиями и техническим заданием.»</li><li>Заказчица возвращалась: новое меню кухни 15 октября и правки 11 ноября.</li><li>Настроили ежечасную проверку, открывается ли сайт.</li></ul></div>
+            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Framer</i><i>CMS</i><i>код-компоненты</i><i>домен .it</i></div></div>
             <div class="cm-actions"><a href="https://domlounge.it" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Открыть живой сайт ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу похожий проект</button></div>
           </div>
         </div>
@@ -3980,13 +3982,13 @@ window.IMX_MONEY = function(usd){
       LEAD, BACK
     ]]; },
     cases: function(){ return [[
-      'Сданные клиентам проекты и наши собственные разработки.',
-      'Malina Nails: сайт, Telegram-бот записи и админ-панель для мастера маникюра из Чернигова. Клиентка выбирает окошко и отправляет заявку с телефона.',
-      'MoneyTrack: учёт финансов в Telegram. Запись одним сообщением, статистика, банки, ИИ для чеков, 20 языков.',
-      'Lavka: маркетплейс с тремя ролями, чатом в реальном времени и аналитикой продавца.',
-      'Монитор OLX: ищет технику дешевле рынка, считает возможную прибыль сделки и присылает горячие находки примерно через 1–2 минуты после появления в поиске.',
-      'PhytoAnalyzer AI: человек загружает фото растения и получает его название. Заказчик видит журнал запросов, выгружает его в Excel и ежедневно получает резервную копию. Сдано за 6 дней.',
-      'DOM Risto Lounge Bar: сайт ресторана в Италии. Меню кухни, бара и вин открывается с телефона, бронирования приходят в WhatsApp.'
+      'Заказы клиентов, наши продукты и проект-пример.',
+      'Malina Nails. Для мастера маникюра из Чернигова: клиентка сама выбирает окошко и отправляет заявку, а мастер отвечает кнопкой и сама меняет цены.',
+      'MoneyTrack. Для людей и малого бизнеса: учёт доходов, расходов и проектов прямо в Telegram, с бюджетами и платными тарифами. Наш собственный продукт.',
+      'Lavka. Наш проект-пример для магазина с несколькими продавцами: каталог, заказы и чат покупателя с мастером работают на настоящей базе данных.',
+      'Монитор выгодных объявлений OLX. Для перепродажи техники: система следит за объявлениями, считает возможную сделку и присылает в Telegram то, что стоит проверить человеку.',
+      'PhytoAnalyzer AI. Заказ клиента: сервис, где человек загружал фото растения и получал его название, а владелец видел журнал всех запросов и мог его выгрузить.',
+      'DOM Risto Lounge Bar. Сайт итальянского ресторана на доработанном готовом шаблоне: гость открывает меню с телефона и бронирует столик в WhatsApp в одно касание.'
     ], [
       {t:'💅 Malina Nails', href:'https://malina.intromax.com.ua'},
       {t:'💰 MoneyTrack', href:'https://t.me/MoneyTrackAppBot'},
