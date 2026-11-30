@@ -37,6 +37,11 @@ function links(s) {
   return (String(s).match(LINKISH) || []).map((x) => x.toLowerCase().replace(/[.,!?:;…/]+$/, ''));
 }
 
+/* телефони: 7+ цифр поспіль (з пробілами, дужками чи дефісами), яких не було в оригіналі, теж не пропускаємо */
+function phones(s) {
+  return (String(s).match(/\d[\d\s().-]{5,}\d/g) || []).map((x) => x.replace(/\D/g, '')).filter((x) => x.length >= 7);
+}
+
 /* літери рахуємо без адрес: посилання латиницею не робить український текст англійським */
 const count = (s, re) => (s.replace(LINKISH, ' ').match(re) || []).length;
 const cyrillic = (s) => count(s, /\p{Script=Cyrillic}/gu);
@@ -55,6 +60,7 @@ export function checkReply(out, original) {
   const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
   if (!obj(out) || !obj(out.source)) return { error: 'shape' };
   const known = new Set(links(FIELDS.map((f) => original[f] || '').join('\n')));
+  const knownPhones = new Set(phones(FIELDS.map((f) => original[f] || '').join('\n')));
   const i18n = {};
   for (const lang of LANGS) {
     if (!obj(out[lang])) return { error: 'shape ' + lang };
@@ -70,6 +76,7 @@ export function checkReply(out, original) {
       if (t.length > Math.min(HARD[f], Math.ceil(orig.length * 2.5) + 80)) return { error: 'too long ' + where };
       if (orig.length > 80 && t.length < orig.length * 0.3) return { error: 'too short ' + where };
       if (links(t).some((x) => !known.has(x))) return { error: 'new link ' + where };
+      if (phones(t).some((x) => !knownPhones.has(x))) return { error: 'new phone ' + where };
       if (f === 'text' && cyrillic(orig) + latin(orig) >= 3) {
         if (lang === 'en' ? cyrillic(t) > latin(t) : !cyrillic(t)) return { error: 'wrong script ' + where };
       }
