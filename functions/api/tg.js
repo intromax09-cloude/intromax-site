@@ -6,7 +6,7 @@
  *  2) кнопки під картками: «Беру» зупиняє нагадування, «Закрити» завершує чат;
  *  3) чати клієнтів: Start за посиланням t.me/<бот>?start=r_<код> привʼязує чат до нагадування про дзвінок;
  *  4) AI-агент сайту: reply на картку «🤖❓ не знав відповіді» додає відповідь у його базу, /kb і /kbdel N — доповнення;
- *  5) відгуки з сайту: кнопки «Опублікувати», «Відхилити», «Сховати» (functions/_lib/reviews.js).
+ *  5) відгуки з сайту: кнопки «Опублікувати», «Відхилити», «Сховати», «Перекласти ще раз» (functions/_lib/reviews.js).
  * Перевірка справжності: заголовок X-Telegram-Bot-Api-Secret-Token (секрет виводиться з токена).
  */
 import { webhookSecret, send, escapeHtml, tg } from '../_lib/rem.js';
@@ -16,7 +16,8 @@ import { reviewCallback } from '../_lib/reviews.js';
 
 const SITE = 'https://intromax.com.ua';
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
   if (!env.TG_TOKEN || !env.REM) return new Response('Not configured', { status: 500 });
   const expected = await webhookSecret(env);
   if (request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== expected) {
@@ -27,7 +28,7 @@ export async function onRequestPost({ request, env }) {
   try { update = await request.json(); } catch (e) { return new Response('Bad request', { status: 400 }); }
 
   const cq = update && update.callback_query;
-  if (cq && String(cq.data || '').startsWith('rv:')) { await reviewCallback(env, cq); return ok(); }
+  if (cq && String(cq.data || '').startsWith('rv:')) { await reviewCallback(env, cq, context); return ok(); }
   if (cq && env.DB) return onCallback(cq, env);
 
   const msg = update && update.message;

@@ -7,10 +7,21 @@
  *   review     — відгуки: status 'new' | 'pub'; dup — відбиток імені, тексту, оцінки, послуги, а також посилання
  *                й коментаря, якщо вони є (повтор не створює дубль); link і comment — необовʼязкові поля форми;
  *                mid — картка в Telegram (NULL, доки не дійшла: тоді її досилає /api/tick);
+ *                i18n — переклади (JSON uk/ru/en, порожньо — ще немає); tr_tries — зроблені спроби перекладу;
+ *                tr_next — раніше цього часу наступної спроби нема; tr_told — повідомлення про переклад у Telegram:
+ *                0 — не надіслане, 1 — надіслане, інше — до цього часу його саме надсилають;
  *   review_use — добові лічильники від спаму: k = 'ip:<хеш>' | 'all' | 'capped'; живуть 3 доби.
  * Без бази або коли вона не відповідає, відгук однаково йде в Telegram текстом, без кнопок.
+ *
+ * Переклад (запит і перевірка — _lib/translate.js) починається після «Опублікувати», вже після відповіді
+ * вебхуку. Не вдався — відгук на сайті мовою оригіналу, /api/tick повторює (TR.tries спроб із паузами TR.wait),
+ * потім пише в чат із кнопкою «Перекласти ще раз». Витрати йдуть у добову стелю AI-агента (AI_DAY_USD),
+ * кількість запитів за добу обмежує змінна RV_TR_DAY. Без ключа ANTHROPIC_API_KEY спроби не витрачаються.
  */
 import { tg, escapeHtml, sha256 } from './rem.js';
+import { overBudget, spend, kyivDay } from './ai.js';
+import { translate, publicI18n, LANGS } from './translate.js';
+import { str, line, multiline } from './clean.js';
 
 /* ліміти прийнятих відгуків на добу (за Києвом); змінні проєкту Pages RV_LIMIT_IP і RV_LIMIT_DAY перекривають */
 const LIMITS = { ip: 5, day: 30 };
@@ -18,17 +29,31 @@ const KEEP_USE_MS = 3 * 86400 * 1000;
 const SEND_TIMEOUT_MS = 8000;
 const RETRY_MS = 700;
 
+/* переклад: wait[n] — пауза після спроби n+1; після останньої це лише час, за який вона мусить завершитись.
+   day — запитів на добу (змінна RV_TR_DAY перекриває). hookMs: після відповіді вебхуку Cloudflare дає
+   фоновій роботі близько 30 с, тому тут тайм-аут коротший, ніж у годинника */
+export const TR = { tries: 5, wait: [4, 30, 120, 360, 4].map((m) => m * 60000), day: 60, perTick: 2, hookMs: 20000, tickMs: 35000, leaseMs: 60000 };
+const TG_LIMIT = 4096;
+
 /* timeline: поля у формі вже немає; значення зі старої копії сторінки приймаємо, але ніде не показуємо */
 /* link — скільки символів приймаємо з форми; href — межа готової адреси (кирилиця в ній кодується в %XX і довшає) */
 export const MAX = { name: 60, contact: 60, service: 80, timeline: 40, textMin: 10, text: 600, link: 300, href: 2000, comment: 600 };
 
 const TABLES = [
-  "CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY AUTOINCREMENT, rid TEXT NOT NULL UNIQUE, dup TEXT NOT NULL UNIQUE, ts INTEGER NOT NULL, date TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', rating INTEGER NOT NULL, name TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '', service TEXT NOT NULL DEFAULT '', timeline TEXT NOT NULL DEFAULT '', text TEXT NOT NULL, mid INTEGER, link TEXT NOT NULL DEFAULT '', comment TEXT NOT NULL DEFAULT '')",
+  "CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY AUTOINCREMENT, rid TEXT NOT NULL UNIQUE, dup TEXT NOT NULL UNIQUE, ts INTEGER NOT NULL, date TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', rating INTEGER NOT NULL, name TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '', service TEXT NOT NULL DEFAULT '', timeline TEXT NOT NULL DEFAULT '', text TEXT NOT NULL, mid INTEGER, link TEXT NOT NULL DEFAULT '', comment TEXT NOT NULL DEFAULT '', i18n TEXT NOT NULL DEFAULT '', tr_tries INTEGER NOT NULL DEFAULT 0, tr_next INTEGER NOT NULL DEFAULT 0, tr_told INTEGER NOT NULL DEFAULT 0)",
   'CREATE TABLE IF NOT EXISTS review_use (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))'
 ];
 
-/* колонки, додані пізніше: таблиці, створеній раніше, дописуємо їх тут. Старі рядки отримують порожнє значення */
-const ADDED = { link: "TEXT NOT NULL DEFAULT ''", comment: "TEXT NOT NULL DEFAULT ''" };
+/* лічильники AI-агента (схема — ai/schema.sql): у них переклад записує витрати й кількість запитів */
+const AI_USE = 'CREATE TABLE IF NOT EXISTS ai_use (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))';
+
+/* колонки, додані пізніше: таблиці, створеній раніше, дописуємо їх тут. Старі рядки отримують значення за замовчуванням.
+   У кожної є DEFAULT, тож і попередня версія коду пише в таку таблицю (відкат безпечний) */
+const ADDED = {
+  link: "TEXT NOT NULL DEFAULT ''", comment: "TEXT NOT NULL DEFAULT ''",
+  i18n: "TEXT NOT NULL DEFAULT ''", tr_tries: 'INTEGER NOT NULL DEFAULT 0',
+  tr_next: 'INTEGER NOT NULL DEFAULT 0', tr_told: 'INTEGER NOT NULL DEFAULT 0'
+};
 
 export async function ensure(db) {
   for (const sql of TABLES) await db.prepare(sql).run();
@@ -42,21 +67,7 @@ export async function ensure(db) {
   }
 }
 
-function kyivDay(ms) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
-}
-
 /* ---------- перевірка полів ---------- */
-
-/* керівні символи й перемикачі напрямку тексту (ними можна перевернути рядок на сторінці) */
-const JUNK_LINE = /[\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]+/gu;
-const JUNK_TEXT = /(?:(?!\n)[\p{Cc}\p{Bidi_Control}])+/gu;
-
-function str(v) { return typeof v === 'string' || typeof v === 'number' ? String(v) : ''; }
-function line(v) { return str(v).replace(JUNK_LINE, ' ').replace(/\s+/g, ' ').trim(); }
-function multiline(v) {
-  return str(v).replace(/\r\n?|[\p{Zl}\p{Zp}]/gu, '\n').replace(JUNK_TEXT, ' ').replace(/\n{3,}/g, '\n\n').trim();
-}
 
 /* посилання на проєкт: пропускає лише http і https, адресу без схеми доповнює https. Повертає готову адресу або ''.
    Те саме правило на сторінці — safeLink у скрипті «ВІДГУКИ» */
@@ -132,6 +143,45 @@ export function cardText(rv, note) {
   if (rv.link || rv.comment) lines.push('', '<i>Посилання й коментар після публікації видно в подробицях відгуку.</i>');
   if (note) lines.push('', note);
   return lines.join('\n');
+}
+
+/* кнопки під повідомленням про переклад: hidet — те саме «Сховати», але натиснуте не на картці */
+function trKeyboard(rid, failed) {
+  const hide = { text: '🙈 Сховати', callback_data: 'rv:hidet:' + rid };
+  return { inline_keyboard: [failed ? [{ text: '🔁 Перекласти ще раз', callback_data: 'rv:tr:' + rid }, hide] : [hide]] };
+}
+
+const LANG_NAME = { uk: 'Українською', ru: 'Російською', en: 'Англійською' };
+
+/* довжина, яку рахує Telegram: без тегів, а &lt; та інші — один символ */
+function visible(html) {
+  return html.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt);/g, '.').length;
+}
+
+/* переклади для Максима: одне повідомлення, а якщо не влазить у 4096 — кілька (мова не розривається) */
+export function translationMessages(rv, i18n) {
+  const head = '🌐 <b>Переклад відгуку</b>: ' + escapeHtml(rv.name) + ', ' + escapeHtml(rv.rating) + ' з 5\n' +
+    '<i>Уже на сайті. Якщо щось не так, «Сховати» прибере відгук цілком, разом з оригіналом.</i>';
+  const blocks = LANGS.filter((l) => i18n[l] && ['text', 'comment', 'service'].some((f) => i18n[l][f] !== (rv[f] || ''))).map((l) => {
+    const x = i18n[l];
+    const out = ['<b>— ' + LANG_NAME[l] + ' —</b>'];
+    if (x.service) out.push('<b>Що робили:</b> ' + escapeHtml(x.service));
+    out.push(escapeHtml(x.text));
+    if (x.comment) out.push('<b>Коментар:</b>', escapeHtml(x.comment));
+    return out.join('\n');
+  });
+  const messages = [head];
+  for (const b of blocks) {
+    const joined = messages[messages.length - 1] + '\n\n' + b;
+    if (visible(joined) <= TG_LIMIT) messages[messages.length - 1] = joined;
+    else messages.push(b);
+  }
+  return messages;
+}
+
+function failText(rv) {
+  return '⚠️ <b>Не вдалося перекласти відгук</b>: ' + escapeHtml(rv.name) + ', ' + escapeHtml(rv.rating) + ' з 5\n' +
+    'Спроб: ' + TR.tries + '. Відгук на сайті мовою оригіналу в усіх версіях.';
 }
 
 export function keyboard(rid, status) {
@@ -271,21 +321,114 @@ export async function reviewsTick(env, now) {
   return sent;
 }
 
-/* ---------- кнопки під карткою (callback_data rv:pub|no|hide:<rid>) ---------- */
+/* ---------- переклад ---------- */
+
+/* повідомлення в чат про готовий переклад або про те, що спроби скінчились. Позначку «надсилаю» ставить
+   одним UPDATE, тому кнопка й годинник не надішлють двічі; не дійшло — позначка знімається, досилає годинник */
+async function tell(env, db, rid) {
+  const row = await db.prepare('SELECT * FROM review WHERE rid=?').bind(rid).first();
+  if (!row || row.status !== 'pub' || !env.TG_CHAT_ID) return false;
+  const i18n = publicI18n(row.i18n);
+  if (!i18n && row.tr_tries < TR.tries) return false;
+  const now = Date.now();
+  const claim = await db.prepare('UPDATE review SET tr_told=? WHERE rid=? AND tr_told<>1 AND tr_told<?').bind(now + TR.leaseMs, rid, now).run();
+  if (!claim.meta.changes) return false;
+  const messages = i18n ? translationMessages(row, i18n) : [failText(row)];
+  let ok = true;
+  for (let n = 0; ok && n < messages.length; n++) {
+    const body = { text: messages[n] };
+    if (row.mid) body.reply_parameters = { message_id: row.mid, allow_sending_without_reply: true };
+    if (n === messages.length - 1) body.reply_markup = trKeyboard(rid, !i18n);
+    ok = (await sendMessage(env, body)).ok;
+  }
+  await db.prepare('UPDATE review SET tr_told=? WHERE rid=?').bind(ok ? 1 : 0, rid).run();
+  return ok;
+}
+
+/* одна спроба перекладу. Повертає: 'done' | 'failed' | 'off' (немає ключа) | 'skip' (нема чого або ще рано) |
+   'busy' (бере інший запит) | 'budget' (добова стеля витрат) | 'cap' (добова межа запитів) */
+export async function translateRow(env, db, rid, timeoutMs) {
+  if (!env.ANTHROPIC_API_KEY) return 'off';
+  const now = Date.now(), day = kyivDay(now);
+  const row = await db.prepare('SELECT * FROM review WHERE rid=?').bind(rid).first();
+  if (!row || row.status !== 'pub' || row.i18n || row.tr_tries >= TR.tries || row.tr_next > now) return 'skip';
+  await db.prepare(AI_USE).run();
+  if (await overBudget(env, db, day)) return 'budget';
+
+  /* спробу забирає лише один запит: умова за лічильником, який він щойно прочитав */
+  const claim = await db.prepare("UPDATE review SET tr_tries=tr_tries+1, tr_next=? WHERE rid=? AND status='pub' AND i18n='' AND tr_tries=? AND tr_next<=?")
+    .bind(now + TR.wait[row.tr_tries], rid, row.tr_tries, now).run();
+  if (!claim.meta.changes) return 'busy';
+  const used = await db.prepare("INSERT INTO ai_use (day, k, n) VALUES (?, 'tr', 1) ON CONFLICT(day, k) DO UPDATE SET n = n + 1 RETURNING n").bind(day).first();
+  if (used.n > (Number(env.RV_TR_DAY) > 0 ? Number(env.RV_TR_DAY) : TR.day)) {
+    await db.prepare('UPDATE review SET tr_tries=?, tr_next=? WHERE rid=?').bind(row.tr_tries, row.tr_next, rid).run();
+    console.error('review ' + rid + ': добова межа запитів перекладу, спробу відкладено');
+    return 'cap';
+  }
+
+  const res = await translate(env, row, timeoutMs);
+  if (res.usage) {
+    try { await spend(db, day, res.usage); }
+    catch (e) { console.error('review ' + rid + ': не записано витрату перекладу: ' + e.message); }
+  }
+  if (!res.i18n) {
+    console.error('review ' + rid + ': переклад не вдався (' + res.error + '), спроба ' + (row.tr_tries + 1) + ' з ' + TR.tries);
+    if (row.tr_tries + 1 >= TR.tries) await tell(env, db, rid);
+    return 'failed';
+  }
+  /* поки модель думала, відгук могли сховати: тоді нічого не пишемо й не надсилаємо */
+  const saved = await db.prepare("UPDATE review SET i18n=? WHERE rid=? AND status='pub' AND i18n=''").bind(JSON.stringify(res.i18n), rid).run();
+  if (!saved.meta.changes) return 'skip';
+  await tell(env, db, rid);
+  return 'done';
+}
+
+/* годинник (/api/tick): перекладає опубліковані без перекладу (і ті, що опубліковані раніше) та досилає
+   повідомлення, які не дійшли до Telegram. Повертає кількість нових перекладів */
+export async function translationsTick(env) {
+  const db = env.DB;
+  const exists = await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='review'").first();
+  if (!exists) return 0;
+  await ensure(db);
+  let done = 0;
+  if (env.ANTHROPIC_API_KEY) {
+    const r = await db.prepare("SELECT rid FROM review WHERE status='pub' AND i18n='' AND tr_tries<? AND tr_next<=? ORDER BY tr_next, id LIMIT ?")
+      .bind(TR.tries, Date.now(), TR.perTick).all();
+    for (const row of (r && r.results) || []) {
+      const out = await translateRow(env, db, row.rid, TR.tickMs);
+      if (out === 'done') done++;
+      if (out === 'budget' || out === 'cap') break;
+    }
+  }
+  const now = Date.now();
+  const r = await db.prepare("SELECT rid FROM review WHERE status='pub' AND tr_told<>1 AND tr_told<? AND (i18n<>'' OR (tr_tries>=? AND tr_next<=?)) ORDER BY id LIMIT 5")
+    .bind(now, TR.tries, now).all();
+  for (const row of (r && r.results) || []) await tell(env, db, row.rid);
+  return done;
+}
+
+/* відповідь вебхуку не чекає модель: у Cloudflare робота триває після відповіді (waitUntil) */
+async function later(ctx, rid, task) {
+  const job = task.catch((e) => console.error('review ' + rid + ': переклад: ' + e.message));
+  if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(job);
+  else await job;
+}
+
+/* ---------- кнопки під карткою (callback_data rv:pub|no|hide:<rid>) і під перекладом (rv:hidet|tr:<rid>) ---------- */
 
 async function safeTg(env, method, body) {
   try { return await tg(env, method, body); }
   catch (e) { console.error('review: telegram ' + method + ' не вдався (' + (e && e.name) + ')'); return null; }
 }
 
-export async function reviewCallback(env, cq) {
+export async function reviewCallback(env, cq, ctx) {
   const answer = (text) => safeTg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text });
   const msg = cq.message;
   if (!env.TG_CHAT_ID || !msg || !msg.chat || String(msg.chat.id) !== String(env.TG_CHAT_ID)) {
     await answer('Ця кнопка працює тільки в робочому чаті');
     return;
   }
-  const m = String(cq.data || '').match(/^rv:(pub|no|hide):([a-f0-9]{12})$/);
+  const m = String(cq.data || '').match(/^rv:(pub|no|hide|hidet|tr):([a-f0-9]{12})$/);
   if (!m) { await answer('Невідома кнопка'); return; }
   if (!env.DB) { await answer('База відгуків не підключена. Нічого не змінено.'); return; }
 
@@ -303,6 +446,8 @@ export async function reviewCallback(env, cq) {
     if (row) {
       const sql = action === 'pub' ? "UPDATE review SET status='pub' WHERE rid=? AND status='new'"
         : action === 'no' ? "DELETE FROM review WHERE rid=? AND status='new'"
+        /* нове коло спроб — тільки коли попереднє вичерпане: друге натискання нічого не запускає */
+        : action === 'tr' ? "UPDATE review SET tr_tries=0, tr_next=0, tr_told=0 WHERE rid=? AND status='pub' AND i18n='' AND tr_tries>=" + TR.tries
         : 'DELETE FROM review WHERE rid=?';
       const r = await db.prepare(sql).bind(rid).run();
       changed = !!(r && r.meta && r.meta.changes);
@@ -323,6 +468,19 @@ export async function reviewCallback(env, cq) {
   if (action === 'pub') {
     await answer(changed ? 'Опубліковано. На сайті зʼявиться протягом хвилини.' : 'Уже опубліковано');
     await show(row, NOTE.pub, keyboard(rid, 'pub'));
+    if (changed) await later(ctx, rid, translateRow(env, db, rid, TR.hookMs));
+  } else if (action === 'tr') {
+    await answer(changed ? 'Перекладаємо ще раз.' : row.i18n ? 'Переклад уже є' : 'Переклад уже в черзі');
+    await safeTg(env, 'editMessageReplyMarkup', Object.assign({ reply_markup: trKeyboard(rid, false) }, where));
+    if (changed) await later(ctx, rid, translateRow(env, db, rid, TR.hookMs));
+  } else if (action === 'hidet' && changed) {
+    /* натиснуто під перекладом: тут лише прибираємо кнопки, а позначку «прибрано» отримує картка */
+    await answer('Прибрано з сайту. Зникне протягом хвилини.');
+    await safeTg(env, 'editMessageReplyMarkup', Object.assign({ reply_markup: { inline_keyboard: [] } }, where));
+    if (row.mid) {
+      await safeTg(env, 'editMessageText', { chat_id: env.TG_CHAT_ID, message_id: row.mid, text: cardText(row, NOTE.hide),
+        parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: [] } });
+    }
   } else if (changed) {
     await answer(action === 'no' ? 'Відхилено й видалено' : 'Прибрано з сайту. Зникне протягом хвилини.');
     await show(row, NOTE[action], { inline_keyboard: [] });

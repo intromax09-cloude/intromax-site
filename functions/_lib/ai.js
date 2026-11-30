@@ -5,7 +5,8 @@
  * База знань: текст сайту + ai/about.md (functions/_lib/kb.js, збирає ai/build-kb.js) + доповнення Максима з Telegram
  * (таблиця ai_kb: reply на картку «AI-агент не знав відповіді» — і відповідь додається в базу без деплою).
  * Таблиці D1 (привʼязка DB):
- *   ai_use — лічильники за добу (за Києвом): k = 'sid:…' | 'ip:…' | 'all' | 'usd' (мікродолари) | 'cards';
+ *   ai_use — лічильники за добу (за Києвом): k = 'sid:…' | 'ip:…' | 'all' | 'usd' (мікродолари) | 'cards' |
+ *            'tr' (запити перекладу відгуків; їхні витрати йдуть у той самий 'usd');
  *   ai_log — питання й відповіді (30 днів, як листування живого чату), mid — картка в Telegram для невідомих;
  *   ai_kb  — доповнення бази: питання → відповідь Максима.
  */
@@ -93,12 +94,24 @@ export async function gate(env, db, sid, ipHash, now) {
   return '';
 }
 
+/* спільна добова стеля витрат: нею користується й переклад відгуків (_lib/reviews.js) */
+export async function overBudget(env, db, day) {
+  if (await used(db, day, 'usd') < limit(env, 'usd') * 1e6) return false;
+  await capAlert(env, db, day);
+  return true;
+}
+
+/* записати витрату одного запиту (usage з відповіді моделі) у той самий добовий лічильник */
+export async function spend(db, day, usage) {
+  await bump(db, day, 'usd', Math.ceil(cost(usage)));
+}
+
 /* одне повідомлення Максиму на добу, коли агент уперся в стелю витрат */
 async function capAlert(env, db, day) {
   if (await used(db, day, 'capped')) return;
   await bump(db, day, 'capped');
   if (env.TG_CHAT_ID) await tg(env, 'sendMessage', { chat_id: env.TG_CHAT_ID, parse_mode: 'HTML',
-    text: '🤖 AI-агент на сайті досяг стелі витрат за добу ($' + limit(env, 'usd') + '). До кінця доби чат відповідає ключовими словами, як базовий бот. Підняти стелю: змінна AI_DAY_USD у проєкті Pages.' });
+    text: '🤖 AI-агент на сайті досяг стелі витрат за добу ($' + limit(env, 'usd') + '). До кінця доби чат відповідає ключовими словами, як базовий бот, а нові відгуки чекають на переклад. Підняти стелю: змінна AI_DAY_USD у проєкті Pages.' });
 }
 
 export async function ipKey(request) {
@@ -166,7 +179,7 @@ export async function ask(env, db, q, ctx) {
     if (!r.ok) { console.error('ai http', r.status, res && res.error && res.error.message); return null; }
   } catch (e) { console.error('ai fetch', e && e.message); return null; }
   const usage = res.usage || { input_tokens: 0, output_tokens: 0 };
-  await bump(db, ctx.day, 'usd', Math.ceil(cost(usage)));
+  await spend(db, ctx.day, usage);
   if (res.stop_reason !== 'end_turn') { console.error('ai stop', res.stop_reason); return null; }
   const block = (res.content || []).find(function (b) { return b.type === 'text'; });
   let out;
