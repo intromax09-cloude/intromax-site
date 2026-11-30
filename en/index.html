@@ -977,6 +977,9 @@
   .cm-facts div{background:var(--ink-2);padding:18px 20px;}
   .cm-facts b{display:block;font-family:'Manrope',sans-serif;font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.03em;color:var(--amber);}
   .cm-facts span{display:block;font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.4;}
+  .cm-quote{margin:30px 0 0;max-width:860px;padding-left:20px;border-left:2px solid var(--amber);}
+  .cm-quote blockquote{font-size:18px;line-height:1.55;color:var(--text);}
+  .cm-quote figcaption{margin-top:8px;font-size:13px;color:var(--text-dim);}
   .cm-block{margin-top:30px;max-width:860px;}
   .cm-block h4{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;}
   .cm-block ul{list-style:none;}
@@ -1276,7 +1279,7 @@
     .case-next b{font-weight:500;color:var(--text);transition:color .3s var(--ease);}
     .case-next:hover,.case-next:hover b{color:var(--amber);}
     .case:nth-child(1){--k:0;} .case:nth-child(2){--k:1;} .case:nth-child(3){--k:2;}
-    .case:nth-child(4){--k:3;} .case:nth-child(5){--k:4;} .case:nth-child(6){--k:5;}
+    .case:nth-child(4){--k:3;} .case:nth-child(5){--k:4;} .case:nth-child(6){--k:5;} .case:nth-child(7){--k:6;}
   }
   @media (min-width:1001px) and (max-height:759px){ .case{position:relative;top:auto;} }
   @media (prefers-reduced-motion: reduce){ .case-shot img{transition:none !important;transform:none !important;} }
@@ -1697,6 +1700,31 @@
       <button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="client" aria-pressed="false">For clients</button><button type="button" data-f="own" aria-pressed="false">Our products</button>
     </div>
     <div class="cases">
+      <article class="case bloom poster" data-kind="client" id="case-malina" style="--s:1;--x:1">
+        <div class="case-bar">malina.intromax.com.ua<span>running</span></div>
+        <div class="case-shot"><img src="/img/work-malina.jpg" alt="Home page of the Malina Nails website" width="1200" height="750" loading="lazy" decoding="async"></div>
+        <div class="case-body">
+          <div class="case-meta">Website and booking bot · manicure, Chernihiv · 2026</div>
+          <h3>Malina Nails</h3>
+          <p>A website, Telegram bot and admin panel for a nail artist in Chernihiv. A client picks a slot and sends a request from her phone; the artist confirms it in the bot and changes prices and photos herself.</p>
+          <div class="case-num"><b>2</b><span>reminders for a client in the bot: a day and 2 hours before the visit</span></div>
+          <div class="case-tags"><i>Website</i><i>Telegram bot</i><i>Admin panel</i><i>UA / RU</i></div>
+          <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Details<span class="arr" aria-hidden="true">→</span></button>
+        </div>
+        <div class="case-more" hidden>
+          <div class="cm-media"><img class="cm-main" src="/img/work-malina-1.jpg" alt="Home page of the Malina Nails website" width="1200" height="750" loading="lazy" decoding="async"><div class="cm-thumbs"><button type="button" aria-label="Screenshot 1" data-src="/img/work-malina-1.jpg" class="on"><img src="/img/work-malina-1.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Screenshot 2" data-src="/img/work-malina-2.jpg"><img src="/img/work-malina-2.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Screenshot 3" data-src="/img/work-malina-3.jpg"><img src="/img/work-malina-3.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button></div></div>
+          <div class="cm-text">
+            <div class="case-meta">Website and booking bot · manicure, Chernihiv · 2026</div>
+            <h3 class="cm-title">Malina Nails</h3>
+            <p class="cm-lead">We built a nail artist in Chernihiv a website, a Telegram booking bot and an admin panel. Requests from the website and the bot reach her in Telegram, and she adds bookings agreed in Direct there by hand. Launched on 29 November 2026.</p>
+            <div class="cm-facts"><div><b>17</b><span>gallery photos at launch</span></div><div><b>UA / RU</b><span>website, bot and panel</span></div><div><b>3</b><span>colour sets</span></div><div><b>184</b><span>automated tests at handover</span></div></div>
+            <figure class="cm-quote"><blockquote>The website turned out convenient and beautiful, and it fully meets my expectations.</blockquote><figcaption>Milana</figcaption></figure>
+            <div class="cm-block"><h4>What was built</h4><ul><li>A phone-friendly website: the nearest free slots on the first screen, a gallery of work, a price list with a cost calculator, reviews, rules, questions and contacts.</li><li>A request from the website: service, slot, name and one contact, plus an optional comment and an example photo of the manicure. The client can then open the bot with one button.</li><li>Client side of the bot: booking, her own visits, rescheduling and cancelling at least 24 hours ahead, prices, rules, address and a message to the artist.</li><li>Reminders about a confirmed visit a day and 2 hours ahead for clients who connect the bot. They also receive the exact address there with the confirmation.</li><li>Artist side of the bot: new requests with buttons to confirm, move or decline, bookings for today, the week and the month, and manual entry for clients from Direct.</li><li>Also in the bot: slots and a ready-made text for stories, prepayments and a regular client mark, client cards with visit history and monthly totals.</li><li>An admin panel with a login code from the bot: the artist changes slots, prices, photos, texts, reviews, rules and contacts herself and picks one of three colour sets.</li><li>Ukrainian and Russian on the website, in the bot and in the panel. Ukrainian opens by default.</li></ul></div><div class="cm-block"><h4>What the artist and her clients can do now</h4><ul><li>Before: clients were asked to book by writing in Direct or Telegram. Now a client can also pick a free slot on the website or in the bot and send a request herself.</li><li>Before: free slots were posted in stories. Now the website and the bot show them, and the artist gets a ready-made text for stories in the bot or the panel.</li><li>Before: the price list was in stories. Now prices are on the website with a cost calculator, and changes published in the panel appear both on the website and in the bot.</li><li>Before: a story explained the prepayment rule for new clients. Now the bot tells them the amount and asks for a screenshot, and the artist marks regulars with one button.</li><li>Before: two booking channels, Direct and Telegram. Now bookings from the website, the bot and manual entry sit in one list for today, the week or the month.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>The website, API and admin panel run on Cloudflare Pages Functions, bookings are stored in a D1 database, published content and photos live in KV.</li><li>Two clients cannot book the same time because the database itself enforces uniqueness. Resending the same request after a dropped connection creates no duplicate.</li><li>Bot messages wait in a queue, and the system tries again if Telegram has not accepted them. A cron worker runs reminders and retries every 5 minutes.</li><li>Texts, prices and photos go into a draft first. A previously published version can be restored.</li><li>The exact address does not appear on public pages. The system deletes an example photo from its storage 30 days after the visit or 7 days after a cancellation or refusal.</li></ul></div>
+            <div class="cm-block cm-stack"><h4>Stack</h4><div class="case-tags"><i>JavaScript</i><i>Cloudflare Pages</i><i>Pages Functions</i><i>D1</i><i>KV</i><i>Cloudflare Workers</i><i>Telegram Bot API</i><i>node:test</i></div></div>
+            <div class="cm-actions"><a href="https://malina.intromax.com.ua" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Open the live site ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">I want a similar project</button></div>
+          </div>
+        </div>
+      </article>
       <article class="case bloom poster" data-kind="own" id="case-finance" style="--s:1.12;--x:.9">
         <div class="case-bar">Telegram Mini App<span>running</span></div>
         <div class="case-shot"><img src="/img/work-finance.jpg?v=2" alt="MoneyTrack screens: home, history, statistics" width="1200" height="750" loading="lazy" decoding="async"></div>
@@ -1713,9 +1741,9 @@
           <div class="cm-text">
             <div class="case-meta">Telegram Mini App · finance · 2026</div>
             <h3 class="cm-title">MoneyTrack</h3>
-            <p class="cm-lead">Our own product: a full money-tracking app that opens inside Telegram in a second, with no install and no sign-up. We built it like fintech: a strict design, speed, data protection and monetization from day one.</p>
-            <div class="cm-facts"><div><b>20</b><span>languages</span></div><div><b>115</b><span>currencies</span></div><div><b>22</b><span>tables under RLS</span></div><div><b>15 min</b><span>background job cycle</span></div></div>
-            <div class="cm-block"><h4>What it does</h4><ul><li>One message makes an entry: “coffee 85”, “taxi 120 cash”, “+500$ to privat”. The server works out the amount, currency, wallet and category from a 1,500-word dictionary in three languages and remembers any category picked by hand.</li><li>A home screen with the balance, a month forecast and “safe to spend today”; monthly and yearly statistics, a six-month trend, budgets with alerts at 80% and 100%.</li><li>Shared wallets for up to five people via a link, savings goals, recurring payments, debts with reminders and an investment portfolio with stock and crypto quotes.</li><li>CSV and Excel statement import from any bank: columns and encoding are detected automatically, categories come from the description and 300 MCC codes. Monobank syncs every hour.</li><li>Business mode: project wallets, a profit and loss report, cash flow between accounts and tax due.</li><li>AI features: a receipt photo becomes an entry on the right card, a complex text like “lunch 120 and taxi 80 yesterday” becomes two transactions, plus a monthly review and answers to money questions. A duplicate receipt is caught and confirmed.</li><li>Excel, PDF and CSV reports for any period arrive as a file in the chat; “Year in review” cards for stories.</li><li>Free, Premium and Pro plans paid with Telegram Stars, premium themes with metallic shimmer on the numbers.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>Next.js with TypeScript on Vercel; server functions run in the same region as the database to keep latency minimal.</li><li>PostgreSQL on Supabase: 20 migrations, Row Level Security on every table, data access only through the server. Database triggers assign entries to projects whatever their source.</li><li>Sign-in through signed Telegram data, so no passwords are needed. Bank tokens are stored encrypted.</li><li>The first screen loads with a single request and the last state is cached on the phone, so the UI appears instantly while data refreshes in the background.</li><li>A background job every 15 minutes via pg_cron: recurring payments, exchange rates, asset prices, reminders and bank sync.</li><li>A nightly encrypted database backup via GitHub Actions; the admin learns about failures in Telegram.</li><li>In-app AI support answers from a knowledge base and hands complex questions to a person with a draft reply. AI spending is capped per user and per day.</li><li>20 languages with per-language bundle loading and a right-to-left layout for Arabic and Farsi.</li></ul></div>
+            <p class="cm-lead">Our own product: income and expense tracking that opens right inside Telegram. An entry takes one message such as coffee 85, and the app keeps the balance, statistics and budgets.</p>
+            <div class="cm-facts"><div><b>20</b><span>languages</span></div><div><b>115</b><span>currencies</span></div><div><b>144</b><span>tests</span></div><div><b>15 min</b><span>background job cycle</span></div></div>
+            <div class="cm-block"><h4>What it does</h4><ul><li>Quick entry: the server detects the amount and category and remembers a category chosen by hand.</li><li>A home screen with the balance, a monthly forecast and the amount you can spend today.</li><li>Monthly and yearly statistics, budgets with alerts at 80% and 100%.</li><li>Shared wallets by invitation, savings goals, recurring payments, debts with reminders, an investment portfolio.</li><li>CSV and Excel statement import: columns are detected automatically, categories come from descriptions and about 300 MCC codes.</li><li>Business mode: projects, profit with tax, money held by an employee on account.</li><li>A paid Premium plan with Telegram Stars payment: themes, PDF reports, advanced analytics, hourly Monobank sync.</li><li>AI features of the Pro plan: receipt photos, voice messages, a monthly review and answers to questions about money.</li><li>A receipt QR code fills in the amount and date.</li><li>Excel and CSV reports arrive as files in the chat.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>Server functions run in the same region as the database for faster responses.</li><li>PostgreSQL on Supabase: row-level security enabled on every table, data accessible only through the server.</li><li>Sign-in via signed Telegram data, bank tokens stored encrypted.</li><li>The first screen loads with a single request, the last state is kept on the phone.</li><li>A background job every 15 minutes; a nightly encrypted database backup with a weekly restore check.</li><li>144 automated tests.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Stack</h4><div class="case-tags"><i>Next.js</i><i>TypeScript</i><i>Supabase</i><i>PostgreSQL</i><i>pg_cron</i><i>Vercel</i><i>Telegram Mini Apps</i><i>Bot API</i><i>Telegram Stars</i><i>Monobank API</i><i>GitHub Actions</i></div></div>
             <div class="cm-actions"><a href="https://t.me/MoneyTrackAppBot" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Open in Telegram ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">I want a similar project</button></div>
           </div>
@@ -1751,8 +1779,8 @@
         <div class="case-body">
           <div class="case-meta">Telegram bot · market analytics · 2026</div>
           <h3>OLX deal monitor</h3>
-          <p>The system analyses tens of thousands of electronics listings around the clock, calculates the market price and the net profit of a deal, and sends below-market offers to Telegram within 1–2 minutes.</p>
-          <div class="case-num"><b>86%</b><span>of signals confirmed as good deals by manual review</span></div>
+          <p>The system watches listings across Ukraine, estimates the possible net profit and sends hot finds to Telegram.</p>
+          <div class="case-num"><b>86%</b><span>good ones among 45 manually checked signals after refinements, up from 36%</span></div>
           <div class="case-tags"><i>Node.js</i><i>PostgreSQL</i><i>Gemini</i><i>Ollama</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Details<span class="arr" aria-hidden="true">→</span></button>
         </div>
@@ -1761,9 +1789,9 @@
           <div class="cm-text">
             <div class="case-meta">Telegram bot · market analytics · 2026</div>
             <h3 class="cm-title">OLX deal monitor</h3>
-            <p class="cm-lead">An internal tool for a used-electronics resale business. The goal: find laptops, phones, graphics cards and PCs below market price before competitors do, and avoid scammers.</p>
-            <div class="cm-facts"><div><b>54k</b><span>listings in the database</span></div><div><b>86%</b><span>signal precision</span></div><div><b>92%</b><span>of grade-A finds sell within 48 h</span></div><div><b>1–2 min</b><span>from listing to alert</span></div></div>
-            <div class="cm-block"><h4>What was built</h4><ul><li>Listings are collected from eight categories across Ukraine, with a separate “hot” cycle every minute: 1–2 minutes from a listing appearing in search to the alert.</li><li>The market price of a model is a 30-day median adjusted by listings that actually sold; PCs and laptops are valued by their components.</li><li>Deal economics: delivery, platform fees, a reserve and battery health give the net profit, an A–D grade and a “worth buying up to X UAH” limit.</li><li>A scam filter: new accounts, moving to messengers, swapped look-alike letters, identical texts and photos across sellers; a seller score from 0 to 100.</li><li>A Telegram card with buttons and a “Deal” mode: a haggling plan, an inspection checklist per product type and ready questions for the seller. A deal journal and a wish list like “iPhone 13 up to 12,000”.</li><li>A web panel: prices by model with charts, sell-through speed, a signal feed, a deal journal and settings for delivery and fee rates.</li><li>A wide index of about 1,200 categories shows price spread and selling speed and points to new niches.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>Node.js and TypeScript, PostgreSQL 17; the bot, collector and panel run as auto-start services and catch up on anything missed after a restart.</li><li>Descriptions are parsed in three tiers: rules cover 80% of listings, Gemini handles the rest in batches of 10 and a local Qwen model runs in parallel via Ollama. AI also checks photos for damage and stolen images.</li><li>Self-learning: the model dictionary grows from AI answers, and the discount threshold adapts to how fast the market picks up the finds.</li><li>Backtesting on labelled signals: the share of good deals rose from 36% to 86%, missed defects fell from 8.4% to 2%.</li><li>A gentle load on the source, about 15 requests per minute, with no blocks.</li></ul></div>
+            <p class="cm-lead">Our team's internal tool for reselling used electronics. The task: finding laptops, smartphones, graphics cards and PCs below market price before others do, while avoiding scammers.</p>
+            <div class="cm-facts"><div><b>54k</b><span>listings in the database on 21 October 2026</span></div><div><b>86%</b><span>good ones on 45 checked signals</span></div><div><b>8</b><span>listing categories</span></div><div><b>1–2 min</b><span>from appearing in search to a hot find</span></div></div>
+            <div class="cm-block"><h4>What was built</h4><ul><li>Collection of listings from eight categories plus a separate every-minute cycle for hot finds.</li><li>Market price per model: a 30-day median adjusted by listings that have already left the market. PCs and laptops are also valued by their components.</li><li>Deal maths: delivery, fee, reserve and battery health give net profit, a grade from A to D and the highest price worth paying.</li><li>Scam filter: new account, moves to messengers, swapped letters, identical texts and photos across sellers.</li><li>Telegram card with buttons: bargaining plan, inspection checklist, questions for the seller; a deal log and a wish list of models.</li><li>Web panel: prices per model with charts, selling speed, signal feed, fee and delivery settings.</li><li>An overview of about 1,200 categories for spotting new niches.</li></ul></div><div class="cm-block"><h4>Technical decisions</h4><ul><li>Rules parse about 80% of descriptions, the rest goes to a Gemini model in batches of 10 and a local Qwen model via Ollama.</li><li>AI checks photos for damage and borrowed images.</li><li>The dictionary of device models grows from the AI answers.</li><li>Missed defects among checked candidates fell from 8.4% to 2%.</li><li>Auto-starting services catch up on missed work after a restart.</li><li>Moderate load on the source: about 15 requests per minute.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Stack</h4><div class="case-tags"><i>Node.js</i><i>TypeScript</i><i>PostgreSQL 17</i><i>Telegram Bot API</i><i>Gemini</i><i>Ollama</i><i>Qwen</i><i>web panel</i></div></div>
             <div class="cm-actions"><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">I want a similar project</button></div>
           </div>
@@ -2356,16 +2384,17 @@ window.IMX_MONEY = function(usd){
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0\u0433\u0440\u043d';
 };
 </script>
-<script src="/reviews-data.js?v=20261130"></script>
+<script src="/reviews-data.js?v=2026113002"></script>
 <script>
 /* ===========================================================================
    ВІДГУКИ
    ---------------------------------------------------------------------------
    Список складається з двох джерел, новіші зверху:
    1. /reviews-data.js (window.IMX_REVIEWS) — відгуки з Freelancehunt, показуються одразу.
-      service там — обʼєкт {uk, en, ru}; тексти не перекладаються.
+      text і service там — обʼєкти {uk, en, ru}; там же window.IMX_REVIEW_EDITS — правки поверх відгуку з форми.
    2. GET /api/reviews — відгуки з форми сайту, опубліковані кнопкою в Telegram
       (functions/_lib/reviews.js); додаються після завантаження. Помилка API розділ не ламає.
+      Мовою сторінки: поле i18n з API; поки перекладу нема — оригінал.
    Новий відгук зʼявляється без правки коду й деплою.
    Після правки reviews-data.js змінити ?v= у тегу script, інакше браузер візьме стару копію.
    Порожній список = розділ і посилання на нього приховані.
@@ -2375,6 +2404,7 @@ window.IMX_MONEY = function(usd){
 =========================================================================== */
 (function(){
   var LANG = (document.documentElement.lang || 'uk').slice(0, 2);
+  var EDITS = window.IMX_REVIEW_EDITS || {};
   var REVIEWS = merge(window.IMX_REVIEWS, []);
 
   var DIRECT_URL = 'https://ig.me/m/intromax.tech';
@@ -2401,9 +2431,26 @@ window.IMX_MONEY = function(usd){
   function valid(rv){
     return !!(rv && typeof rv.name === 'string' && rv.name && typeof rv.text === 'string' && rv.text && rv.rating >= 1 && rv.rating <= 5);
   }
+  /* рядок або {uk, en, ru} → рядок мовою сторінки; усе інше відкидаємо */
+  function inLang(v){
+    if(v && typeof v === 'object') v = v[LANG] || v.uk;
+    return typeof v === 'string' ? v : '';
+  }
+  /* тексти мовою сторінки, окремо по кожному полю: правка з reviews-data.js → переклад з API (i18n) → оригінал */
+  function localize(rv){
+    if(!rv || typeof rv !== 'object') return null;
+    var key = rv.date + '|' + rv.name;
+    var edit = Object.prototype.hasOwnProperty.call(EDITS, key) ? EDITS[key] : {};
+    var tr = (rv.i18n && rv.i18n[LANG]) || {};
+    var out = Object.assign({}, rv);
+    ['text', 'comment', 'service'].forEach(function(f){ out[f] = inLang(edit[f]) || inLang(tr[f]) || inLang(rv[f]); });
+    if(edit.link) out.link = edit.link;
+    if(edit.details) out.details = edit.details;
+    return out;
+  }
   /* відгуки з сервера стоять першими: за однакової дати вони новіші (сортування стабільне) */
   function merge(base, fresh){
-    return [].concat(fresh || [], base || []).filter(valid)
+    return [].concat(fresh || [], base || []).map(localize).filter(valid)
       .sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
   }
   function plural(n, one, few, many){
@@ -3934,12 +3981,14 @@ window.IMX_MONEY = function(usd){
     ]]; },
     cases: function(){ return [[
       'Projects delivered to clients and our own products.',
+      'Malina Nails: a website, a Telegram booking bot and an admin panel for a nail artist in Chernihiv. A client picks a slot and sends a request from her phone.',
       'MoneyTrack: finance tracking in Telegram. One-message entries, statistics, banks, AI for receipts, 20 languages.',
       'Lavka: a marketplace with three roles, real-time chat and seller analytics.',
-      'OLX monitor: finds electronics below market price within 1–2 minutes and calculates the deal profit.',
+      'OLX monitor: looks for electronics below market price, estimates the possible profit of a deal and sends hot finds about 1–2 minutes after they appear in search.',
       'PhytoAnalyzer AI: a person uploads a plant photo and gets its name. The client sees a request log, exports it to Excel and gets a daily backup. Delivered in 6 days.',
       'DOM Risto Lounge Bar: a website for a restaurant in Italy. The kitchen, bar and wine menus open on a phone, and reservations arrive in WhatsApp.'
     ], [
+      {t:'💅 Malina Nails', href:'https://malina.intromax.com.ua'},
       {t:'💰 MoneyTrack', href:'https://t.me/MoneyTrackAppBot'},
       {t:'🧺 Lavka', href:'https://lavka-green.vercel.app'},
       {t:'🍷 domlounge.it', href:'https://domlounge.it'},

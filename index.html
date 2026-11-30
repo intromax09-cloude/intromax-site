@@ -977,6 +977,9 @@
   .cm-facts div{background:var(--ink-2);padding:18px 20px;}
   .cm-facts b{display:block;font-family:'Manrope',sans-serif;font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.03em;color:var(--amber);}
   .cm-facts span{display:block;font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.4;}
+  .cm-quote{margin:30px 0 0;max-width:860px;padding-left:20px;border-left:2px solid var(--amber);}
+  .cm-quote blockquote{font-size:18px;line-height:1.55;color:var(--text);}
+  .cm-quote figcaption{margin-top:8px;font-size:13px;color:var(--text-dim);}
   .cm-block{margin-top:30px;max-width:860px;}
   .cm-block h4{font-family:'JetBrains Mono',monospace;font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;}
   .cm-block ul{list-style:none;}
@@ -1276,7 +1279,7 @@
     .case-next b{font-weight:500;color:var(--text);transition:color .3s var(--ease);}
     .case-next:hover,.case-next:hover b{color:var(--amber);}
     .case:nth-child(1){--k:0;} .case:nth-child(2){--k:1;} .case:nth-child(3){--k:2;}
-    .case:nth-child(4){--k:3;} .case:nth-child(5){--k:4;} .case:nth-child(6){--k:5;}
+    .case:nth-child(4){--k:3;} .case:nth-child(5){--k:4;} .case:nth-child(6){--k:5;} .case:nth-child(7){--k:6;}
   }
   @media (min-width:1001px) and (max-height:759px){ .case{position:relative;top:auto;} }
   @media (prefers-reduced-motion: reduce){ .case-shot img{transition:none !important;transform:none !important;} }
@@ -1697,6 +1700,31 @@
       <button type="button" data-f="all" aria-pressed="true">Усі</button><button type="button" data-f="client" aria-pressed="false">Для клієнтів</button><button type="button" data-f="own" aria-pressed="false">Власні розробки</button>
     </div>
     <div class="cases">
+      <article class="case bloom poster" data-kind="client" id="case-malina" style="--s:1;--x:1">
+        <div class="case-bar">malina.intromax.com.ua<span>працює</span></div>
+        <div class="case-shot"><img src="/img/work-malina.jpg" alt="Головна сторінка сайту Malina Nails" width="1200" height="750" loading="lazy" decoding="async"></div>
+        <div class="case-body">
+          <div class="case-meta">Сайт і бот запису · манікюр, Чернігів · 2026</div>
+          <h3>Malina Nails</h3>
+          <p>Сайт, Telegram-бот і адмін-панель для майстрині манікюру з Чернігова. Клієнтка обирає віконце й надсилає заявку з телефона, а майстриня підтверджує її в боті та сама змінює ціни й фото.</p>
+          <div class="case-num"><b>2</b><span>нагадування клієнтці в боті: за добу й за 2 години до візиту</span></div>
+          <div class="case-tags"><i>Сайт</i><i>Telegram-бот</i><i>Адмін-панель</i><i>UA / RU</i></div>
+          <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Детальніше<span class="arr" aria-hidden="true">→</span></button>
+        </div>
+        <div class="case-more" hidden>
+          <div class="cm-media"><img class="cm-main" src="/img/work-malina-1.jpg" alt="Головна сторінка сайту Malina Nails" width="1200" height="750" loading="lazy" decoding="async"><div class="cm-thumbs"><button type="button" aria-label="Скріншот 1" data-src="/img/work-malina-1.jpg" class="on"><img src="/img/work-malina-1.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Скріншот 2" data-src="/img/work-malina-2.jpg"><img src="/img/work-malina-2.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button><button type="button" aria-label="Скріншот 3" data-src="/img/work-malina-3.jpg"><img src="/img/work-malina-3.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></button></div></div>
+          <div class="cm-text">
+            <div class="case-meta">Сайт і бот запису · манікюр, Чернігів · 2026</div>
+            <h3 class="cm-title">Malina Nails</h3>
+            <p class="cm-lead">Ми зробили майстрині манікюру з Чернігова сайт, Telegram-бота запису й адмін-панель. Заявки з сайту й бота надходять їй у Telegram, а записи, про які домовилися в Direct, вона вносить туди вручну. Запустили 29 листопада 2026 року.</p>
+            <div class="cm-facts"><div><b>17</b><span>фото в галереї на старті</span></div><div><b>UA / RU</b><span>сайт, бот і панель</span></div><div><b>3</b><span>набори кольорів</span></div><div><b>184</b><span>автотести на здачі</span></div></div>
+            <figure class="cm-quote"><blockquote>Сайт вийшов зручним, красивим і повністю відповідає моїм очікуванням.</blockquote><figcaption>Милана</figcaption></figure>
+            <div class="cm-block"><h4>Що зроблено</h4><ul><li>Сайт, зручний із телефона: найближчі віконця на першому екрані, галерея робіт, прайс із розрахунком вартості, відгуки, правила, питання й контакти.</li><li>Заявка з сайту: послуга, віконце, імʼя й один контакт, за бажанням коментар і фото-приклад манікюру. Далі клієнтка може кнопкою відкрити бота.</li><li>Бот клієнтки: запис, свої візити, перенесення й скасування не пізніше ніж за 24 години, ціни, правила, адреса та повідомлення майстрині.</li><li>Нагадування про підтверджений візит за добу й за 2 години тим, хто підключив бота. Точну адресу клієнтка отримує там разом із підтвердженням.</li><li>Бот майстрині: нові заявки з кнопками «Підтвердити», «Перенести» й «Відхилити», записи на сьогодні, тиждень і місяць, ручний запис клієнток із Direct.</li><li>Там само віконця й готовий текст для сторіс, передоплата та позначка постійної клієнтки, картки з історією візитів і підсумки місяця.</li><li>Адмін-панель із входом за кодом із бота: майстриня сама змінює віконця, ціни, фото, тексти, відгуки, правила й контакти та обирає один із трьох наборів кольорів.</li><li>Українська й російська на сайті, в боті та панелі. Спочатку відкривається українська.</li></ul></div><div class="cm-block"><h4>Що тепер можуть майстриня й клієнтка</h4><ul><li>Було: щоб записатися, клієнтці пропонували написати в Direct або Telegram. Тепер вона може й сама обрати вільне віконце на сайті чи в боті та надіслати заявку.</li><li>Було: вільні віконця в сторіс. Тепер їх показують сайт і бот, а готовий текст для сторіс майстриня бере в боті чи панелі.</li><li>Було: прайс у сторіс. Тепер ціни стоять на сайті з розрахунком вартості, а опубліковані в панелі зміни зʼявляються і на сайті, і в боті.</li><li>Було: умову передоплати для нових клієнток пояснювала сторіс. Тепер суму їм називає бот і просить скриншот, а постійних майстриня позначає однією кнопкою.</li><li>Було: два канали запису, Direct і Telegram. Тепер записи з сайту, бота й внесені вручну стоять в одному списку на сьогодні, тиждень або місяць.</li></ul></div><div class="cm-block"><h4>Технічні рішення</h4><ul><li>Сайт, API й адмін-панель працюють на Cloudflare Pages Functions, записи зберігає база D1, опублікований вміст і фото лежать у KV.</li><li>На один час не запишуться дві клієнтки: унікальність перевіряє сама база. Повторне надсилання тієї самої заявки після обриву звʼязку не створює дубля.</li><li>Повідомлення бота стоять у черзі: якщо Telegram їх не прийняв, система пробує ще раз. Крон-воркер запускає нагадування й повтори кожні 5 хвилин.</li><li>Тексти, ціни й фото спершу потрапляють у чернетку. Опубліковану раніше версію можна повернути.</li><li>Точної адреси немає на публічних сторінках. Фото-приклад система видаляє зі свого сховища через 30 днів після візиту або 7 днів після скасування чи відмови.</li></ul></div>
+            <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>JavaScript</i><i>Cloudflare Pages</i><i>Pages Functions</i><i>D1</i><i>KV</i><i>Cloudflare Workers</i><i>Telegram Bot API</i><i>node:test</i></div></div>
+            <div class="cm-actions"><a href="https://malina.intromax.com.ua" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Відкрити живий сайт ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу схожий проєкт</button></div>
+          </div>
+        </div>
+      </article>
       <article class="case bloom poster" data-kind="own" id="case-finance" style="--s:1.12;--x:.9">
         <div class="case-bar">Telegram Mini App<span>працює</span></div>
         <div class="case-shot"><img src="/img/work-finance.jpg?v=2" alt="Екрани MoneyTrack: головна, історія, статистика" width="1200" height="750" loading="lazy" decoding="async"></div>
@@ -1713,9 +1741,9 @@
           <div class="cm-text">
             <div class="case-meta">Telegram Mini App · фінанси · 2026</div>
             <h3 class="cm-title">MoneyTrack</h3>
-            <p class="cm-lead">Наш власний продукт: повноцінний застосунок обліку грошей, який відкривається в Telegram за секунду, без встановлення й реєстрації. Будували його як фінтех: строгий дизайн, швидкість, захист даних і монетизація з першого дня.</p>
-            <div class="cm-facts"><div><b>20</b><span>мов</span></div><div><b>115</b><span>валют</span></div><div><b>22</b><span>таблиці під RLS</span></div><div><b>15 хв</b><span>цикл фонових завдань</span></div></div>
-            <div class="cm-block"><h4>Що вміє</h4><ul><li>Запис одним повідомленням: «кава 85», «таксі 120 готівкою», «+500$ на приват». Сервер сам визначає суму, валюту, гаманець і категорію за словником на 1500 слів трьома мовами, а вибрану вручну категорію запамʼятовує.</li><li>Головна з балансом, прогнозом на місяць і сумою «можна витратити сьогодні»; статистика за місяць і рік, тренд за пів року, бюджети зі сповіщеннями на 80% і 100%.</li><li>Спільні гаманці до пʼяти учасників за посиланням, скарбнички з ціллю, регулярні платежі, борги з нагадуваннями, інвестиційний портфель з котируваннями акцій і криптовалют.</li><li>Імпорт виписок CSV і Excel будь-якого банку: колонки й кодування визначаються автоматично, категорії підбираються за описом і 300 MCC-кодами. Monobank синхронізується щогодини.</li><li>Бізнес-режим: гаманці проєктів, звіт про прибутки й збитки, рух грошей між рахунками, податок до сплати.</li><li>ШІ-функції: фото чека стає записом з потрібною карткою, складний текст «обід 120 і таксі 80 вчора» розбирається на дві операції, є розбір місяця й відповіді на питання про гроші. Повторний чек застосунок помічає й перепитує.</li><li>Звіти Excel, PDF і CSV за будь-який період надходять файлом у чат; «Підсумки року» картками для сторіс.</li><li>Тарифи Free, Premium і Pro з оплатою Telegram Stars, преміальні теми оформлення з металевим переливом сум.</li></ul></div><div class="cm-block"><h4>Технічні рішення</h4><ul><li>Next.js з TypeScript на Vercel; серверні функції працюють у тому ж регіоні, що й база, тож затримка мінімальна.</li><li>PostgreSQL у Supabase: 20 міграцій, Row Level Security на кожній таблиці, доступ до даних лише через сервер. Тригери бази відносять записи до проєктів незалежно від джерела.</li><li>Вхід через підписані дані Telegram, тому паролі не потрібні. Банківські токени зберігаються зашифрованими.</li><li>Перший екран вантажиться одним запитом, а останній стан зберігається на телефоні: інтерфейс зʼявляється миттєво, дані оновлюються у фоні.</li><li>Фонове завдання кожні 15 хвилин через pg_cron: регулярні платежі, курси валют, ціни активів, нагадування, синхронізація банків.</li><li>Щоночі зашифрований бекап бази через GitHub Actions; про збої адміністратор дізнається в Telegram.</li><li>ШІ-підтримка всередині застосунку відповідає за базою знань, а складні питання передає людині з чернеткою відповіді. Витрати на ШІ обмежені лімітами на людину й на добу.</li><li>20 мов з окремим завантаженням мовного пакета та розкладкою справа наліво для арабської й фарсі.</li></ul></div>
+            <p class="cm-lead">Наш власний продукт: облік доходів і витрат, який відкривається прямо в Telegram. Запис додається одним повідомленням на зразок кава 85, а застосунок веде баланс, статистику й бюджети.</p>
+            <div class="cm-facts"><div><b>20</b><span>мов</span></div><div><b>115</b><span>валют</span></div><div><b>144</b><span>автотести</span></div><div><b>15 хв</b><span>цикл фонових завдань</span></div></div>
+            <div class="cm-block"><h4>Що вміє</h4><ul><li>Швидкий запис: сервер визначає суму й категорію, а вибрану вручну категорію запамʼятовує.</li><li>Головна з балансом, прогнозом на місяць і сумою, яку можна витратити сьогодні.</li><li>Статистика за місяць і рік, бюджети зі сповіщеннями на 80% і 100%.</li><li>Спільні гаманці за запрошенням, скарбнички з ціллю, регулярні платежі, борги з нагадуваннями, інвестиційний портфель.</li><li>Імпорт виписок CSV і Excel: колонки визначаються автоматично, категорії підбираються за описом і близько 300 кодами MCC.</li><li>Бізнес-режим: проєкти, прибуток з урахуванням податку, підзвітні гроші співробітника.</li><li>Платний тариф Premium з оплатою Telegram Stars: теми оформлення, PDF-звіти, розширена аналітика, обмін із Monobank щогодини.</li><li>ШІ-функції тарифу Pro: фото чека, голосові повідомлення, розбір місяця й відповіді на питання про гроші.</li><li>QR-код чека підставляє суму й дату.</li><li>Звіти Excel і CSV надходять файлом у чат.</li></ul></div><div class="cm-block"><h4>Технічні рішення</h4><ul><li>Серверні функції працюють у тому ж регіоні, що й база, щоб відповідь ішла швидше.</li><li>PostgreSQL у Supabase: захист на рівні рядків увімкнено на кожній таблиці, доступ до даних лише через сервер.</li><li>Вхід за підписаними даними Telegram, банківські токени зберігаються зашифрованими.</li><li>Перший екран вантажиться одним запитом, останній стан зберігається на телефоні.</li><li>Фонове завдання кожні 15 хвилин; щоночі зашифрована копія бази, щотижня перевірка відновлення.</li><li>144 автотести.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Next.js</i><i>TypeScript</i><i>Supabase</i><i>PostgreSQL</i><i>pg_cron</i><i>Vercel</i><i>Telegram Mini Apps</i><i>Bot API</i><i>Telegram Stars</i><i>Monobank API</i><i>GitHub Actions</i></div></div>
             <div class="cm-actions"><a href="https://t.me/MoneyTrackAppBot" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Відкрити в Telegram ↗</a><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу схожий проєкт</button></div>
           </div>
@@ -1751,8 +1779,8 @@
         <div class="case-body">
           <div class="case-meta">Telegram-бот · аналітика ринку · 2026</div>
           <h3>Монітор вигідних оголошень OLX</h3>
-          <p>Система цілодобово аналізує десятки тисяч оголошень про техніку, рахує ринкову ціну й чистий прибуток угоди та за 1–2 хвилини надсилає в Telegram пропозиції нижче ринку.</p>
-          <div class="case-num"><b>86%</b><span>сигналів підтверджені як вигідні на ручній перевірці</span></div>
+          <p>Система стежить за оголошеннями по всій Україні, рахує можливий чистий прибуток і надсилає гарячі знахідки в Telegram.</p>
+          <div class="case-num"><b>86%</b><span>придатних серед 45 вручну перевірених сигналів після доопрацювань, до них було 36%</span></div>
           <div class="case-tags"><i>Node.js</i><i>PostgreSQL</i><i>Gemini</i><i>Ollama</i></div>
           <button type="button" class="btn btn-ghost btn-sm case-open" aria-haspopup="dialog">Детальніше<span class="arr" aria-hidden="true">→</span></button>
         </div>
@@ -1761,9 +1789,9 @@
           <div class="cm-text">
             <div class="case-meta">Telegram-бот · аналітика ринку · 2026</div>
             <h3 class="cm-title">Монітор вигідних оголошень OLX</h3>
-            <p class="cm-lead">Внутрішній інструмент для бізнесу з перепродажу вживаної техніки. Завдання: знаходити ноутбуки, смартфони, відеокарти й ПК дешевше ринку раніше за конкурентів і оминати шахраїв.</p>
-            <div class="cm-facts"><div><b>54 тис.</b><span>оголошень у базі</span></div><div><b>86%</b><span>точність сигналів</span></div><div><b>92%</b><span>знахідок класу A продаються за 48 год</span></div><div><b>1–2 хв</b><span>від публікації до сигналу</span></div></div>
-            <div class="cm-block"><h4>Що зроблено</h4><ul><li>Збір оголошень з восьми категорій по всій Україні та окремий «гарячий» цикл щохвилини: від появи оголошення в пошуку до повідомлення минає 1–2 хвилини.</li><li>Ринкова ціна моделі як медіана за 30 днів з поправкою на реально продані оголошення; оцінка ПК і ноутбуків за комплектуючими.</li><li>Економіка угоди: доставка, комісія майданчика, резерв і стан акумулятора дають чистий прибуток, оцінку від A до D і межу «вигідно купити до X грн».</li><li>Фільтр шахраїв: новий акаунт, перехід у месенджери, підміна літер, однакові тексти й фото в різних продавців; рейтинг продавця від 0 до 100.</li><li>Картка в Telegram з кнопками і режимом «До угоди»: план торгу, чек-лист перевірки за типом товару, готові питання продавцю. Журнал угод і список бажань на кшталт «iPhone 13 до 12 000».</li><li>Вебпанель: ціни за моделями з графіками, швидкість продажу, стрічка сигналів, журнал угод і налаштування тарифів доставки та комісій.</li><li>Широкий індекс з близько 1200 категорій показує розкид цін і швидкість продажу та підказує нові ніші.</li></ul></div><div class="cm-block"><h4>Технічні рішення</h4><ul><li>Node.js і TypeScript, PostgreSQL 17; бот, збір і панель працюють як служби з автозапуском і після перезапуску наздоганяють пропущене.</li><li>Розбір описів у три рівні: правила покривають 80% оголошень, решту розбирає Gemini пакетами по 10, паралельно працює локальна модель Qwen через Ollama. ШІ також перевіряє фото на пошкодження й чужі знімки.</li><li>Самонавчання: словник моделей поповнюється з відповідей ШІ, а поріг знижки підлаштовується під те, як швидко ринок забирає знахідки.</li><li>Бектест на розмічених сигналах: частка вигідних виросла з 36% до 86%, пропуски дефектів упали з 8,4% до 2%.</li><li>Обережне навантаження на джерело, близько 15 запитів на хвилину, без блокувань.</li></ul></div>
+            <p class="cm-lead">Внутрішній інструмент нашої команди для перепродажу вживаної техніки. Завдання: знаходити ноутбуки, смартфони, відеокарти й ПК дешевше ринку раніше за інших і оминати шахраїв.</p>
+            <div class="cm-facts"><div><b>54 тис.</b><span>оголошень у базі на 21 жовтня 2026</span></div><div><b>86%</b><span>придатних на 45 перевірених сигналах</span></div><div><b>8</b><span>категорій оголошень</span></div><div><b>1–2 хв</b><span>від появи в пошуку до гарячої знахідки</span></div></div>
+            <div class="cm-block"><h4>Що зроблено</h4><ul><li>Збір оголошень із восьми категорій та окремий щохвилинний цикл для гарячих знахідок.</li><li>Ринкова ціна моделі: медіана за 30 днів із поправкою на оголошення, які вже зникли з продажу. ПК і ноутбуки оцінюються ще й за комплектуючими.</li><li>Розрахунок угоди: доставка, комісія, резерв і стан акумулятора дають чистий прибуток, оцінку від A до D і максимальну ціну, за якою вигідно купувати.</li><li>Фільтр шахраїв: новий акаунт, перехід у месенджери, підміна літер, однакові тексти й фото в різних продавців.</li><li>Картка в Telegram із кнопками: план торгу, чек-лист перевірки товару, питання продавцю; журнал угод і список бажаних моделей.</li><li>Вебпанель: ціни за моделями з графіками, швидкість продажу, стрічка сигналів, налаштування комісій і доставки.</li><li>Огляд близько 1200 категорій для пошуку нових ніш.</li></ul></div><div class="cm-block"><h4>Технічні рішення</h4><ul><li>Правила розбирають близько 80% описів, решту обробляють модель Gemini пакетами по 10 і локальна модель Qwen через Ollama.</li><li>ШІ перевіряє фото на пошкодження й чужі знімки.</li><li>Словник моделей техніки поповнюється з відповідей ШІ.</li><li>Пропуски дефектів на перевірених кандидатах зменшилися з 8,4% до 2%.</li><li>Служби з автозапуском після перезапуску наздоганяють пропущене.</li><li>Помірне навантаження на джерело: близько 15 запитів на хвилину.</li></ul></div>
             <div class="cm-block cm-stack"><h4>Стек</h4><div class="case-tags"><i>Node.js</i><i>TypeScript</i><i>PostgreSQL 17</i><i>Telegram Bot API</i><i>Gemini</i><i>Ollama</i><i>Qwen</i><i>вебпанель</i></div></div>
             <div class="cm-actions"><button type="button" class="btn btn-ghost btn-sm" data-lead="unsure">Хочу схожий проєкт</button></div>
           </div>
@@ -2356,16 +2384,17 @@ window.IMX_MONEY = function(usd){
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0\u0433\u0440\u043d';
 };
 </script>
-<script src="/reviews-data.js?v=20261130"></script>
+<script src="/reviews-data.js?v=2026113002"></script>
 <script>
 /* ===========================================================================
    ВІДГУКИ
    ---------------------------------------------------------------------------
    Список складається з двох джерел, новіші зверху:
    1. /reviews-data.js (window.IMX_REVIEWS) — відгуки з Freelancehunt, показуються одразу.
-      service там — обʼєкт {uk, en, ru}; тексти не перекладаються.
+      text і service там — обʼєкти {uk, en, ru}; там же window.IMX_REVIEW_EDITS — правки поверх відгуку з форми.
    2. GET /api/reviews — відгуки з форми сайту, опубліковані кнопкою в Telegram
       (functions/_lib/reviews.js); додаються після завантаження. Помилка API розділ не ламає.
+      Мовою сторінки: поле i18n з API; поки перекладу нема — оригінал.
    Новий відгук зʼявляється без правки коду й деплою.
    Після правки reviews-data.js змінити ?v= у тегу script, інакше браузер візьме стару копію.
    Порожній список = розділ і посилання на нього приховані.
@@ -2375,6 +2404,7 @@ window.IMX_MONEY = function(usd){
 =========================================================================== */
 (function(){
   var LANG = (document.documentElement.lang || 'uk').slice(0, 2);
+  var EDITS = window.IMX_REVIEW_EDITS || {};
   var REVIEWS = merge(window.IMX_REVIEWS, []);
 
   var DIRECT_URL = 'https://ig.me/m/intromax.tech';
@@ -2401,9 +2431,26 @@ window.IMX_MONEY = function(usd){
   function valid(rv){
     return !!(rv && typeof rv.name === 'string' && rv.name && typeof rv.text === 'string' && rv.text && rv.rating >= 1 && rv.rating <= 5);
   }
+  /* рядок або {uk, en, ru} → рядок мовою сторінки; усе інше відкидаємо */
+  function inLang(v){
+    if(v && typeof v === 'object') v = v[LANG] || v.uk;
+    return typeof v === 'string' ? v : '';
+  }
+  /* тексти мовою сторінки, окремо по кожному полю: правка з reviews-data.js → переклад з API (i18n) → оригінал */
+  function localize(rv){
+    if(!rv || typeof rv !== 'object') return null;
+    var key = rv.date + '|' + rv.name;
+    var edit = Object.prototype.hasOwnProperty.call(EDITS, key) ? EDITS[key] : {};
+    var tr = (rv.i18n && rv.i18n[LANG]) || {};
+    var out = Object.assign({}, rv);
+    ['text', 'comment', 'service'].forEach(function(f){ out[f] = inLang(edit[f]) || inLang(tr[f]) || inLang(rv[f]); });
+    if(edit.link) out.link = edit.link;
+    if(edit.details) out.details = edit.details;
+    return out;
+  }
   /* відгуки з сервера стоять першими: за однакової дати вони новіші (сортування стабільне) */
   function merge(base, fresh){
-    return [].concat(fresh || [], base || []).filter(valid)
+    return [].concat(fresh || [], base || []).map(localize).filter(valid)
       .sort(function(a, b){ return String(b.date).localeCompare(String(a.date)); });
   }
   function plural(n, one, few, many){
@@ -3934,12 +3981,14 @@ window.IMX_MONEY = function(usd){
     ]]; },
     cases: function(){ return [[
       'Здані клієнтам проєкти й наші власні розробки.',
+      'Malina Nails: сайт, Telegram-бот запису й адмін-панель для майстрині манікюру з Чернігова. Клієнтка обирає віконце й надсилає заявку з телефона.',
       'MoneyTrack: облік фінансів у Telegram. Запис одним повідомленням, статистика, банки, ШІ для чеків, 20 мов.',
       'Lavka: маркетплейс з трьома ролями, чатом у реальному часі й аналітикою продавця.',
-      'Монітор OLX: знаходить техніку дешевше ринку за 1–2 хвилини й рахує прибуток угоди.',
+      'Монітор OLX: шукає техніку дешевше ринку, рахує можливий прибуток угоди й надсилає гарячі знахідки приблизно за 1–2 хвилини після появи в пошуку.',
       'PhytoAnalyzer AI: людина завантажує фото рослини й отримує її назву. Замовник бачить журнал запитів, вивантажує його в Excel і щодня отримує резервну копію. Здано за 6 днів.',
       'DOM Risto Lounge Bar: сайт ресторану в Італії. Меню кухні, бару та вин відкривається з телефона, бронювання надходить у WhatsApp.'
     ], [
+      {t:'💅 Malina Nails', href:'https://malina.intromax.com.ua'},
       {t:'💰 MoneyTrack', href:'https://t.me/MoneyTrackAppBot'},
       {t:'🧺 Lavka', href:'https://lavka-green.vercel.app'},
       {t:'🍷 domlounge.it', href:'https://domlounge.it'},
