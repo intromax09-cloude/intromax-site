@@ -2,8 +2,10 @@
  * Відгуки з форми сайту. POST /api/review зберігає відгук у D1 (привʼязка DB) зі статусом 'new'
  * і надсилає картку в робочий чат із кнопками «Опублікувати» / «Відхилити» (обробляє /api/tg).
  * Опубліковані віддає GET /api/reviews. «Відхилити» й «Сховати» видаляють рядок.
- * Таблиці створюються звідси (CREATE TABLE IF NOT EXISTS), ручна міграція не потрібна:
- *   review     — відгуки: status 'new' | 'pub'; dup — відбиток імені, тексту, оцінки й послуги (повтор не створює дубль);
+ * Таблиці створюються звідси (CREATE TABLE IF NOT EXISTS), нові колонки дописуються там само (ADDED),
+ * ручна міграція не потрібна:
+ *   review     — відгуки: status 'new' | 'pub'; dup — відбиток імені, тексту, оцінки, послуги, а також посилання
+ *                й коментаря, якщо вони є (повтор не створює дубль); link і comment — необовʼязкові поля форми;
  *                mid — картка в Telegram (NULL, доки не дійшла: тоді її досилає /api/tick);
  *   review_use — добові лічильники від спаму: k = 'ip:<хеш>' | 'all' | 'capped'; живуть 3 доби.
  * Без бази або коли вона не відповідає, відгук однаково йде в Telegram текстом, без кнопок.
@@ -17,15 +19,27 @@ const SEND_TIMEOUT_MS = 8000;
 const RETRY_MS = 700;
 
 /* timeline: поля у формі вже немає; значення зі старої копії сторінки приймаємо, але ніде не показуємо */
-export const MAX = { name: 60, contact: 60, service: 80, timeline: 40, textMin: 10, text: 600 };
+/* link — скільки символів приймаємо з форми; href — межа готової адреси (кирилиця в ній кодується в %XX і довшає) */
+export const MAX = { name: 60, contact: 60, service: 80, timeline: 40, textMin: 10, text: 600, link: 300, href: 2000, comment: 600 };
 
 const TABLES = [
-  "CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY AUTOINCREMENT, rid TEXT NOT NULL UNIQUE, dup TEXT NOT NULL UNIQUE, ts INTEGER NOT NULL, date TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', rating INTEGER NOT NULL, name TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '', service TEXT NOT NULL DEFAULT '', timeline TEXT NOT NULL DEFAULT '', text TEXT NOT NULL, mid INTEGER)",
+  "CREATE TABLE IF NOT EXISTS review (id INTEGER PRIMARY KEY AUTOINCREMENT, rid TEXT NOT NULL UNIQUE, dup TEXT NOT NULL UNIQUE, ts INTEGER NOT NULL, date TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', rating INTEGER NOT NULL, name TEXT NOT NULL, contact TEXT NOT NULL DEFAULT '', service TEXT NOT NULL DEFAULT '', timeline TEXT NOT NULL DEFAULT '', text TEXT NOT NULL, mid INTEGER, link TEXT NOT NULL DEFAULT '', comment TEXT NOT NULL DEFAULT '')",
   'CREATE TABLE IF NOT EXISTS review_use (day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, k))'
 ];
 
+/* колонки, додані пізніше: таблиці, створеній раніше, дописуємо їх тут. Старі рядки отримують порожнє значення */
+const ADDED = { link: "TEXT NOT NULL DEFAULT ''", comment: "TEXT NOT NULL DEFAULT ''" };
+
 export async function ensure(db) {
   for (const sql of TABLES) await db.prepare(sql).run();
+  const info = await db.prepare('PRAGMA table_info(review)').all();
+  const have = new Set(((info && info.results) || []).map((c) => c.name));
+  for (const [name, type] of Object.entries(ADDED)) {
+    if (have.has(name)) continue;
+    try { await db.prepare('ALTER TABLE review ADD COLUMN ' + name + ' ' + type).run(); }
+    /* два запити одночасно: колонку щойно додав сусідній */
+    catch (e) { if (!/duplicate column/i.test(e.message)) throw e; }
+  }
 }
 
 function kyivDay(ms) {
@@ -42,6 +56,21 @@ function str(v) { return typeof v === 'string' || typeof v === 'number' ? String
 function line(v) { return str(v).replace(JUNK_LINE, ' ').replace(/\s+/g, ' ').trim(); }
 function multiline(v) {
   return str(v).replace(/\r\n?|[\p{Zl}\p{Zp}]/gu, '\n').replace(JUNK_TEXT, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/* посилання на проєкт: пропускає лише http і https, адресу без схеми доповнює https. Повертає готову адресу або ''.
+   Те саме правило на сторінці — safeLink у скрипті «ВІДГУКИ» */
+export function publicLink(value) {
+  let s = typeof value === 'string' ? value.trim() : '';
+  if (!s || s.length > MAX.href || /[\s<>"`\\\p{Cc}\p{Bidi_Control}]/u.test(s)) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+  if (!/^https?:\/\//i.test(s)) return '';
+  let u;
+  try { u = new URL(s); } catch (e) { return ''; }
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+  if (u.username || u.password) return '';
+  if (!/^[^.]+(\.[^.]+)+$/.test(u.hostname)) return '';
+  return u.href.length <= MAX.href ? u.href : '';
 }
 
 /* get(назва поля) → {review} або {error}. Браузеру не віримо: межі ті самі, що у формі, але перевіряються тут */
@@ -62,7 +91,12 @@ export function validate(get) {
   if (chosen.length > MAX.service || other.length > MAX.service) return { error: 'service' };
   const timeline = line(get('timeline'));
   if (timeline.length > MAX.timeline) return { error: 'timeline' };
-  return { review: { rating: Number(rating), name, contact, service: other || chosen, timeline, text } };
+  const typed = str(get('link')).trim();
+  const link = typed.length <= MAX.link ? publicLink(typed) : '';
+  if (typed && !link) return { error: 'link' };
+  const comment = multiline(get('comment'));
+  if (comment.length > MAX.comment) return { error: 'comment' };
+  return { review: { rating: Number(rating), name, contact, service: other || chosen, timeline, text, link, comment } };
 }
 
 /* вписане без «@» і з таким закінченням — адреса сайту, а не нік (@nails.ua із «@» лишається ніком) */
@@ -92,7 +126,10 @@ export function cardText(rv, note) {
     lines.push(handle ? '<b>З контакту на сайт вийде:</b> ' + escapeHtml(handle) : '<b>З контакту на сайт не вийде нічого</b> <i>(це не нік Instagram чи Telegram)</i>');
   }
   if (rv.service) lines.push('<b>Що робили:</b> ' + escapeHtml(rv.service));
+  if (rv.link) lines.push('<b>Посилання на проєкт:</b> ' + escapeHtml(rv.link));
   lines.push('<b>Згода на публікацію:</b> так', '', '<b>Відгук:</b>', escapeHtml(rv.text));
+  if (rv.comment) lines.push('', '<b>Коментар:</b>', escapeHtml(rv.comment));
+  if (rv.link || rv.comment) lines.push('', '<i>Посилання й коментар після публікації видно в подробицях відгуку.</i>');
   if (note) lines.push('', note);
   return lines.join('\n');
 }
@@ -179,7 +216,9 @@ function newRid() {
 async function store(env, request, rv, now) {
   const db = env.DB;
   await ensure(db);
-  const dup = (await sha256([rv.name, rv.text, rv.rating, rv.service].join('\n'))).slice(0, 32);
+  /* без посилання й коментаря відбиток той самий, що й до їх появи */
+  const extra = rv.link || rv.comment ? [rv.link, rv.comment] : [];
+  const dup = (await sha256([rv.name, rv.text, rv.rating, rv.service, ...extra].join('\n'))).slice(0, 32);
   const find = () => db.prepare('SELECT * FROM review WHERE dup=?').bind(dup).first();
 
   const known = await find();
@@ -192,8 +231,8 @@ async function store(env, request, rv, now) {
     return { limited: 'day', alert: await bump(db, day, 'capped') === 1 };
   }
 
-  await db.prepare('INSERT OR IGNORE INTO review (rid, dup, ts, date, status, rating, name, contact, service, timeline, text) VALUES (?, ?, ?, ?, \'new\', ?, ?, ?, ?, ?, ?)')
-    .bind(newRid(), dup, now, day, rv.rating, rv.name, rv.contact, rv.service, rv.timeline, rv.text).run();
+  await db.prepare('INSERT OR IGNORE INTO review (rid, dup, ts, date, status, rating, name, contact, service, timeline, text, link, comment) VALUES (?, ?, ?, ?, \'new\', ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(newRid(), dup, now, day, rv.rating, rv.name, rv.contact, rv.service, rv.timeline, rv.text, rv.link, rv.comment).run();
   const row = await find();
   if (!row) throw new Error('рядок не записався');
   return { row };

@@ -375,6 +375,26 @@
   .review-card.open .review-text{display:block;}
   .review-more{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:none;color:var(--amber);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
   .review-more:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  /* відгук із подробицями: натискання на картку відкриває вікно роботи (оболонка спільна з вікном кейсу) */
+  .review-card.has-more{cursor:pointer;transition:border-color .3s ease;}
+  .review-card.has-more:hover{border-color:rgba(242,169,60,.5);}
+  .review-open{align-self:flex-start;min-height:44px;}
+  .review-open .arr{margin-left:8px;}
+  #rvd-overlay .case-modal{max-width:760px;overflow:visible;}
+  #rvd-overlay .case-modal:focus{outline:none;}
+  .rvd-bar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 44px;background:var(--ink-2);border-bottom:1px solid var(--line);border-radius:23px 23px 0 0;}
+  .rvd-bar .case-meta{margin:0;}
+  .rvd-bar .case-x{position:static;flex-shrink:0;width:44px;height:44px;}
+  .rvd-bar .case-x:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .rvd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px;}
+  .rvd-quote{margin:0;padding:2px 0 2px 18px;border-left:2px solid var(--amber);font-size:15px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;}
+  .rvd-author{margin-top:10px;font-size:13px;color:var(--text-dim);overflow-wrap:anywhere;}
+  #rvd-body .cm-title{overflow-wrap:anywhere;}
+  #rvd-body .cm-block p{font-size:15px;line-height:1.65;color:var(--text);white-space:pre-line;overflow-wrap:anywhere;}
+  #rvd-body .cm-block h4{margin-bottom:10px;}
+  .rvd-link{display:inline-flex;align-items:center;min-height:44px;color:var(--amber);font-size:15px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
+  .rvd-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  @media (max-width:700px){ .rvd-bar{border-radius:0;padding-left:20px;} }
   @media (max-width:760px){ .review-body .review-text{-webkit-line-clamp:10;line-clamp:10;} }
   @media (max-width:360px){ .reviews-scroller .review-card{padding:22px 18px;} }
 
@@ -2151,6 +2171,15 @@
     </div>
   </div>
 </section>
+<div class="case-overlay" id="rvd-overlay">
+  <div class="case-modal" id="rvd-modal" role="dialog" aria-modal="true" aria-labelledby="rvd-title" tabindex="-1">
+    <div class="rvd-bar">
+      <span class="case-meta">Review details</span>
+      <button type="button" class="case-x" id="rvd-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="cm-text" id="rvd-body"></div>
+  </div>
+</div>
 <div id="review-modal" class="review-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
   <div class="review-modal">
     <button type="button" id="close-review-btn" class="review-modal-close" aria-label="Close">✕</button>
@@ -2218,9 +2247,19 @@
           <span class="hint count"><span id="rv-count">0</span> / 600</span>
         </label>
 
+        <label class="field" for="rv-link">Project link <span class="opt">— optional</span>
+          <input type="text" id="rv-link" name="link" maxlength="300" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://example.com">
+          <span class="hint">The website, bot or page we worked on. We will show it in the review details.</span>
+        </label>
+
+        <label class="field" for="rv-comment">Comment <span class="opt">— optional</span>
+          <textarea id="rv-comment" name="comment" rows="3" maxlength="600" placeholder="Anything else worth knowing about the project"></textarea>
+          <span class="hint">It will appear in the review details.</span>
+        </label>
+
         <label class="check" id="rv-consent-wrap">
           <input type="checkbox" id="rv-consent" name="consent" value="yes">
-          <span>I allow this review and my name to be published on the Intromax website. <a href="/en/privacy" target="_blank" rel="noopener">Privacy policy</a></span>
+          <span>I allow Intromax to publish this review, my name, the link and the comment on its website. <a href="/en/privacy" target="_blank" rel="noopener">Privacy policy</a></span>
         </label>
 
         <button type="submit" class="btn btn-primary" id="submit-review-btn">Send the review →</button>
@@ -2317,7 +2356,7 @@ window.IMX_MONEY = function(usd){
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0\u0433\u0440\u043d';
 };
 </script>
-<script src="/reviews-data.js?v=20261129"></script>
+<script src="/reviews-data.js?v=20261130"></script>
 <script>
 /* ===========================================================================
    ВІДГУКИ
@@ -2331,7 +2370,8 @@ window.IMX_MONEY = function(usd){
    Після правки reviews-data.js змінити ?v= у тегу script, інакше браузер візьме стару копію.
    Порожній список = розділ і посилання на нього приховані.
 
-   Поля: name, handle ('@нік' або ''), service, rating 1..5, date 'РРРР-ММ-ДД', text, source.
+   Поля: name, handle ('@нік' або ''), service, rating 1..5, date 'РРРР-ММ-ДД', text, source;
+   необовʼязкові link і comment (з форми) та details (у reviews-data.js) відкриваються у вікні подробиць.
 =========================================================================== */
 (function(){
   var LANG = (document.documentElement.lang || 'uk').slice(0, 2);
@@ -2390,24 +2430,47 @@ window.IMX_MONEY = function(usd){
     return '<span class="stars" role="img" aria-label="Rating ' + r + ' out of 5">' + out + '</span>';
   }
 
+  /* ---------- подробиці відгуку ---------- */
+  /* посилання на проєкт: те саме правило, що на сервері (functions/_lib/reviews.js, publicLink).
+     Пропускає лише http і https; адресу без схеми доповнює https. */
+  function safeLink(v){
+    var s = typeof v === 'string' ? v.trim() : '';
+    if(!s || s.length > 2000 || /[\s<>"`\\\p{Cc}\p{Bidi_Control}]/u.test(s)) return '';
+    if(!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+    if(!/^https?:\/\//i.test(s)) return '';
+    var u;
+    try { u = new URL(s); } catch(e){ return ''; }
+    if(u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    if(u.username || u.password) return '';
+    if(!/^[^.]+(\.[^.]+)+$/.test(u.hostname)) return '';
+    return u.href.length <= 2000 ? u.href : '';
+  }
+  function detailsOf(rv){
+    var d = rv.details;
+    return d ? (d[LANG] || d.uk || null) : null;
+  }
+  function commentOf(rv){ return typeof rv.comment === 'string' ? cleanText(rv.comment) : ''; }
+  function hasMore(rv){ return !!(detailsOf(rv) || safeLink(rv.link) || commentOf(rv)); }
+  function sourceName(rv){ return rv.source === 'freelancehunt' ? 'Review from Freelancehunt' : ''; }
+
   /* ---------- витрина ---------- */
   function serviceName(s){
     if(s && typeof s === 'object') return s[LANG] || s.uk || '';
     return s || '';
   }
-  function cardHtml(rv){
-    var from = rv.source === 'freelancehunt' ? 'Review from Freelancehunt' : '';
-    var sub = [rv.handle, from].filter(Boolean).map(esc).join(' · ');
+  function cardHtml(rv, i){
+    var sub = [rv.handle, sourceName(rv)].filter(Boolean).map(esc).join(' · ');
+    var more = hasMore(rv);
     var service = serviceName(rv.service);
     var tags = service ? '<span class="tag">' + esc(service) + '</span>' : '';
     var initial = esc(String.fromCodePoint(rv.name.trim().codePointAt(0) || 63).toUpperCase());
     return '' +
-      '<article class="review-card">' +
+      '<article class="review-card' + (more ? ' has-more' : '') + '" data-i="' + i + '">' +
         '<div class="review-card-top">' + starsRow(rv.rating) +
           '<span class="review-date">' + esc(fmtDate(rv.date)) + '</span>' +
         '</div>' +
         '<div class="review-body"><p class="review-text">' + esc(rv.text) + '</p>' +
-          '<button type="button" class="review-more" aria-expanded="false" hidden>Read in full</button></div>' +
+          (more ? '' : '<button type="button" class="review-more" aria-expanded="false" hidden>Read in full</button>') + '</div>' +
         '<div class="review-foot">' +
           '<div class="review-ava" aria-hidden="true">' + initial + '</div>' +
           '<div class="review-who">' +
@@ -2416,6 +2479,8 @@ window.IMX_MONEY = function(usd){
           '</div>' +
         '</div>' +
         (tags ? '<div class="review-tags">' + tags + '</div>' : '') +
+        (more ? '<button type="button" class="btn btn-ghost btn-sm review-open" aria-haspopup="dialog">' +
+          (detailsOf(rv) ? 'What we did' : 'Details') + '<span class="arr" aria-hidden="true">→</span></button>' : '') +
       '</article>';
   }
 
@@ -2528,17 +2593,24 @@ window.IMX_MONEY = function(usd){
       prog.hidden = !scrollable;
       /* кнопка потрібна лише там, де текст справді обрізано */
       [].forEach.call(sc.querySelectorAll('.review-card:not(.open)'), function(card){
-        var t = card.querySelector('.review-text');
-        card.querySelector('.review-more').hidden = t.scrollHeight - t.clientHeight <= 2;
+        var t = card.querySelector('.review-text'), b = card.querySelector('.review-more');
+        if(b) b.hidden = t.scrollHeight - t.clientHeight <= 2;
       });
       update();
     }
     sc.addEventListener('click', function(e){
       var b = e.target.closest('.review-more');
-      if(!b) return;
-      var open = b.closest('.review-card').classList.toggle('open');
-      b.setAttribute('aria-expanded', open ? 'true' : 'false');
-      b.textContent = open ? 'Show less' : 'Read in full';
+      if(b){
+        var open = b.closest('.review-card').classList.toggle('open');
+        b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        b.textContent = open ? 'Show less' : 'Read in full';
+        return;
+      }
+      var card = e.target.closest('.review-card.has-more');
+      if(!card) return;
+      /* виділення тексту мишкою не відкриває вікно */
+      if(!e.target.closest('.review-open') && window.getSelection && String(window.getSelection())) return;
+      openDetails(REVIEWS[card.getAttribute('data-i')], card.querySelector('.review-open'));
     });
 
     arrows.forEach(function(btn){
@@ -2551,6 +2623,73 @@ window.IMX_MONEY = function(usd){
     window.addEventListener('resize', layout);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     return layout;
+  }
+
+  /* ---------- вікно подробиць ---------- */
+  var dOverlay = document.getElementById('rvd-overlay');
+  var dBox     = document.getElementById('rvd-modal');
+  var dBody    = document.getElementById('rvd-body');
+  var dFrom    = null;
+
+  function reviewKey(rv){ return [rv.date, rv.name, rv.text].join('|'); }
+  function detailsHtml(rv){
+    var d = detailsOf(rv) || {};
+    var link = safeLink(rv.link);
+    var author = [rv.name, rv.handle, sourceName(rv)].filter(Boolean).map(esc).join(' · ');
+    function block(title, body){ return body ? '<div class="cm-block"><h4>' + title + '</h4>' + body + '</div>' : ''; }
+    function para(text){ return text ? '<p>' + esc(text) + '</p>' : ''; }
+    function list(items){
+      return items && items.length ? '<ul>' + items.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
+    }
+    var anchor = link ? '<a class="rvd-link" href="' + esc(link) + '" target="_blank" rel="nofollow noopener noreferrer ugc">' +
+      esc(new URL(link).hostname.replace(/^www\./, '')) + ' ↗</a>' : '';
+    return '<div class="rvd-meta">' + starsRow(rv.rating) + '<span class="review-date">' + esc(fmtDate(rv.date)) + '</span></div>' +
+      '<h3 class="cm-title" id="rvd-title">' + esc(serviceName(rv.service) || 'Client review') + '</h3>' +
+      '<blockquote class="rvd-quote">' + esc(rv.text) + '</blockquote>' +
+      '<p class="rvd-author">' + author + '</p>' +
+      block('Task', para(d.task)) +
+      block('What was built', list(d.done)) +
+      block('Technical decisions', list(d.tech)) +
+      block('Result', para(d.result)) +
+      block('Project link', anchor) +
+      block('Client’s comment', para(commentOf(rv)));
+  }
+  function openDetails(rv, trigger){
+    if(!dOverlay || !rv) return;
+    dFrom = { el: trigger, key: reviewKey(rv) };
+    dBody.innerHTML = detailsHtml(rv);
+    dOverlay.classList.add('open');
+    document.documentElement.classList.add('modal-lock');
+    dOverlay.scrollTop = 0;
+    dBox.focus({preventScroll:true});
+  }
+  function closeDetails(){
+    if(!dOverlay.classList.contains('open')) return;
+    dOverlay.classList.remove('open');
+    dBody.innerHTML = '';
+    document.documentElement.classList.remove('modal-lock');
+    var el = dFrom && dFrom.el;
+    /* поки вікно було відкрите, список могли перемалювати після відповіді API */
+    if(dFrom && (!el || !document.contains(el))){
+      var i = REVIEWS.map(reviewKey).indexOf(dFrom.key);
+      el = document.querySelector('#reviews-scroller .review-card[data-i="' + i + '"] .review-open');
+    }
+    if(el) el.focus({preventScroll:true});
+    dFrom = null;
+  }
+  if(dOverlay){
+    document.getElementById('rvd-x').addEventListener('click', closeDetails);
+    dOverlay.addEventListener('mousedown', function(e){ if(e.target === dOverlay) closeDetails(); });
+    document.addEventListener('keydown', function(e){
+      if(!dOverlay.classList.contains('open')) return;
+      if(e.key === 'Escape'){ closeDetails(); return; }
+      if(e.key !== 'Tab') return;
+      var items = Array.prototype.slice.call(dBox.querySelectorAll('button, a[href]'));
+      var first = items[0], last = items[items.length - 1];
+      if(items.indexOf(document.activeElement) === -1){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    });
   }
 
   /* ---------- модалка ---------- */
@@ -2675,6 +2814,11 @@ window.IMX_MONEY = function(usd){
       markInvalid(textEl.closest('.field'));
       problems.push({ el: textEl, msg: 'Write at least one sentence so the review is useful.' });
     }
+    var linkEl = document.getElementById('rv-link');
+    if(linkEl.value.trim() && !safeLink(linkEl.value)){
+      markInvalid(linkEl.closest('.field'));
+      problems.push({ el: linkEl, msg: 'Check the link: we need a page address, for example https://example.com' });
+    }
     if(otherWrap && !otherWrap.hidden && !cleanLine(otherInput.value)){
       markInvalid(otherWrap);
       problems.push({ el: otherInput, msg: 'Write what exactly you ordered.' });
@@ -2692,8 +2836,10 @@ window.IMX_MONEY = function(usd){
     var msg = 'Review of Intromax\n\n' +
               'Name: ' + (data.get('name') || '—') + '\n' +
               'Rating: ' + (data.get('rating') || '—') + '/5\n' +
-              (what ? 'What we did: ' + what + '\n' : '') + '\n' +
-              (data.get('text') || '');
+              (what ? 'What we did: ' + what + '\n' : '') +
+              (data.get('link') ? 'Project link: ' + data.get('link') + '\n' : '') + '\n' +
+              (data.get('text') || '') +
+              (data.get('comment') ? '\n\nComment: ' + data.get('comment') : '');
     function go(){ window.open(DIRECT_URL, '_blank', 'noopener'); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(msg).then(go, go);
