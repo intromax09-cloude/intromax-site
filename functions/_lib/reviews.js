@@ -473,10 +473,11 @@ function confirmView(row, page) {
   return {
     text: ['❓ <b>Сховати цей відгук?</b>', '', headLine(row, ''), escapeHtml(row.text), '',
       '<i>Він зникне з сайту й видалиться з бази. Повернути кнопкою не вийде.</i>'].join('\n'),
-    reply_markup: { inline_keyboard: [[
-      { text: '🙈 Так, сховати', callback_data: 'rv:yes:' + row.rid + ':' + page },
-      { text: '↩️ Назад', callback_data: 'rv:pg:' + page }
-    ]] }
+    /* два ряди: на місці кнопки списку має опинитися «Назад», а не незворотне «Так» */
+    reply_markup: { inline_keyboard: [
+      [{ text: '🙈 Так, сховати', callback_data: 'rv:yes:' + row.rid + ':' + page }],
+      [{ text: '↩️ Назад', callback_data: 'rv:pg:' + page }]
+    ] }
   };
 }
 
