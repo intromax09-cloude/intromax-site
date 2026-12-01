@@ -2,6 +2,7 @@
  * Відгуки з форми сайту. POST /api/review зберігає відгук у D1 (привʼязка DB) зі статусом 'new'
  * і надсилає картку в робочий чат із кнопками «Опублікувати» / «Відхилити» (обробляє /api/tg).
  * Опубліковані віддає GET /api/reviews. «Відхилити» й «Сховати» видаляють рядок.
+ * /reviews у робочому чаті — список опублікованих із форми (сторінками), «Сховати» з нього — після підтвердження.
  * Таблиці створюються звідси (CREATE TABLE IF NOT EXISTS), нові колонки дописуються там само (ADDED),
  * ручна міграція не потрібна:
  *   review     — відгуки: status 'new' | 'pub'; dup — відбиток імені, тексту, оцінки, послуги, а також посилання
@@ -202,10 +203,11 @@ const NOTE = {
 
 /* ---------- Telegram: тайм-аут і один повтор ---------- */
 
-async function sendMessage(env, body) {
+/* надсилання або редагування повідомлення в робочому чаті */
+async function post(env, method, body) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const res = await fetch('https://api.telegram.org/bot' + env.TG_TOKEN + '/sendMessage', {
+      const res = await fetch('https://api.telegram.org/bot' + env.TG_TOKEN + '/' + method, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Object.assign({ chat_id: env.TG_CHAT_ID, parse_mode: 'HTML', disable_web_page_preview: true }, body)),
@@ -215,14 +217,23 @@ async function sendMessage(env, body) {
         const data = await res.json().catch(() => null);
         return { ok: true, mid: (data && data.result && data.result.message_id) || 0 };
       }
-      console.error('review: telegram ' + res.status + ', спроба ' + attempt);
+      /* повторне натискання: у повідомленні вже саме те, що треба */
+      if (res.status === 400 && method === 'editMessageText') {
+        const data = await res.json().catch(() => null);
+        if (/message is not modified/i.test((data && data.description) || '')) return { ok: true, mid: 0 };
+      }
+      console.error('review: telegram ' + method + ' ' + res.status + ', спроба ' + attempt);
       if (res.status < 500 && res.status !== 429) break;
     } catch (e) {
-      console.error('review: telegram недоступний (' + (e && e.name) + '), спроба ' + attempt);
+      console.error('review: telegram ' + method + ' недоступний (' + (e && e.name) + '), спроба ' + attempt);
     }
     if (attempt === 1) await new Promise((r) => setTimeout(r, RETRY_MS));
   }
   return { ok: false, mid: 0 };
+}
+
+function sendMessage(env, body) {
+  return post(env, 'sendMessage', body);
 }
 
 async function sendCard(env, db, row) {
@@ -414,7 +425,78 @@ async function later(ctx, rid, task) {
   else await job;
 }
 
-/* ---------- кнопки під карткою (callback_data rv:pub|no|hide:<rid>) і під перекладом (rv:hidet|tr:<rid>) ---------- */
+/* ---------- /reviews: опубліковані відгуки з форми ---------- */
+
+/* на сторінці кілька відгуків із коротким початком тексту, тому повідомлення далеке від межі 4096 */
+export const LIST = { page: 5, preview: 120, buttonName: 30 };
+const FH_NOTE = '<i>Відгуки з Freelancehunt (reviews-data.js) ця команда не показує й не прибирає.</i>';
+
+/* початок рядка без розривів; ріже за символами, щоб не розділити емодзі */
+function cut(value, max) {
+  const chars = Array.from(String(value || '').replace(/\s+/g, ' ').trim());
+  return chars.length > max ? chars.slice(0, max).join('').trimEnd() + '…' : chars.join('');
+}
+
+/* «Імʼя · 01.12.2026 · 5 з 5» */
+function headLine(row, label) {
+  const parts = ['<b>' + label + escapeHtml(row.name) + '</b>', escapeHtml(String(row.date).split('-').reverse().join('.'))];
+  if (row.rating) parts.push(escapeHtml(row.rating) + ' з 5');
+  return parts.join(' · ');
+}
+
+/* сторінка списку (з нуля), нові зверху — як на сайті. Номер поза межами зводиться до останньої сторінки */
+async function listView(db, wanted) {
+  const total = (await db.prepare("SELECT COUNT(*) AS n FROM review WHERE status='pub'").first()).n;
+  if (!total) return { text: 'Опублікованих відгуків із форми зараз немає.\n\n' + FH_NOTE, reply_markup: { inline_keyboard: [] } };
+  const pages = Math.ceil(total / LIST.page);
+  const page = Math.min(Math.max(wanted, 0), pages - 1);
+  const r = await db.prepare("SELECT rid, date, rating, name, text FROM review WHERE status='pub' ORDER BY date DESC, id DESC LIMIT ? OFFSET ?")
+    .bind(LIST.page, page * LIST.page).all();
+  const lines = ['⭐ <b>Опубліковані відгуки з форми:</b> ' + total];
+  if (pages > 1) lines.push('<i>Нові зверху. Сторінка ' + (page + 1) + ' з ' + pages + '.</i>');
+  const buttons = [];
+  r.results.forEach((row, i) => {
+    const n = page * LIST.page + i + 1;
+    lines.push('', headLine(row, n + '. '), escapeHtml(cut(row.text, LIST.preview)));
+    buttons.push([{ text: '🙈 Сховати ' + n + ': ' + cut(row.name, LIST.buttonName), callback_data: 'rv:ask:' + row.rid + ':' + page }]);
+  });
+  lines.push('', FH_NOTE);
+  const nav = [];
+  if (page > 0) nav.push({ text: '⬅️ Новіші', callback_data: 'rv:pg:' + (page - 1) });
+  if (page < pages - 1) nav.push({ text: 'Старіші ➡️', callback_data: 'rv:pg:' + (page + 1) });
+  if (nav.length) buttons.push(nav);
+  return { text: lines.join('\n'), reply_markup: { inline_keyboard: buttons } };
+}
+
+/* «Сховати» видаляє відгук назавжди, тому зі списку — лише після підтвердження */
+function confirmView(row, page) {
+  return {
+    text: ['❓ <b>Сховати цей відгук?</b>', '', headLine(row, ''), escapeHtml(row.text), '',
+      '<i>Він зникне з сайту й видалиться з бази. Повернути кнопкою не вийде.</i>'].join('\n'),
+    reply_markup: { inline_keyboard: [[
+      { text: '🙈 Так, сховати', callback_data: 'rv:yes:' + row.rid + ':' + page },
+      { text: '↩️ Назад', callback_data: 'rv:pg:' + page }
+    ]] }
+  };
+}
+
+/* команда з робочого чату (доступ перевіряє /api/tg). Повертає true, якщо це була /reviews */
+export async function reviewsCommand(env, db, text) {
+  if (!/^\/reviews(@\w+)?$/i.test(text)) return false;
+  let view;
+  try {
+    await ensure(db);
+    view = await listView(db, 0);
+  } catch (e) {
+    console.error('review: /reviews, база не відповіла: ' + e.message);
+    view = { text: '⚠️ База відгуків не відповіла. Надішліть /reviews ще раз за хвилину.' };
+  }
+  await sendMessage(env, view);
+  return true;
+}
+
+/* ---------- кнопки під карткою (callback_data rv:pub|no|hide:<rid>), під перекладом (rv:hidet|tr:<rid>)
+   і в списку /reviews (rv:pg:<сторінка>, rv:ask|yes:<rid>:<сторінка>) ---------- */
 
 async function safeTg(env, method, body) {
   try { return await tg(env, method, body); }
@@ -428,12 +510,35 @@ export async function reviewCallback(env, cq, ctx) {
     await answer('Ця кнопка працює тільки в робочому чаті');
     return;
   }
-  const m = String(cq.data || '').match(/^rv:(pub|no|hide|hidet|tr):([a-f0-9]{12})$/);
-  if (!m) { await answer('Невідома кнопка'); return; }
+  const data = String(cq.data || '');
+  const m = data.match(/^rv:(pub|no|hide|hidet|tr):([a-f0-9]{12})$/);
+  const inList = data.match(/^rv:(?:pg|(ask|yes):([a-f0-9]{12})):(\d{1,4})$/);
+  if (!m && !inList) { await answer('Невідома кнопка'); return; }
   if (!env.DB) { await answer('База відгуків не підключена. Нічого не змінено.'); return; }
 
-  const [, action, rid] = m;
+  /* hidel — підтверджене «Сховати» зі списку: те саме видалення, що й кнопки під карткою */
+  const [action, rid] = m ? [m[1], m[2]] : [inList[1] === 'yes' ? 'hidel' : inList[1] || 'pg', inList[2]];
   const db = env.DB, where = { chat_id: env.TG_CHAT_ID, message_id: msg.message_id };
+  const page = inList ? Number(inList[3]) : 0;
+  const redraw = (view) => post(env, 'editMessageText', Object.assign({ message_id: msg.message_id }, view));
+  const stale = 'Telegram не оновив список. Надішліть /reviews ще раз.';
+
+  /* гортання списку й запит підтвердження: у базі нічого не змінюється */
+  if (action === 'pg' || action === 'ask') {
+    let view, note;
+    try {
+      await ensure(db);
+      const target = action === 'ask' ? await db.prepare("SELECT * FROM review WHERE rid=? AND status='pub'").bind(rid).first() : null;
+      if (action === 'ask' && !target) note = 'Цей відгук уже видалено';
+      view = target ? confirmView(target, page) : await listView(db, page);
+    } catch (e) {
+      console.error('review: список, база не відповіла: ' + e.message);
+      await answer('База не відповіла. Натисніть ще раз за хвилину.');
+      return;
+    }
+    await answer((await redraw(view)).ok ? note : stale);
+    return;
+  }
   const find = () => db.prepare('SELECT * FROM review WHERE rid=?').bind(rid).first();
   const show = (row, note, markup) => safeTg(env, 'editMessageText', Object.assign({
     text: cardText(row, note), parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: markup
@@ -460,6 +565,27 @@ export async function reviewCallback(env, cq, ctx) {
     return;
   }
 
+  /* натиснуто не на картці (список, переклад): позначку «прибрано» отримує сама картка */
+  const markCard = async (hidden) => {
+    if (!hidden.mid) return;
+    await safeTg(env, 'editMessageText', { chat_id: env.TG_CHAT_ID, message_id: hidden.mid, text: cardText(hidden, NOTE.hide),
+      parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: [] } });
+  };
+
+  if (action === 'hidel') {
+    const done = !!row && changed;
+    await answer(done ? 'Прибрано з сайту. Зникне протягом хвилини.' : 'Цей відгук уже видалено');
+    if (done) await markCard(row);
+    let view;
+    try { view = await listView(db, page); }
+    catch (e) {
+      console.error('review ' + rid + ': список після «Сховати», база не відповіла: ' + e.message);
+      view = { text: (done ? '🙈 Відгук прибрано з сайту.' : 'Цей відгук уже видалено.') + ' Список не завантажився: надішліть /reviews ще раз.', reply_markup: { inline_keyboard: [] } };
+    }
+    await redraw(view);
+    return;
+  }
+
   if (!row) {
     await answer('Цей відгук уже видалено');
     await safeTg(env, 'editMessageReplyMarkup', Object.assign({ reply_markup: { inline_keyboard: [] } }, where));
@@ -477,10 +603,7 @@ export async function reviewCallback(env, cq, ctx) {
     /* натиснуто під перекладом: тут лише прибираємо кнопки, а позначку «прибрано» отримує картка */
     await answer('Прибрано з сайту. Зникне протягом хвилини.');
     await safeTg(env, 'editMessageReplyMarkup', Object.assign({ reply_markup: { inline_keyboard: [] } }, where));
-    if (row.mid) {
-      await safeTg(env, 'editMessageText', { chat_id: env.TG_CHAT_ID, message_id: row.mid, text: cardText(row, NOTE.hide),
-        parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: { inline_keyboard: [] } });
-    }
+    await markCard(row);
   } else if (changed) {
     await answer(action === 'no' ? 'Відхилено й видалено' : 'Прибрано з сайту. Зникне протягом хвилини.');
     await show(row, NOTE[action], { inline_keyboard: [] });
