@@ -94,6 +94,11 @@ async function onOperator(msg, text, env) {
   if (replyTo && await teach(env, db, replyTo, text, now)) return ok();
   if (text && await kbCommand(env, db, text)) return ok();
   if (text && await reviewsCommand(env, db, text)) return ok();
+  /* одруківка в команді («/review», «/clsoe») не має потрапити гостю на сайт */
+  if (/^\/[\p{L}\d_]/u.test(text) && !/^\/(start|help|close)(@\w+)?$/i.test(text)) {
+    await send(env, me, 'Такої команди немає, гостю нічого не передано. Список команд: /help');
+    return ok();
+  }
   let chat = null;
   if (replyTo) {
     const sid = await findBySid(db, replyTo);
