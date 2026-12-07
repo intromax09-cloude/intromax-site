@@ -68,6 +68,10 @@
   .nav-cta:hover{background:#f7b650;}
   .burger{display:none;width:42px;height:42px;border-radius:12px;background:transparent;border:1px solid var(--line);cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:4px;}
   .burger span{display:block;width:16px;height:1.6px;background:var(--text);border-radius:2px;}
+  .burger span{transition:transform .25s ease,opacity .2s ease;}
+  header.open .burger span:nth-child(1){transform:translateY(5.6px) rotate(45deg);}
+  header.open .burger span:nth-child(2){opacity:0;}
+  header.open .burger span:nth-child(3){transform:translateY(-5.6px) rotate(-45deg);}
   .mobile-menu{display:none;padding:6px 24px 20px;}
   .mobile-menu a{display:block;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:600;text-align:center;}
   .mobile-menu a.btn{display:flex;justify-content:center;border:0;margin-top:12px;}
@@ -183,13 +187,13 @@
   footer{border-top:1px solid var(--line);padding:36px 0;position:relative;z-index:1;}
   .foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:32px 48px;padding-bottom:32px;border-bottom:1px solid var(--line);margin-bottom:24px;}
   .foot-grid .t{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;}
-  .foot-col a{display:block;font-size:14px;margin-bottom:10px;}
+  .foot-col a{display:block;font-size:14px;padding:6px 0;}
   .foot-col a:hover{color:var(--amber);}
   .foot-about{font-size:13.5px;color:var(--text-dim);max-width:34ch;margin:12px 0 16px;}
   .foot-contacts{display:flex;flex-wrap:wrap;gap:10px;}
   .foot-contacts .btn{font-size:13px;padding:10px 18px;}
   .foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--text-dim);font-size:13px;}
-  .foot-row a{text-decoration:underline;text-underline-offset:3px;}
+  .foot-row a{display:inline-block;padding:10px 0;text-decoration:underline;text-underline-offset:3px;}
 
   @media (max-width:980px){
     .hero .wrap,.split{grid-template-columns:1fr;gap:40px;}
@@ -231,6 +235,7 @@
       <a href="/#services">Послуги й ціни</a>
       <a href="/#cases">Кейси</a>
       <a href="/#process">Як працюємо</a>
+      <a href="/#faq">Питання</a>
       <a href="/#reviews">Відгуки</a>
       <a href="/partners" aria-current="page">Партнерам</a>
     </div>
@@ -241,6 +246,7 @@
     <a href="/#services">Послуги й ціни</a>
     <a href="/#cases">Кейси</a>
     <a href="/#process">Як працюємо</a>
+    <a href="/#faq">Питання</a>
     <a href="/#reviews">Відгуки</a>
     <a class="btn btn-primary" href="https://t.me/Intromax_tech?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%89%D0%BE%D0%B4%D0%BE%20%D0%BF%D0%B0%D1%80%D1%82%D0%BD%D0%B5%D1%80%D1%81%D1%82%D0%B2%D0%B0.">Написати в Telegram</a>
   </div>
@@ -258,7 +264,7 @@
         </div>
       </div>
       <ul class="sheet surface">
-        <li><b>15%</b><span>від суми за розробку, коли з клієнтом працюємо ми</span></li>
+        <li><b>15%</b><span>від суми за розробку першого замовлення, коли з клієнтом працюємо ми</span></li>
         <li><b>3&nbsp;дні</b><span>на виплату комісії після оплати клієнта</span></li>
         <li><b>0&nbsp;грн</b><span>передоплати: платять тільки за готовий результат</span></li>
       </ul>
@@ -275,7 +281,7 @@
         <div class="row"><span class="say">Мені пишуть по-своєму, кнопок замало</span><strong>AI-агент у Direct і Telegram</strong><span class="term-t">1–2 тижні</span></div>
         <div class="row"><span class="say">Мені потрібна сторінка з цінами</span><strong>Сайт-візитка з цінами</strong><span class="term-t">до тижня</span></div>
         <div class="row"><span class="say">Хочу каталог і кошик на сайті</span><strong>Розширений сайт або магазин</strong><span class="term-t">1–2 тижні</span></div>
-        <div class="row"><span class="say">Гублю заявки, все копіюю вручну</span><strong>Автоматизація та дошка заявок</strong><span class="term-t">від одного дня</span></div>
+        <div class="row"><span class="say">Гублю заявки, все копіюю вручну</span><strong>Автоматизація та дошка заявок</strong><span class="term-t">від одного дня, якщо доступи вже є</span></div>
         <div class="row"><span class="say">Хочу свій застосунок із бонусами</span><strong>Telegram Mini App</strong><span class="term-t">2–3 тижні</span></div>
       </div>
       <div class="after">
@@ -289,11 +295,11 @@
     <div class="wrap split">
       <h2>Якщо ви працюєте з <em>бізнесом</em></h2>
       <ul class="who">
-        <li><b>SMM-спеціаліст</b><span>Якщо в Direct клієнта ті самі запитання, а відповідати нікому.</span></li>
-        <li><b>Таргетолог</b><span>Якщо реклама веде в профіль, а потрібна сторінка з формою.</span></li>
-        <li><b>Фотограф</b><span>Якщо фото вже зняті, а бізнесу ніде їх показати.</span></li>
-        <li><b>Бухгалтер ФОП</b><span>Якщо підприємець скаржиться, що замовлення губляться в таблицях.</span></li>
-        <li><b>Веб-студія</b><span>Якщо замовлення замале для вас або клієнт просить бота чи Mini App.</span></li>
+        <li><b>SMM-спеціаліст</b><span>У Direct клієнта ті самі запитання, а відповідати нікому.</span></li>
+        <li><b>Таргетолог</b><span>Реклама веде в профіль, а потрібна сторінка з формою.</span></li>
+        <li><b>Фотограф</b><span>Фото вже зняті, а бізнесу ніде їх показати.</span></li>
+        <li><b>Бухгалтер ФОП</b><span>Підприємець скаржиться, що замовлення губляться в таблицях.</span></li>
+        <li><b>Веб-студія</b><span>Замовлення замале для вас або клієнт просить бота чи Mini App.</span></li>
       </ul>
     </div>
   </section>
@@ -374,7 +380,7 @@
       <ol class="steps">
         <li>Пишете нам у Telegram, хто ви і що потрібно клієнту.</li>
         <li>Обираєте варіант, а ми до старту називаємо точну ціну.</li>
-        <li>Робимо розробку.</li>
+        <li>Розробляємо.</li>
         <li>Клієнт або ви оплачуєте готовий результат.</li>
       </ol>
     </div>
@@ -459,10 +465,12 @@
   function stuck(){ head.classList.toggle('stuck', window.scrollY > 8); }
   window.addEventListener('scroll', stuck, {passive:true});
   stuck();
-  burger.addEventListener('click', function(){
-    var on = head.classList.toggle('open');
+  function menu(on){
+    head.classList.toggle('open', on);
     burger.setAttribute('aria-expanded', on ? 'true' : 'false');
-  });
+  }
+  burger.addEventListener('click', function(){ menu(!head.classList.contains('open')); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') menu(false); });
 })();
 </script>
 </body>
