@@ -124,6 +124,7 @@
 
   .navlinks a{transition:color .3s var(--ease);}
   .navlinks a:hover{color:var(--text);}
+  @media (max-width:1180px){ .navlinks a[href="/partners"]{display:none;} }
   .nav-cta{
     font-size:13.5px;font-weight:700;background:var(--amber);color:#1a1206;
     padding:10px 18px;border-radius:100px;white-space:nowrap;
@@ -134,6 +135,24 @@
 
   /* ---------- HERO ---------- */
   .hero{padding:88px 0 72px;position:relative;}
+  /* --- СТІНА РОБІТ фоном першого екрана (07.12.2026) --- */
+  .hero>.wrap{position:relative;z-index:1;}
+  .hero-wall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 82%,transparent);}
+  .hw-tilt{position:absolute;top:-30%;bottom:-30%;left:34%;right:-8%;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;transform:rotate(-8deg);opacity:0;transition:opacity 1.2s ease;}
+  .hero-wall.on .hw-tilt{opacity:.34;}
+  .hw-col{display:flex;flex-direction:column;align-self:start;animation:hw-up 70s linear infinite;}
+  .hw-col img{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:12px;border:1px solid var(--line);margin-bottom:18px;}
+  .hw-col:nth-child(2){animation-direction:reverse;animation-duration:86s;}
+  .hw-col:nth-child(3){animation-duration:78s;}
+  .hero-wall.off .hw-col{animation-play-state:paused;}
+  @keyframes hw-up{to{transform:translateY(-50%);}}
+  @media (max-width:900px){
+    .hw-tilt{left:-18%;right:-18%;top:-10%;bottom:-10%;grid-template-columns:repeat(2,1fr);gap:12px;}
+    .hero-wall.on .hw-tilt{opacity:.16;}
+    .hw-col img{margin-bottom:12px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .hw-col{animation:none;} }
   .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:72px;align-items:center;}
   @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;} }
   .hero h1{font-size:clamp(42px,6.2vw,78px);line-height:1;letter-spacing:-.035em;margin-bottom:26px;}
@@ -1385,6 +1404,7 @@
       <a href="#process" data-nav>Як працюємо</a>
       <a href="#faq" data-nav>Питання</a>
       <a href="#reviews" data-nav>Відгуки</a>
+      <a href="/partners" data-nav>Партнерам</a>
     </div>
     <div class="nav-right">
       <nav class="lang" aria-label="Мова сайту"><a href="/" hreflang="uk" aria-current="page">UA</a><a href="/en/" hreflang="en">EN</a><a href="/ru/" hreflang="ru">RU</a></nav>
@@ -1400,11 +1420,39 @@
     <a href="#faq">Питання</a>
     <a href="#cases">Кейси</a>
     <a href="#reviews">Відгуки</a>
+    <a href="/partners">Партнерам</a>
     <a href="#order" class="btn btn-primary">Залишити заявку</a>
   </div>
 </header>
 
 <section class="hero">
+  <div class="hero-wall" id="hero-wall" aria-hidden="true"><div class="hw-tilt"></div></div>
+  <script>
+  /* СТІНА РОБІТ: картинки після завантаження сторінки, поза екраном рух стоїть */
+  window.addEventListener('load', function(){
+    var wall = document.getElementById('hero-wall');
+    var cols = [
+      ['work-lavka-1','work-malina-1','case-domlounge','work-fh'],
+      ['work-finance','work-lavka-2','work-malina-3','work-olx'],
+      ['work-malina','case-domlounge','work-lavka-4','work-lavka']
+    ];
+    if (window.matchMedia('(max-width:900px)').matches) cols.length = 2;
+    cols.forEach(function(list){
+      var col = document.createElement('div');
+      col.className = 'hw-col';
+      list.concat(list).forEach(function(name){
+        var img = new Image(480, 300);
+        img.alt = ''; img.decoding = 'async'; img.src = '/img/wall/' + name + '.jpg';
+        col.appendChild(img);
+      });
+      wall.firstChild.appendChild(col);
+    });
+    wall.classList.add('on');
+    if ('IntersectionObserver' in window) new IntersectionObserver(function(e){
+      wall.classList.toggle('off', !e[0].isIntersecting);
+    }).observe(wall);
+  });
+  </script>
   <div class="wrap hero-grid">
     <div class="bloom" data-hero>
       <h1>Поки ви спите,<br>бізнес <em>відповідає сам</em></h1>
@@ -2368,6 +2416,7 @@
         <a href="#faq">Часті запитання</a>
         <a href="#cases">Кейси</a>
         <a href="#reviews">Відгуки</a>
+        <a href="/partners">Партнерам</a>
       </div>
     </div>
     <div class="foot-row">
