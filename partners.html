@@ -99,16 +99,29 @@
     border:1px solid var(--line);border-radius:var(--radius);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
 
   /* перший екран */
-  .hero{padding:72px 0 96px;}
-  .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center;}
+  .hero{padding:24px 0 72px;}
+  .hero .wrap{display:grid;grid-template-columns:1fr 1.08fr;gap:32px 56px;align-items:center;}
   .hero h1{font-size:clamp(40px,5.6vw,72px);line-height:1.02;letter-spacing:-.035em;margin-bottom:26px;max-width:13ch;}
   .hero .lead{font-size:18px;color:var(--text-dim);max-width:44ch;margin-bottom:34px;}
   .actions{display:flex;flex-wrap:wrap;gap:12px;}
-  .sheet{padding:8px 30px;}
-  .sheet li{display:grid;grid-template-columns:128px 1fr;gap:18px;align-items:center;padding:24px 0;border-top:1px solid var(--line);}
-  .sheet li:first-child{border-top:0;}
-  .sheet b{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:34px;letter-spacing:-.04em;color:var(--amber);line-height:1.1;white-space:nowrap;}
-  .sheet span{font-size:14px;color:var(--text-dim);line-height:1.5;}
+  /* два зчеплені кільця з точок: «Ви» і «Ми» */
+  .rings{min-width:0;}
+  .rings-stage{position:relative;height:400px;}
+  .rings-stage canvas{position:absolute;inset:0;width:100%;height:100%;}
+  .rings-tag{position:absolute;top:8px;font-size:13px;color:var(--text-dim);line-height:1.4;}
+  .rings-tag b{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.15;color:var(--amber);}
+  .rings-tag.you{left:0;}
+  .rings-tag.we{right:0;text-align:right;}
+  .rings-tag.we b{color:var(--text);}
+  .rate{text-align:center;color:var(--text-dim);font-size:15px;line-height:1.5;}
+  .rate b{display:block;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:66px;letter-spacing:-.04em;color:var(--amber);line-height:1.1;margin-bottom:4px;}
+  .rate span{display:block;max-width:34ch;margin:0 auto;}
+  .facts{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .facts li{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:22px 28px;border-left:1px solid var(--line);}
+  .facts li:first-child{border-left:0;padding-left:0;}
+  .facts li:last-child{padding-right:0;}
+  .facts b{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:30px;letter-spacing:-.04em;color:var(--amber);line-height:1.1;white-space:nowrap;}
+  .facts span{font-size:14px;color:var(--text-dim);line-height:1.5;}
 
   .head{max-width:760px;margin-bottom:48px;}
   .head h2,.split h2,.cta h2{font-size:clamp(30px,4.2vw,52px);line-height:1.05;}
@@ -204,13 +217,18 @@
   }
   @media (max-width:720px){
     section{padding:56px 0;}
-    .hero{padding:36px 0 56px;}
+    .hero{padding:28px 0 48px;}
     .head{margin-bottom:30px;}
     .two{grid-template-columns:1fr;}
     .plan{padding:26px 22px;}
-    .sheet{padding:4px 22px;}
-    .sheet li{grid-template-columns:104px 1fr;padding:18px 0;gap:14px;}
-    .sheet b{font-size:27px;}
+    .rings-stage{height:290px;}
+    .rings-tag b{font-size:26px;}
+    .rings-tag{font-size:12.5px;}
+    .rate b{font-size:50px;}
+    .facts{grid-template-columns:1fr;}
+    .facts li,.facts li:first-child,.facts li:last-child{grid-template-columns:96px 1fr;gap:14px;padding:16px 0;border-left:0;border-top:1px solid var(--line);}
+    .facts li:first-child{border-top:0;}
+    .facts b{font-size:26px;}
     .give .labels{display:none;}
     .give .row{grid-template-columns:1fr auto;gap:10px 14px;}
     .say{grid-column:1 / -1;}
@@ -263,8 +281,15 @@
           <a class="btn btn-ghost" href="#give">Що можна передати</a>
         </div>
       </div>
-      <ul class="sheet surface">
-        <li><b>20%</b><span>від суми за розробку кожного замовлення клієнта протягом року</span></li>
+      <div class="rings">
+        <div class="rings-stage">
+          <canvas id="rings" aria-hidden="true"></canvas>
+          <div class="rings-tag you"><b>Ви</b>приводите клієнта</div>
+          <div class="rings-tag we"><b>Ми</b>робимо розробку</div>
+        </div>
+        <p class="rate"><b>20%</b><span>вам від суми за розробку кожного замовлення клієнта протягом року</span></p>
+      </div>
+      <ul class="facts">
         <li><b>30%</b><span>за кожне третє замовлення, яке ви привели</span></li>
         <li><b>3&nbsp;дні</b><span>на виплату комісії після оплати клієнта</span></li>
         <li><b>0&nbsp;грн</b><span>передоплати: платять тільки за готовий результат</span></li>
@@ -476,6 +501,74 @@
   }
   burger.addEventListener('click', function(){ menu(!head.classList.contains('open')); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') menu(false); });
+})();
+
+/* КІЛЬЦЯ З ТОЧОК: дві торові хмари, зчеплені між собою. Малюється партіями за глибиною
+   (16 заливок на кадр), поза екраном зупиняється, при «менше руху» стоїть нерухомо. */
+(function(){
+  var cv = document.getElementById('rings'), x = cv && cv.getContext('2d');
+  if(!x) return;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var N = window.matchMedia('(max-width:720px)').matches ? 1300 : 2400;
+  var seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  var pts = [];
+  for(var k = 0; k < 2; k++){
+    for(var i = 0; i < N; i++){
+      var u = rnd() * 6.2832, v = rnd() * 6.2832, r = .15 * Math.sqrt(rnd()) + .02;
+      var X = (1 + r * Math.cos(v)) * Math.cos(u), Y = (1 + r * Math.cos(v)) * Math.sin(u), Z = r * Math.sin(v);
+      if(k){ var t = Y; Y = Z; Z = t; X += 1; }
+      pts.push([X - .5, Y, Z, k]);
+    }
+  }
+  var W = 0, H = 0, LEVELS = 8, buckets = [];
+  for(var b = 0; b < LEVELS * 2; b++) buckets.push([]);
+  function size(){
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    x.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function draw(time){
+    var a = Math.sin(time / 2600) * .35 + .12, tilt = -.62;
+    var ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(tilt), sb = Math.sin(tilt);
+    var R = Math.min(W / 4, H / 2.75), cx = W / 2, cy = H * .56;
+    var j, p;
+    for(j = 0; j < buckets.length; j++) buckets[j].length = 0;
+    for(j = 0; j < pts.length; j++){
+      p = pts[j];
+      var x1 = p[0] * ca + p[2] * sa, z1 = -p[0] * sa + p[2] * ca;
+      var y2 = p[1] * cb - z1 * sb, z2 = p[1] * sb + z1 * cb;
+      var f = 4 / (4 - z2);
+      var depth = Math.max(0, Math.min(.999, (z2 + 1.3) / 2.6));
+      buckets[(depth * LEVELS | 0) * 2 + p[3]].push(cx + x1 * R * f, cy + y2 * R * f);
+    }
+    x.clearRect(0, 0, W, H);
+    for(j = 0; j < buckets.length; j++){
+      var list = buckets[j], d = ((j >> 1) + .5) / LEVELS, rad = (.55 + 1.35 * d) * Math.max(.75, Math.min(1, R / 130));
+      x.globalAlpha = .12 + .72 * d;
+      x.fillStyle = j % 2 ? '#eee9db' : '#f2a93c';
+      x.beginPath();
+      for(var q = 0; q < list.length; q += 2){
+        x.moveTo(list[q] + rad, list[q + 1]);
+        x.arc(list[q], list[q + 1], rad, 0, 6.2832);
+      }
+      x.fill();
+    }
+  }
+  var raf = 0, seen = true;
+  function loop(time){ draw(time); raf = requestAnimationFrame(loop); }
+  function run(){
+    cancelAnimationFrame(raf); raf = 0;
+    if(still.matches) draw(0);
+    else if(seen) raf = requestAnimationFrame(loop);
+  }
+  size(); draw(0); run();
+  window.addEventListener('resize', function(){ size(); draw(performance.now()); run(); });
+  if(still.addEventListener) still.addEventListener('change', run);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){ seen = e[0].isIntersecting; run(); }).observe(cv);
+  }
 })();
 </script>
 </body>
