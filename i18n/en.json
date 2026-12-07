@@ -1215,5 +1215,16 @@
 "Облік денного ліміту пропозицій із паузою до його скидання.":"Tracking of the daily proposal limit with a pause until it resets.",
 "Чотири екрани сервісу зібрали на одній сторінці. Додали опитування та форму звʼязку із захистом від спаму.":"We put the four screens of the service on a single page. Added a poll and a contact form with spam protection.",
 "Зробили сторінку, де власник під паролем знімає обмеження.":"Made a page where the owner lifts restrictions behind a password.",
-"Замовлення клієнтів, наші продукти, внутрішні інструменти та проєкт-приклад.":"Client work, our own products, internal tools and a sample project."
+"Замовлення клієнтів, наші продукти, внутрішні інструменти та проєкт-приклад.":"Client work, our own products, internal tools and a sample project.",
+  "Партнерство для тих, хто працює з": "A partnership for people who work with",
+  "бізнесом": "businesses",
+  "Ви передаєте нам клієнта, якому потрібна автоматизація. Далі розробку робимо ми.": "You refer a client who needs automation. We handle the development from there.",
+  "SMM, таргетологи, фотографи, бухгалтери ФОП, веб-студії": "SMM and ads specialists, photographers, accountants, web studios",
+  "Умови партнерства": "Partnership terms",
+  "Написати в Telegram": "Message us on Telegram",
+  "від суми за розробку, виплата протягом 3 днів після оплати клієнта": "of the development fee, paid within 3 days after the client pays",
+  "Безпосередньо": "Direct",
+  "З клієнтом працюємо ми, ви отримуєте комісію.": "We work with the client, you get a commission.",
+  "Під вашим брендом": "Under your brand",
+  "Ціну називаєте ви, нам платите за прайсом.": "You set the price and pay us our list price."
 }

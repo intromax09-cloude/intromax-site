@@ -124,7 +124,9 @@
 
   .navlinks a{transition:color .3s var(--ease);}
   .navlinks a:hover{color:var(--text);}
-  @media (max-width:1180px){ .navlinks a[href="/partners"]{display:none;} }
+  .navlinks a{white-space:nowrap;}
+  @media (max-width:1100px){ nav .navlinks{gap:16px;font-size:13px;} nav .lang a{padding:6px 5px;} }
+  @media (min-width:901px) and (max-width:1040px){ .navlinks a[href="#faq"]{display:none;} }
   .nav-cta{
     font-size:13.5px;font-weight:700;background:var(--amber);color:#1a1206;
     padding:10px 18px;border-radius:100px;white-space:nowrap;
@@ -1210,10 +1212,46 @@
     .kit-info p{min-height:0;}
   }
 
+  /* ---------- ПАРТНЕРСТВО: блок під послугами ---------- */
+  #partners{padding-top:24px;}
+  #partners::before{display:none;}
+  .partner-box{display:grid;grid-template-columns:1.2fr .8fr;overflow:hidden;}
+  .pb-main{padding:56px 48px;}
+  .pb-main h2{font-size:clamp(30px,4.2vw,50px);line-height:1.06;max-width:18ch;}
+  .pb-main .pb-lead{font-size:16.5px;color:var(--text-dim);max-width:46ch;margin-top:20px;}
+  .pb-who{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--text-dim);margin-top:22px;}
+  .pb-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;}
+  .pb-side{padding:56px 44px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;}
+  .pb-rate{font-size:clamp(64px,7vw,96px);font-weight:600;letter-spacing:-.06em;line-height:1;color:var(--amber);}
+  .pb-cap{font-size:14px;color:var(--text-dim);margin-top:10px;max-width:34ch;}
+  .pb-ways{margin-top:28px;}
+  .pb-ways div{border-top:1px solid var(--line);padding:14px 0;}
+  .pb-ways div:last-child{padding-bottom:0;}
+  .pb-ways dt{font-weight:700;font-size:15px;}
+  .pb-ways dd{font-size:13.5px;color:var(--text-dim);margin-top:2px;}
+  @media (max-width:900px){
+    .partner-box{grid-template-columns:1fr;}
+    .pb-main{padding:32px 22px;}
+    .pb-side{padding:24px 22px;border-left:0;border-top:1px solid var(--line);}
+  }
+  @media (max-width:560px){
+    .pb-main{padding:26px 20px;}
+    .pb-main h2{font-size:28px;}
+    .pb-main .pb-lead{font-size:15px;margin-top:14px;}
+    .pb-who{margin-top:14px;font-size:11.5px;}
+    .pb-actions{margin-top:20px;gap:10px;}
+    .pb-actions .btn{padding:12px 20px;font-size:14px;}
+    .pb-side{padding:20px;}
+    .pb-rate{font-size:52px;}
+    .pb-cap{margin-top:6px;font-size:13px;}
+    .pb-ways{margin-top:16px;}
+    .pb-ways div{padding:11px 0;}
+  }
+
   /* ---------- ПОВЕРХНІ (жовтень 2026): одна мова для всіх карток ----------
      Матеріал задається тут, а не в кожному блоці: тонка лінія, ледь світліший
      верх і без тіней-плям. Так картки читаються як деталі одного корпусу. */
-  .svc,.pack,.case,.term,.niche,.sup,.price-block,.kit-main,.kit-sum,.notfit,.cta,.review-card,.reviews-empty,.review-modal,.proc-panel{
+  .svc,.pack,.case,.term,.niche,.sup,.price-block,.kit-main,.kit-sum,.notfit,.cta,.review-card,.reviews-empty,.review-modal,.proc-panel,.partner-box{
     background:linear-gradient(180deg,rgba(238,233,219,.035),rgba(238,233,219,.012)),var(--ink-2);
     border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
@@ -1713,6 +1751,30 @@
       </div>
   
       <p class="price-note"><b>От чего зависит итоговая сумма (считаем от стартовой цены «от $X»):</b> количество веток в сценарии, нужна ли интеграция с вашими сервисами, сколько страниц и есть ли готовые тексты и фото. Все изменения на этапе разработки входят в цену.</p>
+  </div>
+</section>
+
+<section id="partners" class="tint-line">
+  <div class="wrap">
+    <div class="partner-box bloom">
+      <div class="pb-main">
+        <h2>Партнёрство для тех, кто работает с <em>бизнесом</em></h2>
+        <p class="pb-lead">Вы передаёте нам клиента, которому нужна автоматизация. Дальше разработку делаем мы.</p>
+        <p class="pb-who">SMM, таргетологи, фотографы, бухгалтеры ФОП, веб-студии</p>
+        <div class="pb-actions">
+          <a href="/partners" class="btn btn-primary">Условия партнёрства<span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a>
+          <a href="https://t.me/Intromax_tech?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%89%D0%BE%D0%B4%D0%BE%20%D0%BF%D0%B0%D1%80%D1%82%D0%BD%D0%B5%D1%80%D1%81%D1%82%D0%B2%D0%B0." class="btn btn-ghost">Написать в Telegram</a>
+        </div>
+      </div>
+      <div class="pb-side">
+        <div class="pb-rate mono">15%</div>
+        <p class="pb-cap">от суммы за разработку, выплата в течение 3 дней после оплаты клиента</p>
+        <dl class="pb-ways">
+          <div><dt>Напрямую</dt><dd>С клиентом работаем мы, вы получаете комиссию.</dd></div>
+          <div><dt>Под вашим брендом</dt><dd>Цену называете вы, нам платите по прайсу.</dd></div>
+        </dl>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -5677,7 +5739,7 @@ window.IMX3D = {
    =========================================================================== */
 (function(){
   var SECTIONS = [
-    ['services','Услуги и цены'], ['cases','Кейсы'], ['order','Конструктор'],
+    ['services','Услуги и цены'], ['partners','Партнёрам'], ['cases','Кейсы'], ['order','Конструктор'],
     ['process','Процесс'], ['terms','Условия'], 
     ['faq','Вопросы'], ['fit','Кому подходит'], ['reviews','Отзывы'], ['cta','Заявка']
   ].filter(function(s){ var el = document.getElementById(s[0]); return el && !el.hidden; })
