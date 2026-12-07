@@ -1213,7 +1213,7 @@
   /* ---------- ПОВЕРХНІ (жовтень 2026): одна мова для всіх карток ----------
      Матеріал задається тут, а не в кожному блоці: тонка лінія, ледь світліший
      верх і без тіней-плям. Так картки читаються як деталі одного корпусу. */
-  .svc,.pack,.case,.term,.niche,.sup,.price-block,.kit-main,.kit-sum,.notfit,.cta,.review-card,.reviews-empty,.review-modal,.calc-in,.calc-out,.proc-panel{
+  .svc,.pack,.case,.term,.niche,.sup,.price-block,.kit-main,.kit-sum,.notfit,.cta,.review-card,.reviews-empty,.review-modal,.proc-panel{
     background:linear-gradient(180deg,rgba(238,233,219,.035),rgba(238,233,219,.012)),var(--ink-2);
     border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
@@ -1229,35 +1229,6 @@
   @media (max-width:760px){ .lang a{position:relative;} .lang a::after{content:"";position:absolute;inset:-8px -7px;} }
   @media (max-width:420px){ .foot-row .lang{margin-left:0;} }
 
-  /* ---------- КАЛЬКУЛЯТОР РУТИНИ ---------- */
-  .calc{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:22px;align-items:stretch;}
-  .calc-in,.calc-out{padding:32px;}
-  .calc-row{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline;padding-bottom:22px;}
-  .calc-row label{font-size:15px;font-weight:600;color:var(--text);}
-  .calc-row b{font-size:20px;font-weight:600;color:var(--amber);}
-  .calc-row .rng{grid-column:1 / -1;margin-top:8px;}
-  .rng{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;--fill:50%;}
-  .rng::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--amber) var(--fill),var(--line-strong) var(--fill));}
-  .rng::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--amber) var(--fill),var(--line-strong) var(--fill));}
-  .rng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--amber);border:4px solid var(--ink-2);box-shadow:0 0 0 1px var(--amber);}
-  .rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--amber);border:4px solid var(--ink-2);box-shadow:0 0 0 1px var(--amber);}
-  .calc-hint{font-size:13.5px;line-height:1.55;color:var(--text-dim);}
-  .calc-out{display:flex;flex-direction:column;}
-  .calc-cap{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--text-dim);}
-  .calc-big{font-size:clamp(40px,5.2vw,68px);font-weight:600;letter-spacing:-.04em;line-height:1.05;margin-top:14px;color:var(--amber);}
-  .calc-sub{font-size:14px;color:var(--text-dim);margin-top:6px;}
-  .calc-bar{height:10px;border-radius:6px;background:rgba(238,233,219,.14);margin:20px 0 10px;overflow:hidden;}
-  .calc-bar i{display:block;height:100%;width:50%;border-radius:6px;background:var(--amber);transition:width .35s var(--ease);}
-  .calc-legend{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;color:var(--text-dim);}
-  .calc-legend b{display:block;font-size:17px;font-weight:600;color:var(--text);margin-top:2px;}
-  .calc-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 20px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
-  .calc-stats b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;}
-  .calc-stats span{font-size:13px;color:var(--text-dim);}
-  .calc-save{font-size:15.5px;line-height:1.55;}
-  .calc-save b{color:var(--amber);font-weight:700;}
-  .calc-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;}
-  .calc-note{margin-top:auto;padding-top:20px;font-size:12px;line-height:1.55;color:var(--text-dim);}
-  @media (max-width:900px){ .calc{grid-template-columns:minmax(0,1fr);} .calc-in,.calc-out{padding:24px 20px;} }
 
   /* ---------- КЕЙСИ-СЦЕНИ (десктоп): афіша проєкту на всю ширину, збоку коротка панель; сцени складаються стосом ---------- */
   @media (min-width:1001px){
@@ -1934,55 +1905,6 @@
     <div class="case-modal-in" id="case-modal-in"></div>
   </div>
 </div>
-
-<section id="routine" class="tint-amber tint-line">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Скільки коштує ручна <em>рутина</em></h2>
-      <p class="lead">Посуньте повзунки під свою команду. Рахують ваші цифри, не наші.</p>
-    </div>
-    <div class="calc bloom">
-      <div class="calc-in">
-        <div class="calc-row">
-          <label for="rc-people">Скільки людей виконує рутину</label><b class="mono" id="rc-people-v">3</b>
-          <input type="range" class="rng" id="rc-people" min="1" max="30" step="1" value="3">
-        </div>
-        <div class="calc-row">
-          <label for="rc-hours">Годин на тиждень у кожного</label><b class="mono" id="rc-hours-v">6</b>
-          <input type="range" class="rng" id="rc-hours" min="1" max="40" step="1" value="6">
-        </div>
-        <div class="calc-row">
-          <label for="rc-rate">Вартість години працівника</label><b class="mono" id="rc-rate-v">₴200</b>
-          <input type="range" class="rng" id="rc-rate" min="50" max="1000" step="10" value="200">
-        </div>
-        <div class="calc-row">
-          <label for="rc-share">Яку частку можна автоматизувати</label><b class="mono" id="rc-share-v">50%</b>
-          <input type="range" class="rng" id="rc-share" min="10" max="90" step="5" value="50">
-        </div>
-        <p class="calc-hint">Рутина — це копіювання між таблицями, ручні звіти, перенесення заявок, звірки, нагадування й повторювані розрахунки.</p>
-      </div>
-      <div class="calc-out" aria-live="polite">
-        <div class="calc-cap">Орієнтовна економія за рік</div>
-        <div class="calc-big mono" id="rc-year">₴86 400</div>
-        <div class="calc-sub">оплаченого часу, який більше не йде на рутину</div>
-        <div class="calc-bar" aria-hidden="true"><i id="rc-bar"></i></div>
-        <div class="calc-legend">
-          <div><span>Зараз вручну</span><b class="mono" id="rc-now">₴172 800</b></div>
-          <div><span>Після автоматизації</span><b class="mono" id="rc-after">₴86 400</b></div>
-        </div>
-        <div class="calc-stats">
-          <div><b class="mono" id="rc-hrs">432</b><span>годин економії на рік</span></div>
-          <div><b class="mono" id="rc-days">54</b><span>робочих днів економії на рік</span></div>
-        </div>
-        <div class="calc-actions">
-          <button type="button" class="btn btn-primary" id="rc-go" data-lead="automation">Прибрати цю рутину<span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></button>
-          <a href="#services" class="btn btn-ghost">Подивитись ціни</a>
-        </div>
-        <p class="calc-note">Розрахунок: люди × години × 48 робочих тижнів × вартість години. Це орієнтир, а не обіцянка економії: він не враховує вартість впровадження й завдання, які не варто автоматизувати.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section id="order" class="tint-line">
   <div class="wrap">
@@ -3531,9 +3453,6 @@ window.IMX_MONEY = function(usd){
         '<p class="lead-legal">Надсилаючи форму, ви погоджуєтесь із <a href="/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>' +
       '</form>';
     pane.innerHTML = html;
-    var pre = window.IMX_LEADPRE && window.IMX_LEADPRE[key];
-    window.IMX_LEADPRE = null;
-    if(pre) Object.keys(pre).forEach(function(n){ var f = pane.querySelector('[name="' + n + '"]'); if(f && !f.value) f.value = pre[n]; });
     if(cfg.plum){
       var ico = pane.querySelector('.svc-ico svg');
       if(ico) ico.style.stroke = 'var(--plum)';
@@ -5016,7 +4935,7 @@ window.IMX_MONEY = function(usd){
       e.stopPropagation();
       var vis = cards.filter(function(x){ return !x.classList.contains('is-off'); });
       var i = vis.indexOf(c), next = vis[i + 1];
-      if(!next){ var f = document.getElementById('routine'); if(f) f.scrollIntoView({behavior:'smooth'}); return; }
+      if(!next) return;
       var gap = 28, y = grid.getBoundingClientRect().top + scrollY;
       for(var k = 0; k < i + 1; k++) y += vis[k].offsetHeight + gap;
       scrollTo({top: y - 92 - (i + 1) * 14, behavior:'smooth'});
@@ -5030,7 +4949,8 @@ window.IMX_MONEY = function(usd){
       c.style.setProperty('--k', i);
       no.textContent = pad(i + 1) + ' / ' + pad(vis.length);
       var next = vis[i + 1];
-      nx.querySelector('.cn-t').textContent = next ? 'Далі:' : 'Далі: калькулятор';
+      nx.style.display = next ? '' : 'none';
+      nx.querySelector('.cn-t').textContent = 'Далі:';
       var b = nx.querySelector('b'); b.textContent = next ? next.querySelector('h3').textContent : '';
     });
   }
@@ -5104,59 +5024,6 @@ window.IMX_MONEY = function(usd){
   addEventListener('scroll', req, {passive:true});
   addEventListener('resize', req);
   update();
-})();
-</script>
-
-<script>
-/* КАЛЬКУЛЯТОР РУТИНИ */
-(function(){
-  /* ---- калькулятор рутини ---- */
-  var ids = ['people', 'hours', 'rate', 'share'];
-  var el = {};
-  ids.forEach(function(k){ el[k] = document.getElementById('rc-' + k); });
-  if(!el.people) return;
-  /* валюта за мовою (як i18n/currency.js): українська — гривня, en/ і ru/ — долари */
-  var lang = document.documentElement.lang || 'uk';
-  var uah = /^uk/.test(lang);
-  var loc = uah ? 'uk-UA' : (/^ru/.test(lang) ? 'ru-RU' : 'en-US');
-  if(!uah){
-    /* ставка години в доларах: $2–60, за замовчуванням $5 (≈ ₴200) */
-    el.rate.min = 2; el.rate.max = 60; el.rate.step = 1; el.rate.value = 5;
-  }
-  var money = function(n){ return (uah ? '₴' : '$') + Math.round(n).toLocaleString(loc); };
-  var calc = function(){
-    var v = {};
-    ids.forEach(function(k){
-      var inp = el[k];
-      v[k] = +inp.value;
-      inp.style.setProperty('--fill', ((inp.value - inp.min) / (inp.max - inp.min) * 100) + '%');
-    });
-    var hrs = v.people * v.hours * 48;
-    var year = hrs * v.rate;
-    var save = year * v.share / 100;
-    var saveHrs = hrs * v.share / 100;
-    document.getElementById('rc-people-v').textContent = v.people;
-    document.getElementById('rc-hours-v').textContent = v.hours;
-    document.getElementById('rc-rate-v').textContent = money(v.rate);
-    document.getElementById('rc-share-v').textContent = v.share + '%';
-    document.getElementById('rc-year').textContent = money(save);
-    document.getElementById('rc-now').textContent = money(year);
-    document.getElementById('rc-after').textContent = money(year - save);
-    document.getElementById('rc-bar').style.width = v.share + '%';
-    document.getElementById('rc-hrs').textContent = Math.round(saveHrs).toLocaleString(loc);
-    document.getElementById('rc-days').textContent = Math.round(saveHrs / 8).toLocaleString(loc);
-    return {v:v, hrs:hrs, year:year, save:save};
-  };
-  ids.forEach(function(k){ el[k].addEventListener('input', calc); });
-  calc();
-  /* кнопка передає цифри в заявку: Максим бачить, з чим людина прийшла */
-  document.getElementById('rc-go').addEventListener('click', function(){
-    var c = calc();
-    window.IMX_LEADPRE = {automation:{
-      manual: 'За калькулятором на сайті: ' + c.v.people + ' люд., ' + c.v.hours + ' год на тиждень кожен, ' +
-              money(c.v.rate) + ' за годину. Рутина коштує близько ' + money(c.year) + ' на рік, автоматизувати можна ' + c.v.share + '%.'
-    }};
-  });
 })();
 </script>
 
@@ -5810,7 +5677,7 @@ window.IMX3D = {
    =========================================================================== */
 (function(){
   var SECTIONS = [
-    ['services','Послуги й ціни'], ['cases','Кейси'], ['routine','Калькулятор'], ['order','Конструктор'],
+    ['services','Послуги й ціни'], ['cases','Кейси'], ['order','Конструктор'],
     ['process','Процес'], ['terms','Умови'], 
     ['faq','Питання'], ['fit','Кому підходить'], ['reviews','Відгуки'], ['cta','Заявка']
   ].filter(function(s){ var el = document.getElementById(s[0]); return el && !el.hidden; })
