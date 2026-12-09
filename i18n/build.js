@@ -1,5 +1,5 @@
-// Збирає en/ і ru/ версії з українських джерел: index.html і privacy.html (українська версія — джерело).
-// Словники: i18n/en.json, i18n/ru.json (головна) та i18n/privacy.en.json, i18n/privacy.ru.json (політика) —
+// Збирає en/ версію з українських джерел: index.html і privacy.html (українська версія — джерело).
+// Словники: i18n/en.json (головна) та i18n/privacy.en.json (політика) —
 // ключ = точний рядок з української версії.
 // Падає, якщо для якогось рядка нема перекладу, і друкує список: так нова фраза
 // на сайті не вийде в інші мови непоміченою. Використання: node i18n/build.js
@@ -12,8 +12,7 @@ const currency = require('./currency.js');
 const ROOT = path.join(__dirname, '..');
 const SITE = 'https://intromax.com.ua';
 const LANGS = {
-  en:{html:'en', locale:'en_US', dir:'en'},
-  ru:{html:'ru', locale:'ru_RU', dir:'ru'}
+  en:{html:'en', locale:'en_US', dir:'en'}
 };
 
 function escapeFor(run, val){
@@ -57,9 +56,9 @@ function localizeIndex(html, lang){
   rep(`<link rel="canonical" href="${SITE}/">`, `<link rel="canonical" href="${SITE}/${L.dir}/">`);
   rep(`<meta property="og:url" content="${SITE}/">`, `<meta property="og:url" content="${SITE}/${L.dir}/">`);
   rep('<meta property="og:locale" content="uk_UA">', `<meta property="og:locale" content="${L.locale}">`);
-  // og:locale:alternate: усі мови, крім поточної (у джерелі — en_US і ru_RU для uk_UA)
+  // og:locale:alternate: усі мови, крім поточної (у джерелі — en_US для uk_UA)
   const alts = ['uk_UA', ...Object.values(LANGS).map(l => l.locale)].filter(x => x !== L.locale);
-  rep('<meta property="og:locale:alternate" content="en_US">\n<meta property="og:locale:alternate" content="ru_RU">',
+  rep('<meta property="og:locale:alternate" content="en_US">',
       alts.map(x => `<meta property="og:locale:alternate" content="${x}">`).join('\n'));
   // перемикач мов: поточна мова підсвічена
   s = s.replace(/ aria-current="page"/g, '');
@@ -91,7 +90,6 @@ function localizePrivacy(html, lang){
     `<link rel="canonical" href="${SITE}/${L.dir}/privacy">`,
     `<link rel="alternate" hreflang="uk" href="${SITE}/privacy">`,
     `<link rel="alternate" hreflang="en" href="${SITE}/en/privacy">`,
-    `<link rel="alternate" hreflang="ru" href="${SITE}/ru/privacy">`,
     `<link rel="alternate" hreflang="x-default" href="${SITE}/privacy">`
   ].join('\n'));
   rep('href="/"', `href="/${L.dir}/"`, 3); // логотип, «на головну», посилання в контактах
@@ -102,7 +100,7 @@ function localizePrivacy(html, lang){
   return s;
 }
 
-// Джерела: українська сторінка → файл у en/ і ru/, свої словники й своя локалізація.
+// Джерела: українська сторінка → файл у en/, свої словники й своя локалізація.
 const PAGES = [
   {src:'index.html',   file:'index.html',   dict: l => l + '.json',          localize: localizeIndex, checkImages:true},
   {src:'privacy.html', file:'privacy.html', dict: l => 'privacy.' + l + '.json', localize: localizePrivacy}

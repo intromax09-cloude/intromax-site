@@ -12,9 +12,6 @@
 /en/index.html
   Cache-Control: public, max-age=0, must-revalidate
 
-/ru/index.html
-  Cache-Control: public, max-age=0, must-revalidate
-
 /img/*
   Cache-Control: public, max-age=2592000
 
