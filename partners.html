@@ -2,6 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
+<script>try{if(document.createElement('canvas').getContext('2d')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.className+=' hx';}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Партнерство Intromax: 20% від суми за розробку</title>
 <meta name="description" content="Передайте нам клієнта, якому потрібна автоматизація: боти, сайти, AI-агенти, CRM, Mini App. 20% від суми за розробку, за кожне третє замовлення 30%. Або робота під вашим брендом.">
@@ -121,6 +122,10 @@
   .rate b{display:block;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:66px;letter-spacing:-.04em;color:var(--amber);line-height:1.1;margin-bottom:4px;font-variant-numeric:tabular-nums;transition:color .5s var(--ease);}
   .hands.dim .rate b{color:var(--text);}
   .rate span{display:block;max-width:34ch;margin:0 auto;}
+  .rate .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
+  /* поки скрипт не поставив стартове «0%», число приховане (без вспышки 20% → 0%); без скрипта через 1.5 с з'являється «20%» */
+  .hx .rate b{opacity:0;animation:hxshow 0s 1.5s forwards;}
+  @keyframes hxshow{to{opacity:1;}}
   .facts{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
   .facts li{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:22px 28px;border-left:1px solid var(--line);}
   .facts li:first-child{border-left:0;padding-left:0;}
@@ -222,16 +227,16 @@
   }
   @media (max-width:720px){
     section{padding:56px 0;}
-    .hero{padding:20px 0 48px;}
+    .hero{padding:14px 0 48px;}
     .head{margin-bottom:30px;}
     .two{grid-template-columns:1fr;}
     .plan{padding:26px 22px;}
     /* телефон: заголовок, кисті з підписами, текст і кнопки на першому екрані; ставка 20% і умови одразу під ними */
-    .hero .wrap{gap:12px;}
+    .hero .wrap{gap:8px;}
     .hero .wrap > div:first-child,.hands{display:contents;}
     .hero h1{order:1;margin-bottom:0;}
     .hands-stage{order:2;height:50px;}
-    .hands.has-hands .hands-stage{height:186px;}
+    .hands.has-hands .hands-stage{height:158px;}
     .hero .lead{order:3;margin-bottom:8px;}
     .actions{order:4;}
     .rate{order:5;margin-top:8px;}
@@ -301,7 +306,7 @@
           <div class="hands-tag you"><b>Ви</b>приводите клієнта</div>
           <div class="hands-tag we"><b>Ми</b>робимо розробку</div>
         </div>
-        <p class="rate"><b id="rate-num" aria-label="20%">20%</b><span>вам від суми за розробку кожного замовлення клієнта протягом року</span></p>
+        <p class="rate"><b id="rate-num" aria-hidden="true">20%</b><span class="sr-only">20%</span><span>вам від суми за розробку кожного замовлення клієнта протягом року</span></p>
       </div>
       <ul class="facts">
         <li><b>30%</b><span>за кожне третє замовлення, яке ви привели</span></li>
@@ -523,7 +528,7 @@
    Координати руки (умовні мм): x уперед від зап'ястя, y угору (тил кисті), z вбік (великий палець +). */
 (function(){
   var stage = document.getElementById('hands'), cv = document.getElementById('hands-cv'), x = cv && cv.getContext && cv.getContext('2d');
-  if(!stage || !x) return;
+  if(!stage || !x){ document.documentElement.classList.remove('hx'); return; }
   /* Перемикач лічильника: true - число набирається 0 → 20 у першому циклі; false - «20%» стоїть завжди і в момент дотику загоряється бурштином. */
   var COUNT_FROM_ZERO = true;
   var DOTS_DESKTOP = 1400, DOTS_PHONE = 900;                       // точок на руку
@@ -777,6 +782,7 @@
   stage.classList.add('has-hands');
   build(); size();
   if(!reduce.matches && COUNT_FROM_ZERO) num.textContent = '0%';
+  document.documentElement.classList.remove('hx');
   if(!reduce.matches) frame(0, false);
   run();
   reveal();
