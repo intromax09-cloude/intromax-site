@@ -1288,7 +1288,7 @@
   .story-body .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
   .story-body .tag{color:var(--amber);border:1px solid var(--line-strong);border-radius:100px;padding:2px 10px;}
   .story-body .photo{margin:0 0 28px;}
-  .story-body .photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radius);background:radial-gradient(120% 100% at 50% 0%,#2a2d42,#14151f);}
+  .story-body .photo img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:var(--radius);background:radial-gradient(120% 100% at 50% 0%,#2a2d42,#14151f);}
   .story-body .photo.contain img{object-fit:contain;}
   .story-body figcaption{margin-top:8px;font-size:12px;color:var(--text-dim);}
   .story-body figcaption a{text-decoration:underline;text-underline-offset:3px;}
@@ -1303,7 +1303,7 @@
   .story-body .prose ol li{counter-increment:n;}
   .story-body .prose ol li::before{content:counter(n) '.';position:absolute;left:0;color:var(--amber);}
   .story-body .prose a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--amber);}
-  .story-body .source{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--amber);text-decoration:underline;text-underline-offset:3px;}
+  .story-body .source{display:flex;width:max-content;max-width:100%;align-items:center;min-height:44px;font-weight:700;color:var(--amber);text-decoration:underline;text-underline-offset:3px;}
   @media (max-width:700px){ .story-body{padding:68px 20px 34px;} }
   @media (prefers-reduced-motion:reduce){ .blog-card{transition:none;} }
   :focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
@@ -2451,7 +2451,7 @@
   </div>
 </div>
 <script>
-/* СТАТТІ ТА НОВИНИ: стрілки стрічки й вікно з повним текстом (текст береться зі сторінки /statti/…/) */
+/* СТАТТІ ТА НОВИНИ: стрілки стрічки й вікно з головним із матеріалу (тези беруться зі сторінки /statti/…/) */
 (function(){
   var row = document.querySelector('#blog .blog-grid'), arrows = document.querySelector('#blog .blog-arrows');
   var ov = document.getElementById('story-overlay'), body = document.getElementById('story-body'), x = document.getElementById('story-x');
@@ -2487,7 +2487,7 @@
       var story = new DOMParser().parseFromString(t, 'text/html').getElementById('story');
       if(!story) throw 0;
       if(want !== url) return;
-      body.innerHTML = story.innerHTML;
+      body.innerHTML = story.innerHTML; // це <template>: innerHTML віддає його вміст
       ov.classList.add('open'); ov.scrollTop = 0;
       document.documentElement.classList.add('modal-lock');
       x.focus({preventScroll:true});

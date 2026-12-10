@@ -2,7 +2,8 @@
 //   statti/index.html, statti/<slug>/index.html, картки-новини в index.html (між маркерами BLOG:CARDS),
 //   записи в sitemap.xml (між маркерами BLOG).
 // Новий матеріал = новий .md і один запуск: node articles/build.js
-// Шапка .md: title, slug, date (РРРР-ММ-ДД), tag (Стаття|Новина), excerpt, photo, alt.
+// Шапка .md: title, slug, date (РРРР-ММ-ДД), tag (Стаття|Новина), excerpt, photo, alt,
+// summary (3–4 тези через |: самі висновки своїми словами — їх видно в розкритій картці на головній).
 // За бажанням: fit: contain (фото не обрізати), credit (підпис під фото), source (адреса чужої повної статті:
 // тоді в тексті — лише власний короткий переказ, чужі тексти й фото не копіюємо).
 // Розмітка тексту: ## і ### заголовки, абзаци, списки «- » та «1. », **жирне**, [посилання](адреса).
@@ -42,7 +43,7 @@ function parse(name){
     if(!kv) fail('незрозумілий рядок шапки: ' + line);
     meta[kv[1]] = kv[2].trim().replace(/^"([\s\S]*)"$/, '$1');
   }
-  for(const k of ['title','slug','date','tag','excerpt','photo','alt']) if(!meta[k]) fail('у шапці немає ' + k);
+  for(const k of ['title','slug','date','tag','excerpt','photo','alt','summary']) if(!meta[k]) fail('у шапці немає ' + k);
   if(!/^[a-z0-9-]+$/.test(meta.slug)) fail('slug — лише a-z, 0-9 і дефіс');
   const d = new Date(meta.date + 'T00:00:00Z');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || isNaN(d) || d.toISOString().slice(0, 10) !== meta.date) fail('date — РРРР-ММ-ДД');
@@ -51,6 +52,8 @@ function parse(name){
   if(!local.startsWith('/img/') || !fs.existsSync(path.join(ROOT, local))) fail('photo — наявний файл у /img/');
   if(meta.source && !/^https?:\/\/[^\s"]+$/.test(meta.source)) fail('source — повна адреса http(s)');
   if(meta.credit) meta.creditHtml = inline(meta.credit, fail);
+  meta.theses = meta.summary.split('|').map(s => s.trim()).filter(Boolean).map(s => inline(s, fail));
+  if(meta.theses.length < 3 || meta.theses.length > 4) fail('summary — 3–4 тези через |');
   return Object.assign(meta, {html: markdown(m[2], fail)});
 }
 
@@ -222,7 +225,6 @@ function itemPage(a, items){
   return page({url, title:a.title + ' | Intromax', desc:a.excerpt, type:'article', head, main:
 `    <article class="column">
       <a class="back" href="/statti/">← Усі статті та новини</a>
-      <div id="story">
       <div class="article-head">
         <h1>${esc(a.title)}</h1>
         ${meta(a)}
@@ -232,7 +234,20 @@ function itemPage(a, items){
 ${a.html}
       </div>${a.source ? `
       <a class="source" href="${esc(a.source)}" target="_blank" rel="noopener nofollow">Читати повну версію на ${esc(new URL(a.source).hostname.replace(/^www\./, ''))} →</a>` : ''}
-      </div>
+      <template id="story">
+        <div class="article-head">
+          <h1>${esc(a.title)}</h1>
+          ${meta(a)}
+        </div>
+        <figure class="photo${a.fit === 'contain' ? ' contain' : ''}">${photo(a, false)}${a.creditHtml ? '<figcaption>' + a.creditHtml + '</figcaption>' : ''}</figure>
+        <div class="prose">
+<ul>
+${a.theses.map(t => '<li>' + t + '</li>').join('\n')}
+</ul>
+        </div>
+        <a class="source" href="${url}">Читати повністю →</a>${a.source ? `
+        <a class="source" href="${esc(a.source)}" target="_blank" rel="noopener nofollow">Повна версія на ${esc(new URL(a.source).hostname.replace(/^www\./, ''))} →</a>` : ''}
+      </template>
       <div class="cta surface">
 ${a.tag === 'Новина' ? `        <h2>Хочете стати партнером?</h2>
         <a class="btn btn-primary" href="/partners">Умови партнерства</a>` : `        <h2>Готові перестати <em>губити</em> заявки?</h2>
