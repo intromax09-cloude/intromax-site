@@ -1,8 +1,10 @@
 // Збирає розділ «Статті та новини» з articles/*.md (без зовнішніх пакетів):
-//   statti/index.html, statti/<slug>/index.html, три свіжі картки в index.html (між маркерами BLOG:CARDS),
+//   statti/index.html, statti/<slug>/index.html, картки-новини в index.html (між маркерами BLOG:CARDS),
 //   записи в sitemap.xml (між маркерами BLOG).
 // Новий матеріал = новий .md і один запуск: node articles/build.js
-// Шапка .md: title, slug, date (РРРР-ММ-ДД), tag (Стаття|Новина), excerpt.
+// Шапка .md: title, slug, date (РРРР-ММ-ДД), tag (Стаття|Новина), excerpt, photo, alt.
+// За бажанням: fit: contain (фото не обрізати), credit (підпис під фото), source (адреса чужої повної статті:
+// тоді в тексті — лише власний короткий переказ, чужі тексти й фото не копіюємо).
 // Розмітка тексту: ## і ### заголовки, абзаци, списки «- » та «1. », **жирне**, [посилання](адреса).
 'use strict';
 const fs = require('fs');
@@ -40,11 +42,15 @@ function parse(name){
     if(!kv) fail('незрозумілий рядок шапки: ' + line);
     meta[kv[1]] = kv[2].trim().replace(/^"([\s\S]*)"$/, '$1');
   }
-  for(const k of ['title','slug','date','tag','excerpt']) if(!meta[k]) fail('у шапці немає ' + k);
+  for(const k of ['title','slug','date','tag','excerpt','photo','alt']) if(!meta[k]) fail('у шапці немає ' + k);
   if(!/^[a-z0-9-]+$/.test(meta.slug)) fail('slug — лише a-z, 0-9 і дефіс');
   const d = new Date(meta.date + 'T00:00:00Z');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || isNaN(d) || d.toISOString().slice(0, 10) !== meta.date) fail('date — РРРР-ММ-ДД');
   if(meta.tag !== 'Стаття' && meta.tag !== 'Новина') fail('tag — Стаття або Новина');
+  const local = meta.photo.split('?')[0];
+  if(!local.startsWith('/img/') || !fs.existsSync(path.join(ROOT, local))) fail('photo — наявний файл у /img/');
+  if(meta.source && !/^https?:\/\/[^\s"]+$/.test(meta.source)) fail('source — повна адреса http(s)');
+  if(meta.credit) meta.creditHtml = inline(meta.credit, fail);
   return Object.assign(meta, {html: markdown(m[2], fail)});
 }
 
@@ -72,11 +78,12 @@ function markdown(src, fail){
 }
 
 const meta = a => `<span class="meta"><span class="tag">${a.tag}</span><time datetime="${a.date}">${dateText(a.date)}</time></span>`;
+const photo = (a, lazy) => `<img src="${a.photo}" alt="${esc(a.alt)}" width="960" height="640"${lazy ? ' loading="lazy"' : ''}>`;
 const card = (a, level, cls) => `<a class="${cls}" href="/statti/${a.slug}/">
+  <span class="ph${a.fit === 'contain' ? ' contain' : ''}">${photo(a, true)}</span>
   <h${level}>${esc(a.title)}</h${level}>
-  ${meta(a)}
-  <p>${esc(a.excerpt)}</p>
-  <span class="go">Читати →</span>
+  <time datetime="${a.date}">${dateText(a.date)}</time>
+  <span class="go">Детальніше</span>
 </a>`;
 
 const NAV = [['/#services','Послуги й ціни'], ['/#cases','Кейси'], ['/#process','Як працюємо'], ['/#faq','Питання'], ['/#reviews','Відгуки'], ['/partners','Партнерам']];
@@ -215,12 +222,16 @@ function itemPage(a, items){
   return page({url, title:a.title + ' | Intromax', desc:a.excerpt, type:'article', head, main:
 `    <article class="column">
       <a class="back" href="/statti/">← Усі статті та новини</a>
+      <div id="story">
       <div class="article-head">
         <h1>${esc(a.title)}</h1>
         ${meta(a)}
       </div>
+      <figure class="photo${a.fit === 'contain' ? ' contain' : ''}">${photo(a, false)}${a.creditHtml ? '<figcaption>' + a.creditHtml + '</figcaption>' : ''}</figure>
       <div class="prose">
 ${a.html}
+      </div>${a.source ? `
+      <a class="source" href="${esc(a.source)}" target="_blank" rel="noopener nofollow">Читати повну версію на ${esc(new URL(a.source).hostname.replace(/^www\./, ''))} →</a>` : ''}
       </div>
       <div class="cta surface">
 ${a.tag === 'Новина' ? `        <h2>Хочете стати партнером?</h2>
@@ -253,7 +264,7 @@ function main(){
   // спершу читаємо й перевіряємо маркери, пишемо тільки після цього
   const indexFile = path.join(ROOT, 'index.html'), mapFile = path.join(ROOT, 'sitemap.xml');
   const index = between(read(indexFile), 'index.html', '<!-- BLOG:CARDS -->', '<!-- /BLOG:CARDS -->',
-    items.slice(0, 3).map(a => card(a, 3, 'blog-card')).join('\n'));
+    items.slice(0, 12).map(a => card(a, 3, 'blog-card')).join('\n'));
   const entry = (loc, date, priority) => `  <url>
     <loc>${SITE}${loc}</loc>
     <lastmod>${date}</lastmod>

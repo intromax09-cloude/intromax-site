@@ -1257,26 +1257,54 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
   }
   .review-modal{border-radius:24px;}
-  /* ---------- СТАТТІ ТА НОВИНИ: три свіжі картки (articles/build.js) ---------- */
-  .blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
-  .blog-card{display:flex;flex-direction:column;align-items:flex-start;padding:26px 24px;transition:border-color .4s var(--ease),transform .5s var(--ease);}
-  .blog-card:hover{border-color:var(--line-strong);transform:translateY(-3px);}
-  .blog-card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
-  .blog-card .tag{color:var(--amber);border:1px solid var(--line-strong);border-radius:100px;padding:2px 10px;letter-spacing:.04em;}
-  .blog-card h3{font-size:20px;letter-spacing:-.02em;line-height:1.25;margin-bottom:12px;}
-  .blog-card .meta{margin-bottom:12px;}
-  .blog-card p{font-size:14.5px;color:var(--text-dim);margin-bottom:18px;}
-  .blog-card .go{margin-top:auto;font-weight:700;font-size:14px;color:var(--amber);}
+  /* ---------- СТАТТІ ТА НОВИНИ: останній блок, стрічка карток і вікно (articles/build.js) ---------- */
+  .blog-head{display:flex;max-width:none;align-items:flex-end;justify-content:space-between;gap:16px;}
+  .blog-arrows{display:flex;gap:10px;flex:0 0 auto;}
+  .blog-arrows button{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--text);background:transparent;border:1px solid var(--line-strong);transition:border-color .3s var(--ease),color .3s var(--ease),opacity .3s var(--ease);}
+  .blog-arrows button:hover:not(:disabled){border-color:var(--amber);color:var(--amber);}
+  .blog-arrows button:disabled{opacity:.35;cursor:default;}
+  .blog-arrows svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .blog-grid{display:flex;gap:20px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px 0 6px;}
+  .blog-grid::-webkit-scrollbar{display:none;}
+  .blog-card{flex:0 0 calc((100% - 40px) / 3);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;transition:border-color .4s var(--ease);}
+  .blog-card:hover{border-color:var(--line-strong);}
+  .blog-card .ph{display:block;align-self:stretch;aspect-ratio:3/2;margin-bottom:18px;background:radial-gradient(120% 100% at 50% 0%,#2a2d42,#14151f);}
+  .blog-card .ph img{display:block;width:100%;height:100%;object-fit:cover;}
+  .blog-card .ph.contain img{object-fit:contain;}
+  .blog-card h3{font-size:19px;letter-spacing:-.02em;line-height:1.3;margin:0 22px 10px;}
+  .blog-card time{margin:0 22px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
+  .blog-card .go{margin:auto 22px 20px;font-weight:700;font-size:14px;color:var(--amber);}
   .blog-all{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-weight:700;font-size:14.5px;color:var(--amber);}
   .blog-all:hover{text-decoration:underline;text-underline-offset:4px;}
-  @media (max-width:980px){ .blog-grid{grid-template-columns:minmax(0,1fr);} }
+  @media (max-width:980px){ .blog-card{flex-basis:calc((100% - 20px) / 2);} }
   @media (max-width:700px){
-    .blog-grid{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
-      scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -24px;padding:4px 24px 6px;scroll-padding:0 24px;}
-    .blog-grid::-webkit-scrollbar{display:none;}
-    .blog-grid > *{flex:0 0 86%;min-width:0;scroll-snap-align:start;}
-    .blog-card:hover{transform:none;}
+    .blog-grid{gap:14px;margin:0 -24px;padding-left:24px;padding-right:24px;scroll-padding:0 24px;}
+    .blog-card{flex-basis:86%;}
   }
+  .story-modal{max-width:760px;}
+  .story-body{padding:56px 44px 40px;}
+  .story-body .article-head{margin-bottom:24px;}
+  .story-body h1{font-size:clamp(26px,3.4vw,36px);line-height:1.18;letter-spacing:-.03em;margin-bottom:14px;}
+  .story-body .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
+  .story-body .tag{color:var(--amber);border:1px solid var(--line-strong);border-radius:100px;padding:2px 10px;}
+  .story-body .photo{margin:0 0 28px;}
+  .story-body .photo img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:var(--radius);background:radial-gradient(120% 100% at 50% 0%,#2a2d42,#14151f);}
+  .story-body .photo.contain img{object-fit:contain;}
+  .story-body figcaption{margin-top:8px;font-size:12px;color:var(--text-dim);}
+  .story-body figcaption a{text-decoration:underline;text-underline-offset:3px;}
+  .story-body .prose{font-size:16.5px;line-height:1.75;}
+  .story-body .prose h2{font-size:clamp(21px,2.4vw,26px);line-height:1.22;letter-spacing:-.025em;margin:36px 0 14px;}
+  .story-body .prose h3{font-size:18px;margin:26px 0 10px;}
+  .story-body .prose p{margin-bottom:16px;}
+  .story-body .prose ul,.story-body .prose ol{list-style:none;margin:0 0 18px;}
+  .story-body .prose li{position:relative;padding-left:24px;margin-bottom:8px;}
+  .story-body .prose ul li::before{content:'';position:absolute;left:4px;top:.75em;width:6px;height:6px;border-radius:50%;background:var(--amber);}
+  .story-body .prose ol{counter-reset:n;}
+  .story-body .prose ol li{counter-increment:n;}
+  .story-body .prose ol li::before{content:counter(n) '.';position:absolute;left:0;color:var(--amber);}
+  .story-body .prose a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--amber);}
+  .story-body .source{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--amber);text-decoration:underline;text-underline-offset:3px;}
+  @media (max-width:700px){ .story-body{padding:68px 20px 34px;} }
   @media (prefers-reduced-motion:reduce){ .blog-card{transition:none;} }
   :focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
   /* перемикач мов: три літерні кнопки, поточна підсвічена */
@@ -2360,38 +2388,6 @@
     </div>
   </div>
 </div>
-<!--uk-only-->
-<section id="blog" class="tint-line">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Статті та новини</h2>
-    </div>
-    <div class="blog-grid">
-<!-- BLOG:CARDS -->
-<a class="blog-card" href="/statti/onlain-zapys-chy-dzvinky/">
-  <h3>Онлайн-запис чи дзвінки: як салону не губити клієнтів</h3>
-  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
-  <p>Коли салону вистачає телефону, коли потрібен онлайн-запис і як поєднати обидва способи без плутанини в графіку.</p>
-  <span class="go">Читати →</span>
-</a>
-<a class="blog-card" href="/statti/shcho-avtomatyzuvaty-persh/">
-  <h3>Що автоматизувати в малому бізнесі найперше</h3>
-  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
-  <p>Три запитання, які допоможуть обрати першу справу для автоматизації, і приклад на невеликому салоні.</p>
-  <span class="go">Читати →</span>
-</a>
-<a class="blog-card" href="/statti/shi-ahent-u-chati/">
-  <h3>AI-агент у чаті сайту: що він уміє і де помиляється</h3>
-  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
-  <p>Показуємо на агенті з нашого сайту, звідки він бере відповіді, коли кличе людину і де його варто перевіряти.</p>
-  <span class="go">Читати →</span>
-</a>
-<!-- /BLOG:CARDS -->
-    </div>
-    <a class="blog-all" href="/statti/">Усі статті та новини →</a>
-  </div>
-</section>
-<!--/uk-only-->
 <section id="cta">
   <div class="wrap">
     <div class="cta bloom">
@@ -2406,6 +2402,103 @@
     </div>
   </div>
 </section>
+
+<!--uk-only-->
+<section id="blog" class="tint-line">
+  <div class="wrap">
+    <div class="section-head blog-head">
+      <h2>Статті та новини</h2>
+      <div class="blog-arrows">
+        <button type="button" data-dir="-1" aria-label="Попередні матеріали"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" data-dir="1" aria-label="Наступні матеріали"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="blog-grid">
+<!-- BLOG:CARDS -->
+<a class="blog-card" href="/statti/onlain-zapys-chy-dzvinky/">
+  <span class="ph"><img src="/img/news/onlain-zapys-chy-dzvinky.jpg" alt="Перукар стриже клієнта в салоні" width="960" height="640" loading="lazy"></span>
+  <h3>Онлайн-запис чи дзвінки: як салону не губити клієнтів</h3>
+  <time datetime="2026-12-10">10 грудня 2026</time>
+  <span class="go">Детальніше</span>
+</a>
+<a class="blog-card" href="/statti/shcho-avtomatyzuvaty-persh/">
+  <span class="ph"><img src="/img/news/shcho-avtomatyzuvaty-persh.jpg" alt="Зала невеликого салону з кріслами та дзеркалами" width="960" height="640" loading="lazy"></span>
+  <h3>Що автоматизувати в малому бізнесі найперше</h3>
+  <time datetime="2026-12-10">10 грудня 2026</time>
+  <span class="go">Детальніше</span>
+</a>
+<a class="blog-card" href="/statti/shi-ahent-u-chati/">
+  <span class="ph"><img src="/img/news/shi-ahent-u-chati.jpg" alt="Телефон у руці: переписка в чаті" width="960" height="640" loading="lazy"></span>
+  <h3>AI-агент у чаті сайту: що він уміє і де помиляється</h3>
+  <time datetime="2026-12-10">10 грудня 2026</time>
+  <span class="go">Детальніше</span>
+</a>
+<a class="blog-card" href="/statti/partnerska-programa/">
+  <span class="ph contain"><img src="/img/partners/fallback.webp?v=73a35b87" alt="Рукостискання двох партнерів" width="960" height="640" loading="lazy"></span>
+  <h3>Відкрили партнерську програму</h3>
+  <time datetime="2026-12-07">7 грудня 2026</time>
+  <span class="go">Детальніше</span>
+</a>
+<!-- /BLOG:CARDS -->
+    </div>
+    <a class="blog-all" href="/statti/">Усі статті та новини →</a>
+  </div>
+</section>
+<div class="case-overlay" id="story-overlay">
+  <div class="case-modal story-modal" role="dialog" aria-modal="true" aria-label="Матеріал">
+    <button type="button" class="case-x" id="story-x" aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="story-body" id="story-body"></div>
+  </div>
+</div>
+<script>
+/* СТАТТІ ТА НОВИНИ: стрілки стрічки й вікно з повним текстом (текст береться зі сторінки /statti/…/) */
+(function(){
+  var row = document.querySelector('#blog .blog-grid'), arrows = document.querySelector('#blog .blog-arrows');
+  var ov = document.getElementById('story-overlay'), body = document.getElementById('story-body'), x = document.getElementById('story-x');
+  if(!row || !ov) return;
+  function edges(){
+    var max = row.scrollWidth - row.clientWidth;
+    arrows.hidden = max < 4;
+    arrows.children[0].disabled = row.scrollLeft < 4;
+    arrows.children[1].disabled = row.scrollLeft > max - 4;
+  }
+  arrows.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var step = row.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || 0);
+    row.scrollBy({left: b.getAttribute('data-dir') * step, behavior: 'smooth'});
+  });
+  row.addEventListener('scroll', edges, {passive:true});
+  window.addEventListener('resize', edges);
+  edges();
+
+  var last = null, want = '';
+  function close(){
+    if(!ov.classList.contains('open')) return;
+    ov.classList.remove('open'); want = '';
+    document.documentElement.classList.remove('modal-lock');
+    if(last) last.focus({preventScroll:true});
+  }
+  row.addEventListener('click', function(e){
+    var a = e.target.closest('.blog-card');
+    if(!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !window.fetch) return;
+    e.preventDefault();
+    var url = a.getAttribute('href'); want = url; last = a;
+    fetch(url).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){
+      var story = new DOMParser().parseFromString(t, 'text/html').getElementById('story');
+      if(!story) throw 0;
+      if(want !== url) return;
+      body.innerHTML = story.innerHTML;
+      ov.classList.add('open'); ov.scrollTop = 0;
+      document.documentElement.classList.add('modal-lock');
+      x.focus({preventScroll:true});
+    }).catch(function(){ location.href = url; });
+  });
+  x.addEventListener('click', close);
+  ov.addEventListener('mousedown', function(e){ if(e.target === ov) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+})();
+</script>
+<!--/uk-only-->
 
 <div id="lead-modal" class="review-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lead-title">
   <div class="review-modal lead-modal">
@@ -5810,7 +5903,7 @@ window.IMX3D = {
   var SECTIONS = [
     ['services','Послуги й ціни'], ['partners','Партнерам'], ['cases','Кейси'], ['order','Конструктор'],
     ['process','Процес'], ['terms','Умови'], 
-    ['faq','Питання'], ['fit','Кому підходить'], ['reviews','Відгуки'], ['blog','Статті'], ['cta','Заявка']
+    ['faq','Питання'], ['fit','Кому підходить'], ['reviews','Відгуки'], ['cta','Заявка'], ['blog','Статті']
   ].filter(function(s){ var el = document.getElementById(s[0]); return el && !el.hidden; })
   /* порядок точок — як розділи стоять на сторінці, навіть якщо їх переставлять */
   .sort(function(a, b){ return document.getElementById(a[0]).compareDocumentPosition(document.getElementById(b[0])) & 4 ? -1 : 1; });
@@ -5867,7 +5960,7 @@ window.IMX3D = {
 <script>
 /* Стрічки на телефоні: крапки під кожною показують, скільки карток і де ви зараз */
 (function(){
-  var SEL = '.svc-grid,.packs,.cases,.terms-grid,.support-grid,.blog-grid';
+  var SEL = '.svc-grid,.packs,.cases,.terms-grid,.support-grid';
   [].forEach.call(document.querySelectorAll(SEL), function(row){
     var n = row.children.length;
     if(n < 2) return;

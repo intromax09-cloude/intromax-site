@@ -4,6 +4,10 @@ slug: partnerska-programa
 date: 2026-12-07
 tag: Новина
 excerpt: Передайте нам клієнта, якому потрібна автоматизація, і отримайте 20% від суми за розробку.
+photo: /img/partners/fallback.webp?v=73a35b87
+alt: Рукостискання двох партнерів
+fit: contain
+credit: 3D: [stefanorivera](https://sketchfab.com/3d-models/handshake-l-36cb6156674044a7987023dbe4b37b8d), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 ---
 
 Ми відкрили партнерську програму. Вона для тих, хто працює з бізнесом: SMM-спеціалістів, таргетологів, фотографів, бухгалтерів ФОП, веб-студій. Ви передаєте нам клієнта, якому потрібна автоматизація, а розробку робимо ми.
