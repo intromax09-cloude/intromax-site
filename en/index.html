@@ -125,6 +125,8 @@
   .navlinks a{white-space:nowrap;}
   @media (max-width:1100px){ nav .navlinks{gap:16px;font-size:13px;} nav .lang a{padding:6px 5px;} }
   @media (min-width:901px) and (max-width:1040px){ .navlinks a[href="#faq"]{display:none;} }
+  /* 901–940: вузько для всіх пунктів зі «Статтями», тому щільніше, щоб логотип не тулився до меню */
+  @media (min-width:901px) and (max-width:940px){ header>nav{padding-left:16px;padding-right:16px;column-gap:16px;} header nav .navlinks{gap:11px;font-size:12.5px;} .nav-right{gap:8px;} .nav-right .nav-cta{padding:10px 13px;} }
   .nav-cta{
     font-size:13.5px;font-weight:700;background:var(--amber);color:#1a1206;
     padding:10px 18px;border-radius:100px;white-space:nowrap;
@@ -1261,7 +1263,8 @@
   .blog-card:hover{border-color:var(--line-strong);transform:translateY(-3px);}
   .blog-card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
   .blog-card .tag{color:var(--amber);border:1px solid var(--line-strong);border-radius:100px;padding:2px 10px;letter-spacing:.04em;}
-  .blog-card h3{font-size:20px;letter-spacing:-.02em;line-height:1.25;margin:16px 0 10px;}
+  .blog-card h3{font-size:20px;letter-spacing:-.02em;line-height:1.25;margin-bottom:12px;}
+  .blog-card .meta{margin-bottom:12px;}
   .blog-card p{font-size:14.5px;color:var(--text-dim);margin-bottom:18px;}
   .blog-card .go{margin-top:auto;font-weight:700;font-size:14px;color:var(--amber);}
   .blog-all{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-weight:700;font-size:14.5px;color:var(--amber);}
@@ -3129,7 +3132,23 @@ window.IMX_MONEY = function(usd){
     if(introEl && sessionStorage.getItem('intro')){ introEl.remove(); introEl = null; }
     else sessionStorage.setItem('intro', '1');
   }catch(_){}
-  if(reduceMotion || !introEl){
+  /* прийшли за посиланням на розділ (/#order зі статті чи партнерства): заставку не показуємо,
+     а після завантаження ще раз підводимо розділ — поки сторінка добудовується, він міг зсунутись */
+  var anchor = null;
+  if(location.hash.length > 1) anchor = document.getElementById(location.hash.slice(1));
+  if(anchor){
+    var moved = false;
+    ['wheel','touchstart','keydown','mousedown'].forEach(function(t){
+      addEventListener(t, function(){ moved = true; }, {once:true, passive:true});
+    });
+    var goAnchor = function(){
+      var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if(!moved && (!nav || nav.type === 'navigate')) anchor.scrollIntoView({block:'start', behavior:'instant'});
+    };
+    if(document.readyState === 'complete') goAnchor(); else addEventListener('load', function(){ setTimeout(goAnchor, 60); });
+  }
+
+  if(reduceMotion || !introEl || anchor){
     if(introEl) introEl.remove();
     document.querySelectorAll('[data-nav],[data-hero],.bloom').forEach(function(el){ el.classList.add('reveal'); });
     setupScrollBloom();
@@ -5750,7 +5769,7 @@ window.IMX3D = {
   var SECTIONS = [
     ['services','Services and prices'], ['partners','Partners'], ['cases','Cases'], ['order','Builder'],
     ['process','Process'], ['terms','Terms'], 
-    ['faq','FAQ'], ['fit','Who it is for'], ['reviews','Reviews'], ['cta','Request']
+    ['faq','FAQ'], ['fit','Who it is for'], ['reviews','Reviews'], ['blog','Articles'], ['cta','Request']
   ].filter(function(s){ var el = document.getElementById(s[0]); return el && !el.hidden; })
   /* порядок точок — як розділи стоять на сторінці, навіть якщо їх переставлять */
   .sort(function(a, b){ return document.getElementById(a[0]).compareDocumentPosition(document.getElementById(b[0])) & 4 ? -1 : 1; });

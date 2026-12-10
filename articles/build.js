@@ -73,8 +73,8 @@ function markdown(src, fail){
 
 const meta = a => `<span class="meta"><span class="tag">${a.tag}</span><time datetime="${a.date}">${dateText(a.date)}</time></span>`;
 const card = (a, level, cls) => `<a class="${cls}" href="/statti/${a.slug}/">
-  ${meta(a)}
   <h${level}>${esc(a.title)}</h${level}>
+  ${meta(a)}
   <p>${esc(a.excerpt)}</p>
   <span class="go">Читати →</span>
 </a>`;
@@ -216,16 +216,17 @@ function itemPage(a, items){
 `    <article class="column">
       <a class="back" href="/statti/">← Усі статті та новини</a>
       <div class="article-head">
-        ${meta(a)}
         <h1>${esc(a.title)}</h1>
+        ${meta(a)}
       </div>
       <div class="prose">
 ${a.html}
       </div>
       <div class="cta surface">
-        <h2>Готові перестати <em>губити</em> заявки?</h2>
+${a.tag === 'Новина' ? `        <h2>Хочете стати партнером?</h2>
+        <a class="btn btn-primary" href="/partners">Умови партнерства</a>` : `        <h2>Готові перестати <em>губити</em> заявки?</h2>
         <p>Опишіть завдання у формі — відповімо протягом доби з ціною, строком і демо під вашу нішу.</p>
-        <a class="btn btn-primary" href="/#order">Залишити заявку</a>
+        <a class="btn btn-primary" href="/#order">Залишити заявку</a>`}
       </div>
     </article>${others.length ? `
     <div class="others">

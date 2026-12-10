@@ -96,7 +96,8 @@ h1{font-size:clamp(32px,4.6vw,52px);}
 .card:hover{border-color:var(--line-strong);transform:translateY(-3px);}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
 .tag{color:var(--amber);border:1px solid var(--line-strong);border-radius:100px;padding:2px 10px;letter-spacing:.04em;}
-.card h2,.card h3{font-size:20px;letter-spacing:-.02em;line-height:1.25;margin:16px 0 10px;}
+.card h2,.card h3{font-size:20px;letter-spacing:-.02em;line-height:1.25;margin-bottom:12px;}
+.card .meta{margin-bottom:12px;}
 .card p{font-size:14.5px;color:var(--text-dim);line-height:1.6;margin-bottom:18px;}
 .card .go{margin-top:auto;font-weight:700;font-size:14px;color:var(--amber);}
 
@@ -107,8 +108,7 @@ h1{font-size:clamp(32px,4.6vw,52px);}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:14.5px;color:var(--amber);}
 .back:hover{text-decoration:underline;text-underline-offset:4px;}
 .article-head{margin:20px 0 32px;padding-bottom:28px;border-bottom:1px solid var(--line);}
-.article-head h1{font-size:clamp(30px,4.4vw,46px);margin-top:18px;}
-.prose{font-size:17px;line-height:1.75;}
+.article-head h1{font-size:clamp(30px,4.4vw,46px);margin-bottom:18px;}.prose{font-size:17px;line-height:1.75;}
 .prose h2{font-size:clamp(22px,2.6vw,28px);line-height:1.22;letter-spacing:-.025em;margin:44px 0 16px;}
 .prose h3{font-size:19px;margin:30px 0 12px;}
 .prose p{margin-bottom:18px;}
@@ -189,8 +189,8 @@ footer{border-top:1px solid var(--line);padding:36px 0;position:relative;z-index
     <article class="column">
       <a class="back" href="/statti/">← Усі статті та новини</a>
       <div class="article-head">
-        <span class="meta"><span class="tag">Новина</span><time datetime="2026-12-07">7 грудня 2026</time></span>
         <h1>Відкрили партнерську програму</h1>
+        <span class="meta"><span class="tag">Новина</span><time datetime="2026-12-07">7 грудня 2026</time></span>
       </div>
       <div class="prose">
 <p>Ми відкрили партнерську програму. Вона для тих, хто працює з бізнесом: SMM-спеціалістів, таргетологів, фотографів, бухгалтерів ФОП, веб-студій. Ви передаєте нам клієнта, якому потрібна автоматизація, а розробку робимо ми.</p>
@@ -203,29 +203,28 @@ footer{border-top:1px solid var(--line);padding:36px 0;position:relative;z-index
 <p>Усі умови та приклади розрахунку є на <a href="/partners">сторінці партнерства</a>.</p>
       </div>
       <div class="cta surface">
-        <h2>Готові перестати <em>губити</em> заявки?</h2>
-        <p>Опишіть завдання у формі — відповімо протягом доби з ціною, строком і демо під вашу нішу.</p>
-        <a class="btn btn-primary" href="/#order">Залишити заявку</a>
+        <h2>Хочете стати партнером?</h2>
+        <a class="btn btn-primary" href="/partners">Умови партнерства</a>
       </div>
     </article>
     <div class="others">
       <h2>Читайте також</h2>
       <div class="cards">
 <a class="card surface" href="/statti/onlain-zapys-chy-dzvinky/">
-  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
   <h3>Онлайн-запис чи дзвінки: як салону не губити клієнтів</h3>
+  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
   <p>Коли салону вистачає телефону, коли потрібен онлайн-запис і як поєднати обидва способи без плутанини в графіку.</p>
   <span class="go">Читати →</span>
 </a>
 <a class="card surface" href="/statti/shcho-avtomatyzuvaty-persh/">
-  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
   <h3>Що автоматизувати в малому бізнесі найперше</h3>
+  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
   <p>Три запитання, які допоможуть обрати першу справу для автоматизації, і приклад на невеликому салоні.</p>
   <span class="go">Читати →</span>
 </a>
 <a class="card surface" href="/statti/shi-ahent-u-chati/">
+  <h3>AI-агент у чаті сайту: що він уміє і де помиляється</h3>
   <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
-  <h3>ШІ-агент у чаті сайту: що він уміє і де помиляється</h3>
   <p>Показуємо на агенті з нашого сайту, звідки він бере відповіді, коли кличе людину і де його варто перевіряти.</p>
   <span class="go">Читати →</span>
 </a>
