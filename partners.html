@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<script>try{if(document.createElement('canvas').getContext('2d')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.className+=' hx';}catch(e){}</script>
+<script>try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.className+=' hx';}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Партнерство Intromax: 20% від суми за розробку</title>
 <meta name="description" content="Передайте нам клієнта, якому потрібна автоматизація: боти, сайти, AI-агенти, CRM, Mini App. 20% від суми за розробку, за кожне третє замовлення 30%. Або робота під вашим брендом.">
@@ -19,6 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://intromax.com.ua/og-image.png">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -106,18 +107,18 @@
   .hero h1{font-size:clamp(40px,5.6vw,72px);line-height:1.02;letter-spacing:-.035em;margin-bottom:26px;max-width:13ch;}
   .hero .lead{font-size:18px;color:var(--text-dim);max-width:44ch;margin-bottom:34px;}
   .actions{display:flex;flex-wrap:wrap;gap:12px;}
-  /* рукостискання (3D): .hands-3d тримає полотно й запасний кадр, підписи окремо. Без JS лишаються підписи й число */
+  /* рукостискання (3D): у .hands-3d запасний кадр видно одразу, поверх нього проявляється WebGL-полотно.
+     Блок не ширший за пропорцію кадра (590×232, на телефоні 390×158), тому краї завжди розчиняються. Полотно не ховати через display:none: йому потрібен розмір */
   .hands{min-width:0;}
-  .hands-stage{position:relative;height:60px;}
-  .hands.has-hands .hands-stage{height:290px;}
-  .hands-3d{display:none;position:absolute;top:50px;left:0;width:100%;height:240px;
+  .hands-stage{position:relative;height:290px;}
+  .hands-3d{position:absolute;top:58px;left:0;right:0;margin:0 auto;width:100%;max-width:590px;height:232px;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 11%,#000 91%,transparent);-webkit-mask-composite:source-in;
     mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 11%,#000 91%,transparent);mask-composite:intersect;}
-  .hands.has-hands .hands-3d{display:block;}
-  .hands-3d canvas,.hands-3d img{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity .7s var(--ease);}
-  .hands-3d img{object-fit:contain;}
-  .hands-3d canvas.on,.hands-3d.fail img{opacity:1;}
-  .hands-3d.fail canvas{display:none;}
+  .hands-3d canvas,.hands-3d img{position:absolute;top:0;left:0;width:100%;height:100%;}
+  .hands-3d img{object-fit:cover;}
+  .hands-3d canvas{opacity:0;transition:opacity .5s var(--ease);}
+  .hands-3d.live canvas{opacity:1;}
+  .hands-3d.live img{opacity:0;transition:opacity 0s .55s;}
   .hands-tag{position:absolute;top:0;font-size:13px;color:var(--text-dim);line-height:1.4;}
   .hands-tag b{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.15;color:var(--amber);}
   .hands-tag.you{left:0;}
@@ -242,10 +243,9 @@
     .hero .wrap{gap:8px;}
     .hero .wrap > div:first-child,.hands{display:contents;}
     .hero h1{order:1;margin-bottom:0;}
-    .hands-stage{order:2;height:50px;}
-    .hands.has-hands .hands-stage{height:188px;margin-bottom:6px;}
-    .hands-3d{top:0;height:158px;}
-    .has-hands .hands-tag{top:auto;bottom:0;}
+    .hands-stage{order:2;height:202px;margin-bottom:4px;}
+    .hands-3d{top:0;height:158px;max-width:390px;}
+    .hands-tag{top:auto;bottom:0;}
     .hero .lead{order:3;margin-bottom:8px;}
     .actions{order:4;}
     .rate{order:5;margin-top:8px;}
@@ -269,7 +269,7 @@
     .foot-brand{grid-column:1 / -1;}
   }
   @media (max-width:480px){ .steps{grid-template-columns:1fr;} }
-  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} .btn,.work,.hands-3d canvas,.hands-3d img{transition:none;} }
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} .btn,.work{transition:none;} }
 </style>
 </head>
 <body>
@@ -312,7 +312,7 @@
       </div>
       <div class="hands" id="hands">
         <div class="hands-stage">
-          <div class="hands-3d" id="hands-3d"><img id="hands-fb" alt="" width="1180" height="480"><canvas id="hands-cv" aria-hidden="true"></canvas></div>
+          <div class="hands-3d" id="hands-3d"><picture><source media="(max-width:720px)" srcset="/img/partners/fallback-375.webp?v=7d21b456"><img src="/img/partners/fallback.webp?v=73a35b87" alt="" width="590" height="232"></picture><canvas id="hands-cv" aria-hidden="true"></canvas></div>
           <div class="hands-tag you"><b>Ви</b>приводите клієнта</div>
           <div class="hands-tag we"><b>Ми</b>робимо розробку</div>
         </div>
@@ -519,7 +519,7 @@
   </div>
 </footer>
 
-<script src="/img/partners/hand.js?v=f56b99db"></script>
+<script src="/img/partners/hand.js?v=b0bc1208"></script>
 <script>
 (function(){
   var head = document.querySelector('header'), burger = document.getElementById('burger');
@@ -535,53 +535,46 @@
 })();
 
 /* РУКОСТИСКАННЯ: сцена в /img/partners/hand.js, three.js r160 з jsDelivr, модель handshake.glb.
-   Вантажиться, коли блок на екрані; рендер іде лише поки блок видно й вкладка активна (телефон - 30 кадрів/с);
-   при «менше руху» - один статичний кадр; без WebGL або якщо щось не завантажилось - картинка. */
+   Кадр-картинка стоїть одразу; 3D вантажиться, коли блок на екрані, і плавно проявляється з тієї самої пози.
+   Рендер іде лише поки блок видно й вкладка активна (телефон - 30 кадрів/с). При «менше руху», без WebGL
+   або якщо щось не завантажилось лишається картинка. */
 (function(){
-  var hands = document.getElementById('hands'), box = document.getElementById('hands-3d'), cv = document.getElementById('hands-cv'), fb = document.getElementById('hands-fb');
-  if(!hands || !box || !cv) return;
+  var box = document.getElementById('hands-3d'), cv = document.getElementById('hands-cv');
+  if(!box || !cv || !window.WebGLRenderingContext || !window.HandScene) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)'), phone = window.matchMedia('(max-width:720px)');
-  var sc = null, started = false, failed = false, seen = false, raf = 0, clock = 0, last = 0, acc = 0, late = 0;
-  hands.classList.add('has-hands');
+  var sc = null, started = false, failed = false, seen = false, raf = 0, clock = 0, last = 0, acc = 0;
 
-  function poster(){
-    if(!fb.getAttribute('src')) fb.src = phone.matches ? '/img/partners/fallback-375.webp?v=fb8d3157' : '/img/partners/fallback.webp?v=55c06a36';
-    box.classList.add('fail');
-  }
-  function fail(){ failed = true; clearTimeout(late); cancelAnimationFrame(raf); raf = 0; poster(); }
+  function fail(){ failed = true; cancelAnimationFrame(raf); raf = 0; box.classList.remove('live'); }
   function loop(now){
     var dt = Math.min(.1, (now - last) / 1000); last = now; clock += dt; acc += dt;
-    if(!phone.matches || acc >= .031){ acc = 0; sc.render(clock, false); }
+    if(!phone.matches || acc >= .031){ acc = 0; sc.render(clock); }
     raf = requestAnimationFrame(loop);
   }
   function run(){
     cancelAnimationFrame(raf); raf = 0;
-    if(!sc || failed) return;
-    if(reduce.matches) sc.render(0, true);
-    else if(seen && !document.hidden){ sc.render(clock, false); last = performance.now(); raf = requestAnimationFrame(loop); }
-    else return;
-    box.classList.remove('fail'); cv.classList.add('on');
+    if(failed) return;
+    if(reduce.matches){ box.classList.remove('live'); return; }
+    if(!seen || document.hidden) return;
+    start();
+    if(!sc || !sc.size()) return;                          // без розміру полотна нічого не малюємо
+    sc.render(clock); box.classList.add('live');
+    last = performance.now(); raf = requestAnimationFrame(loop);
   }
   function start(){
     if(started) return; started = true;
-    late = setTimeout(poster, 4000);                       // повільна мережа: поки вантажиться, показуємо кадр
     Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/environments/RoomEnvironment.js')]).then(function(m){
       return new Promise(function(ok, no){ new m[1].GLTFLoader().load('/img/partners/handshake.glb?v=d11a0874', ok, undefined, no); }).then(function(gltf){
-        clearTimeout(late);
         sc = window.HandScene.create(m[0], m[2].RoomEnvironment, cv, gltf);
-        sc.size(); run();
-        window.addEventListener('resize', function(){ sc.size(); run(); });
         cv.addEventListener('webglcontextlost', fail);
+        run();
       });
     }).catch(fail);
   }
-  if(!window.WebGLRenderingContext || !window.HandScene){ fail(); }
-  else {
-    document.addEventListener('visibilitychange', run);
-    if(reduce.addEventListener) reduce.addEventListener('change', run);
-    if('IntersectionObserver' in window) new IntersectionObserver(function(e){ seen = e[e.length - 1].isIntersecting; if(seen) start(); run(); }).observe(box);
-    else { seen = true; start(); }
-  }
+  document.addEventListener('visibilitychange', run);
+  window.addEventListener('resize', run);
+  if(reduce.addEventListener) reduce.addEventListener('change', run);
+  if('IntersectionObserver' in window) new IntersectionObserver(function(e){ seen = e[e.length - 1].isIntersecting; run(); }).observe(box);
+  else { seen = true; run(); }
 })();
 
 /* лічильник: 0 → 20% один раз, коли число з'явилось на екрані (у такт потисканню); без руху чи без скрипта - «20%» */

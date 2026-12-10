@@ -1,14 +1,15 @@
 /* Рукостискання на /partners. Модель: "Handshake L" by stefanorivera, CC BY 4.0
    (https://sketchfab.com/3d-models/handshake-l-36cb6156674044a7987023dbe4b37b8d).
    Змінено: два тони, згладжування сітки, запечена тінь; манжети, рукави та світіння додані кодом.
-   window.HandScene.create(THREE, RoomEnvironment, canvas, gltf, {glow}) -> { size, render(t, still) }
+   window.HandScene.create(THREE, RoomEnvironment, canvas, gltf, {glow}) -> { size, render(t) }
+   size() повертає false, поки в полотна немає розміру. render(0) - та сама поза, що на запасному кадрі.
    Після зміни цього файлу або handshake.glb оновити ?v= у partners.html. */
 (function () {
   var COL = {
     cream: '#eadfc6', blue: '#2542b4',
     shirtL: '#f7f3ea', shirtR: '#e8ecf6',
     jacketL: '#bfae8e', jacketR: '#17276b',
-    inside: '#0b0d18',
+    insideL: '#9a9486', insideR: '#969cae',                    /* дно манжети в тон тканини в тіні, щоб не читалось як дірка */
     glowL: '#f2a93c', glowR: '#4d86ff'
   };
   /* кольори світіння в sRGB: пишуться в кадр без перетворень */
@@ -86,7 +87,7 @@
 
     /* ---------- манжети та рукави ---------- */
     var N = 72, pos = geo.attributes.position;
-    function profile(z0, z1) {                  /* радіальний обрис зап'ястя / манжети в зрізі z0..z1 */
+    function profile(z0, z1, hug) {             /* радіальний обрис зап'ястя / манжети в зрізі z0..z1; hug: впритул до шкіри */
       var mnx = 9, mxx = -9, mny = 9, mxy = -9, i, x, y, z;
       for (i = 0; i < pos.count; i++) { z = pos.getZ(i); if (z < z0 || z > z1) continue; x = pos.getX(i); y = pos.getY(i); mnx = Math.min(mnx, x); mxx = Math.max(mxx, x); mny = Math.min(mny, y); mxy = Math.max(mxy, y); }
       var cx = (mnx + mxx) / 2, cy = (mny + mxy) / 2, hx = (mxx - mnx) / 2, hy = (mxy - mny) / 2, R = new Array(N).fill(0);
@@ -99,6 +100,10 @@
         var t = i / N * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
         R[i] = { r: R[i], e: 1 / Math.pow(Math.pow(Math.abs(c) / hx, 2.6) + Math.pow(Math.abs(s) / hy, 2.6), 1 / 2.6), c: c, s: s };
       }
+      if (hug) return { cx: cx, cy: cy, r: R.map(function (p, i) {
+        var sum = 0, d; for (d = -3; d <= 3; d++) sum += R[(i + d + N) % N].r;
+        return { c: p.c, s: p.s, r: sum / 7 * 1.015 };
+      }) };
       var k = 1; R.forEach(function (p) { k = Math.max(k, p.r / p.e); });
       return { cx: cx, cy: cy, r: R.map(function (p) { return { c: p.c, s: p.s, r: p.e * (1 + (k - 1) * 0.5) }; }) };
     }
@@ -120,14 +125,14 @@
       return add(new THREE.Mesh(g, mat), halo);
     }
     function cloth(color, rough, rimK) { return rim(new THREE.MeshStandardMaterial({ color: color, roughness: rough, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide }), rimK); }
-    var inside = new THREE.MeshBasicMaterial({ color: COL.inside, side: THREE.DoubleSide });
 
     function drop(d) { return -0.11 * Math.pow(Math.min(d, 1.9), 1.4); }
-    function arm(dir, z0, z1, pr, tight, shirt, jacket, glow, halo) {
+    function arm(dir, z0, z1, pr, tight, shirt, jacket, glow, halo, shade) {
       var Z = function (d) { return dir * d; };
+      var inside = new THREE.MeshBasicMaterial({ color: shade, side: THREE.DoubleSide });
       /* манжета сорочки: z0 (край біля кисті) -> z1 (під піджаком) */
-      loft(pr, [[Z(z0 + 0.012), 0.95], [Z(z0), 0.99], [Z(z0 + 0.003), 1.015], [Z(z0 + 0.014), 1.03], [Z(z0 + 0.026), 1.035], [Z(z0 + 0.07), 1.04], [Z(z1 + 0.02), 1.04]], shirt, halo, null, { pr: tight, k: [1, 1, 1, 1, 1, 0, 0] });
-      loft(tight, [[Z(z0 + 0.012), 0.95], [Z(z0 + 0.012), 0.02]], inside, halo);          /* дно манжети: жодних дірок у будь-якій фазі */
+      loft(pr, [[Z(z0 + 0.012), 0.99], [Z(z0), 1.015], [Z(z0 + 0.003), 1.035], [Z(z0 + 0.014), 1.045], [Z(z0 + 0.026), 1.045], [Z(z0 + 0.07), 1.04], [Z(z1 + 0.02), 1.04]], shirt, halo, null, { pr: tight, k: [1, 1, 1, 1, 1, 0, 0] });
+      loft(tight, [[Z(z0 + 0.012), 0.995], [Z(z0 + 0.012), 0.02]], inside, halo);          /* дно манжети: жодних дірок у будь-якій фазі */
       /* піджак: від краю до далеко за кадр, трохи ширшає */
       var st = [[Z(z1 + 0.012), 1.03], [Z(z1), 1.08], [Z(z1 + 0.004), 1.115], [Z(z1 + 0.018), 1.135]], d;
       for (d = 0.06; d <= 1.9; d += d < 0.6 ? 0.025 : 0.2) st.push([Z(z1 + d), 1.135 + Math.min(d, 0.7) * 0.2, drop(d)]);
@@ -144,8 +149,8 @@
         b.scale.set(0.45, 1, 1); b.position.set(pr.cx + front * (1.135 + u * 0.2) + 0.001, pr.cy - 0.05 + drop(u), Z(z1 + u)); add(b, halo);
       });
     }
-    arm(1, 0.292, 0.38, profile(0.285, 0.47), profile(0.285, 0.322), cloth(COL.shirtL, 0.62, 0.25), cloth(COL.jacketL, 0.78, 0.4), COL.glowL, flatL);
-    arm(-1, 0.262, 0.38, profile(-0.47, -0.252), profile(-0.292, -0.252), cloth(COL.shirtR, 0.62, 0.35), cloth(COL.jacketR, 0.7, 0.85), COL.glowR, flatR);
+    arm(1, 0.292, 0.38, profile(0.285, 0.47), profile(0.285, 0.322, true), cloth(COL.shirtL, 0.62, 0.25), cloth(COL.jacketL, 0.78, 0.4), COL.glowL, flatL, COL.insideL);
+    arm(-1, 0.262, 0.38, profile(-0.47, -0.252), profile(-0.292, -0.252, true), cloth(COL.shirtR, 0.62, 0.35), cloth(COL.jacketR, 0.7, 0.85), COL.glowR, flatR, COL.insideR);
 
     /* ---------- світіння по контуру: силует у третину роздільності, два розмиття, під сценою ---------- */
     var halo = null;
@@ -184,7 +189,7 @@
     var camera = new THREE.PerspectiveCamera(18, 2, 0.1, 20);
     var tan = Math.tan(9 * Math.PI / 180), el = 9 * Math.PI / 180;
     function size(w, h) {
-      w = w || canvas.clientWidth; h = h || canvas.clientHeight; if (!w || !h) return;
+      w = w || canvas.clientWidth; h = h || canvas.clientHeight; if (!w || !h) return false;
       renderer.setSize(w, h, false);
       if (halo) halo.size(w, h);
       camera.aspect = w / h;
@@ -193,25 +198,24 @@
       camera.position.set(0, Math.sin(el) * dist + 0.005, Math.cos(el) * dist);
       camera.lookAt(0, 0.005, 0);
       camera.updateProjectionMatrix();
+      return true;
     }
 
     var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
-    function pose(t, still) {
-      var a = still ? 1 : ease(t / 1.25);                    /* спокійний вихід */
-      var u = still ? 0 : Math.max(0, Math.min(1, (t - 1.15) / 1.3));
-      var pump = Math.sin(u * Math.PI * 3) * (1 - u) * (u > 0 ? 1 : 0);      /* одне легке потискання */
-      var w = still ? 0 : Math.max(0, t - 2.2), k = ease(w / 2);              /* далі повільне погойдування */
-      rig.scale.setScalar(0.93 + 0.07 * a);
-      rig.position.set(0, -0.06 * (1 - a) + pump * 0.034 + k * 0.007 * Math.sin(w * 0.9), 0);
+    function pose(t) {
+      var u = Math.max(0, Math.min(1, (t - 0.7) / 1.3));     /* після проявлення: одне легке потискання */
+      var pump = Math.sin(u * Math.PI * 3) * (1 - u);
+      var w = Math.max(0, t - 2.0), k = ease(w / 2);          /* далі повільне погойдування */
+      rig.position.set(0, pump * 0.034 + k * 0.007 * Math.sin(w * 0.9), 0);
       rig.rotation.set(
         0.025 + k * 0.035 * Math.sin(w * 0.52 + 1.1),
-        -0.07 + k * 0.13 * Math.sin(w * 0.66) - 0.16 * (1 - a),
+        -0.07 + k * 0.13 * Math.sin(w * 0.66),
         0.075 + pump * 0.035 + k * 0.012 * Math.sin(w * 0.8));
     }
     return {
       size: size,
-      render: function (t, still) {
-        pose(t, still);
+      render: function (t) {
+        pose(t);
         if (halo) halo.draw(); else { renderer.setRenderTarget(null); renderer.clear(); }
         renderer.render(scene, camera);
       }
