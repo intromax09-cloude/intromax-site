@@ -42,4 +42,36 @@
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
+<!-- BLOG -->
+  <url>
+    <loc>https://intromax.com.ua/statti/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/onlain-zapys-chy-dzvinky/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/shcho-avtomatyzuvaty-persh/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/shi-ahent-u-chati/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/partnerska-programa/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+<!-- /BLOG -->
 </urlset>

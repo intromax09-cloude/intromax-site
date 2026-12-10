@@ -1249,12 +1249,32 @@
   /* ---------- ПОВЕРХНІ (жовтень 2026): одна мова для всіх карток ----------
      Матеріал задається тут, а не в кожному блоці: тонка лінія, ледь світліший
      верх і без тіней-плям. Так картки читаються як деталі одного корпусу. */
-  .svc,.pack,.case,.term,.niche,.sup,.price-block,.kit-main,.kit-sum,.notfit,.cta,.review-card,.reviews-empty,.review-modal,.proc-panel,.partner-box{
+  .svc,.pack,.case,.term,.niche,.sup,.price-block,.kit-main,.kit-sum,.notfit,.cta,.review-card,.reviews-empty,.review-modal,.proc-panel,.partner-box,.blog-card{
     background:linear-gradient(180deg,rgba(238,233,219,.035),rgba(238,233,219,.012)),var(--ink-2);
     border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
   }
   .review-modal{border-radius:24px;}
+  /* ---------- СТАТТІ ТА НОВИНИ: три свіжі картки (articles/build.js) ---------- */
+  .blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+  .blog-card{display:flex;flex-direction:column;align-items:flex-start;padding:26px 24px;transition:border-color .4s var(--ease),transform .5s var(--ease);}
+  .blog-card:hover{border-color:var(--line-strong);transform:translateY(-3px);}
+  .blog-card .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-dim);}
+  .blog-card .tag{color:var(--amber);border:1px solid var(--line-strong);border-radius:100px;padding:2px 10px;letter-spacing:.04em;}
+  .blog-card h3{font-size:20px;letter-spacing:-.02em;line-height:1.25;margin:16px 0 10px;}
+  .blog-card p{font-size:14.5px;color:var(--text-dim);margin-bottom:18px;}
+  .blog-card .go{margin-top:auto;font-weight:700;font-size:14px;color:var(--amber);}
+  .blog-all{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;font-weight:700;font-size:14.5px;color:var(--amber);}
+  .blog-all:hover{text-decoration:underline;text-underline-offset:4px;}
+  @media (max-width:980px){ .blog-grid{grid-template-columns:minmax(0,1fr);} }
+  @media (max-width:700px){
+    .blog-grid{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+      scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -24px;padding:4px 24px 6px;scroll-padding:0 24px;}
+    .blog-grid::-webkit-scrollbar{display:none;}
+    .blog-grid > *{flex:0 0 86%;min-width:0;scroll-snap-align:start;}
+    .blog-card:hover{transform:none;}
+  }
+  @media (prefers-reduced-motion:reduce){ .blog-card{transition:none;} }
   :focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
   /* перемикач мов: три літерні кнопки, поточна підсвічена */
   .lang{display:flex;gap:2px;font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.04em;}
@@ -1412,6 +1432,9 @@
       <a href="#faq" data-nav>Питання</a>
       <a href="#reviews" data-nav>Відгуки</a>
       <a href="/partners" data-nav>Партнерам</a>
+      <!--uk-only-->
+      <a href="/statti/" data-nav>Статті</a>
+      <!--/uk-only-->
     </div>
     <div class="nav-right">
       <nav class="lang" aria-label="Мова сайту"><a href="/" hreflang="uk" aria-current="page">UA</a><a href="/en/" hreflang="en">EN</a></nav>
@@ -1428,6 +1451,9 @@
     <a href="#cases">Кейси</a>
     <a href="#reviews">Відгуки</a>
     <a href="/partners">Партнерам</a>
+    <!--uk-only-->
+    <a href="/statti/">Статті</a>
+    <!--/uk-only-->
     <a href="#order" class="btn btn-primary">Залишити заявку</a>
   </div>
 </header>
@@ -2331,6 +2357,38 @@
     </div>
   </div>
 </div>
+<!--uk-only-->
+<section id="blog" class="tint-line">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Статті та новини</h2>
+    </div>
+    <div class="blog-grid">
+<!-- BLOG:CARDS -->
+<a class="blog-card" href="/statti/onlain-zapys-chy-dzvinky/">
+  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
+  <h3>Онлайн-запис чи дзвінки: як салону не губити клієнтів</h3>
+  <p>Коли салону вистачає телефону, коли потрібен онлайн-запис і як поєднати обидва способи без плутанини в графіку.</p>
+  <span class="go">Читати →</span>
+</a>
+<a class="blog-card" href="/statti/shcho-avtomatyzuvaty-persh/">
+  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
+  <h3>Що автоматизувати в малому бізнесі найперше</h3>
+  <p>Три запитання, які допоможуть обрати першу справу для автоматизації, і приклад на невеликому салоні.</p>
+  <span class="go">Читати →</span>
+</a>
+<a class="blog-card" href="/statti/shi-ahent-u-chati/">
+  <span class="meta"><span class="tag">Стаття</span><time datetime="2026-12-10">10 грудня 2026</time></span>
+  <h3>ШІ-агент у чаті сайту: що він уміє і де помиляється</h3>
+  <p>Показуємо на агенті з нашого сайту, звідки він бере відповіді, коли кличе людину і де його варто перевіряти.</p>
+  <span class="go">Читати →</span>
+</a>
+<!-- /BLOG:CARDS -->
+    </div>
+    <a class="blog-all" href="/statti/">Усі статті та новини →</a>
+  </div>
+</section>
+<!--/uk-only-->
 <section id="cta">
   <div class="wrap">
     <div class="cta bloom">
@@ -2390,6 +2448,9 @@
         <a href="#cases">Кейси</a>
         <a href="#reviews">Відгуки</a>
         <a href="/partners">Партнерам</a>
+        <!--uk-only-->
+        <a href="/statti/">Статті</a>
+        <!--/uk-only-->
       </div>
     </div>
     <div class="foot-row">
@@ -5787,7 +5848,7 @@ window.IMX3D = {
 <script>
 /* Стрічки на телефоні: крапки під кожною показують, скільки карток і де ви зараз */
 (function(){
-  var SEL = '.svc-grid,.packs,.cases,.terms-grid,.support-grid';
+  var SEL = '.svc-grid,.packs,.cases,.terms-grid,.support-grid,.blog-grid';
   [].forEach.call(document.querySelectorAll(SEL), function(row){
     var n = row.children.length;
     if(n < 2) return;

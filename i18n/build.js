@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const {segments, runsOf, collect} = require('./extract.js');
+const {segments, runsOf, collect, dropUkOnly} = require('./extract.js');
 const currency = require('./currency.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -109,7 +109,7 @@ const PAGES = [
 function main(){
   let failed = false;
   for(const page of PAGES){
-    const html = fs.readFileSync(path.join(ROOT, page.src), 'utf8');
+    const html = dropUkOnly(fs.readFileSync(path.join(ROOT, page.src), 'utf8'));
     if(page.checkImages && (/src="img\//.test(html) || /href="favicon-180\.png"/.test(html))){
       throw new Error('у index.html є відносні шляхи до картинок: зроби їх абсолютними (/img/..., /favicon-180.png)');
     }

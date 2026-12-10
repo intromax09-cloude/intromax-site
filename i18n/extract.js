@@ -112,11 +112,17 @@ function collect(html){
   return seen;
 }
 
-module.exports = {segments, runsOf, collect};
+// Блоки між <!--uk-only--> і <!--/uk-only--> є лише в українській версії (розділ «Статті та новини»):
+// у словник і в en/ вони не потрапляють.
+function dropUkOnly(html){
+  return html.replace(/[ \t]*<!--uk-only-->[\s\S]*?<!--\/uk-only-->(\r?\n)?/g, '');
+}
+
+module.exports = {segments, runsOf, collect, dropUkOnly};
 
 if(require.main === module){
   const html = fs.readFileSync(process.argv[2] ? path.resolve(process.argv[2]) : SRC, 'utf8');
-  const map = collect(html);
+  const map = collect(dropUkOnly(html));
   const obj = {};
   for(const [k] of map) obj[k] = '';
   process.stdout.write(JSON.stringify(obj, null, 1));
