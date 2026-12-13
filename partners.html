@@ -312,7 +312,7 @@
       </div>
       <div class="hands" id="hands">
         <div class="hands-stage">
-          <div class="hands-3d" id="hands-3d"><picture><source media="(max-width:720px)" srcset="/img/partners/fallback-375.webp?v=88b84a41"><img src="/img/partners/fallback.webp?v=e99af29a" alt="" width="590" height="232"></picture><canvas id="hands-cv" aria-hidden="true"></canvas></div>
+          <div class="hands-3d" id="hands-3d"><picture><source media="(max-width:720px)" srcset="/img/partners/fallback-375.webp?v=69666872"><img src="/img/partners/fallback.webp?v=8d6c31c2" alt="" width="590" height="232"></picture><canvas id="hands-cv" aria-hidden="true"></canvas></div>
           <div class="hands-tag you"><b>Ви</b>приводите клієнта</div>
           <div class="hands-tag we"><b>Ми</b>робимо розробку</div>
         </div>
@@ -563,7 +563,7 @@
   function start(){
     if(started) return; started = true;
     Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/environments/RoomEnvironment.js')]).then(function(m){
-      return new Promise(function(ok, no){ new m[1].GLTFLoader().load('/img/partners/handshake-anim.glb?v=4a5aa002', ok, undefined, no); }).then(function(gltf){
+      return new Promise(function(ok, no){ new m[1].GLTFLoader().load('/img/partners/handshake-anim.glb?v=1212271c', ok, undefined, no); }).then(function(gltf){
         sc = window.HandScene.create(m[0], m[2].RoomEnvironment, cv, gltf);
         cv.addEventListener('webglcontextlost', fail);
         run();
