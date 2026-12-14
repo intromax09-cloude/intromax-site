@@ -20,3 +20,6 @@
 
 /favicon-180.png
   Cache-Control: public, max-age=86400
+
+/video/*
+  Cache-Control: public, max-age=2592000
