@@ -6700,6 +6700,11 @@ async function boot() {
       const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
       gr.addColorStop(0, 'rgba(255,200,110,.9)'); gr.addColorStop(.4, 'rgba(242,169,60,.28)'); gr.addColorStop(1, 'rgba(242,169,60,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); glow.scale.setScalar(1.3); ca.scene.add(glow); props.glow = glow;
+      /* шейдеры всех предметов собираем сразу (невидимые не компилируются), иначе первое появление даёт подвисание */
+      const hid = []; scene.traverse(n => { if (!n.visible) { hid.push(n); n.visible = true; } });
+      try { await renderer.compileAsync(scene, cam); } catch (e) { renderer.compile(scene, cam); }
+      const rt = new THREE.WebGLRenderTarget(8, 8); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); rt.dispose(); // загрузка геометрии в видеопамять вне экрана
+      hid.forEach(n => { n.visible = false; });
       props.ready = true; dbg.glb = 'all'; dirty = true;
     } catch (e) { dbg.glb = 'failed'; console.warn('intro glb failed, формульная лента остаётся', e); }
   }
