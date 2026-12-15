@@ -6567,7 +6567,7 @@ async function boot() {
   setSize();
 
   /* лента: сначала по формуле (ключ loop), после загрузки GLB — из ribbon.glb; позы и свет те же, подмена незаметна */
-  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xaab0c4, metalness: 1, roughness: .14, clearcoat: .5, clearcoatRoughness: .08, envMapIntensity: 1.2, side: THREE.DoubleSide });
+  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xaab0c4, metalness: 1, roughness: .14, clearcoat: .5, clearcoatRoughness: .08, envMapIntensity: .9, side: THREE.DoubleSide });
   chrome.envMap = env;
   const ribG = new THREE.Group(); root.add(ribG); // поза ленты (stages.json)
   let rib = new THREE.Mesh(heroGeo(THREE), chrome); rib.frustumCulled = false; ribG.add(rib);
@@ -6609,9 +6609,47 @@ async function boot() {
     root.rotation.set(-.09 * cy + drift * .012 * Math.sin(TAU * it / 11000), .12 * cx + drift * (.05 * Math.sin(1.9 * js) + .02 * Math.sin(TAU * it / 14000)), 0);
     const br = rest || level >= 4 ? 0 : 1; // лёгкое «дыхание» камеры: ~1,4% высоты кадра
     cam.position.set(br * .05 * Math.sin(TAU * it / 9000), br * .035 * Math.sin(TAU * it / 7000 + 1), ST.camZ); cam.lookAt(0, 0, 0);
+    if (props.ready) applyProps(js, t, rest);
     state.t = +t.toFixed(4); state.js = +js.toFixed(4);
   }
+  /* ---------- предметы (phone / bubbles / capsule / window из GLB): появляются и уходят масштабом ---------- */
+  const OBJ = { // stages.json: objects (pos, rot° Euler XYZ, scale)
+    S1: { p: [1.4972, .3889, 0], r: [3, -17, -8], s: .92 }, A: { p: [-1.7811, -.63, 0], r: [2, 22, 9], s: .82 },
+    B: { p: [1.7811, -.5367, 0], r: [2, -22, -9], s: .82 }, W: { p: [1.2522, .1867, 0], r: [4, -18, 0], s: 1 }
+  };
+  const props = { ready: false, slots: {}, pops: {}, bub: {}, seal: null, cap: null, glow: null, path: null };
   const mats = [chrome];
+  const VX = new THREE.Vector3(1, 0, 0), qC = new THREE.Quaternion();
+  const pop = (g, w) => { g.visible = w > .003; g.scale.setScalar(Math.max(w, .001)); };
+  function slot(k) { // слот: сдвиг и поворот из stages.json, внутри — группа масштаба появления
+    const o = OBJ[k], sl = new THREE.Group(), pg = new THREE.Group();
+    sl.position.set(...o.p); sl.rotation.set(o.r[0] * DEG, o.r[1] * DEG, o.r[2] * DEG); sl.userData.y = o.p[1]; sl.add(pg); pg.visible = false;
+    root.add(sl); props.slots[k] = sl; props.pops[k] = pg; return pg;
+  }
+  function applyProps(js, t, rest) {
+    const sway = level < 4 && !rest ? 1 : 0, S = props.slots, P = props.pops;
+    const w1 = rest ? 0 : sm3(0, 1, trap(t, .4, .95, 1.05, 1.5)), w2 = rest ? 0 : sm3(0, 1, trap(t, 1.45, 1.95, 2.05, 2.55)), w3 = rest ? 0 : sm3(0, 1, trap(t, 2.4, 2.95, 3.05, 3.5));
+    const bob = (k, ph) => { if (S[k]) S[k].position.y = S[k].userData.y + sway * .025 * Math.sin(TAU * it / 5200 + ph); };
+    if (P.S1) { pop(P.S1, w1 * OBJ.S1.s); bob('S1', 0); }
+    if (P.A) { pop(P.A, w2 * OBJ.A.s); bob('A', 2); }
+    if (P.B) { pop(P.B, w2 * OBJ.B.s); bob('B', 4); }
+    if (P.W) { pop(P.W, w3 * OBJ.W.s); bob('W', 1); }
+    // сообщения всплывают по очереди внутри телефона (на S1 три, на S2: слева два тёмных, справа янтарное)
+    const bw = (w, i) => sm3(.3 + .15 * i, .55 + .15 * i, w);
+    if (props.bub.S1) props.bub.S1.forEach((b, i) => pop(b, bw(w1, i)));
+    if (props.bub.A) props.bub.A.forEach((b, i) => pop(b, bw(w2, i + 1)));
+    if (props.bub.B) props.bub.B.forEach(b => pop(b, bw(w2, 2)));
+    if (props.seal) pop(props.seal, w3 > 0 ? sm3(3.3, 3.6, js) : 0);
+    // капсула едет по ленте от первого телефона ко второму, пока идёт текст стадии 2
+    if (props.cap && props.path) {
+      const u = sm3(1.78, 2.5, js), p = props.path, c = props.cap, k = lerp(.1, .9, u) * p.len;
+      let i = 0; while (i < p.cum.length - 2 && p.cum[i + 1] < k) i++;
+      const f = clamp((k - p.cum[i]) / Math.max(p.cum[i + 1] - p.cum[i], 1e-6), 0, 1), a = p.pts[i], b = p.pts[i + 1];
+      c.position.set(lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f));
+      c.quaternion.copy(qC.setFromUnitVectors(VX, p.tan[i])); c.rotateX(js * 3);
+      pop(c, sm3(0, .5, w2)); props.glow.material.opacity = .55 * w2;
+    }
+  }
   function setLevel(l) {
     const old = level; level = dbg.level = l;
     if ((l >= 1) !== (old >= 1) || (l >= 3) !== (old >= 3)) { const pr = l >= 3 ? 1 : l >= 1 ? Math.min(DPR, 1.25) : DPR; renderer.setPixelRatio(pr); renderer.setSize(vw, H, false); dbg.setPR++; }
@@ -6636,8 +6674,33 @@ async function boot() {
       const g = await get('ribbon');
       const m = g.scene.getObjectByName('ribbon') || g.scene.children[0];
       m.material = chrome; m.frustumCulled = false; ribG.remove(rib); rib.geometry.dispose(); rib = m; ribG.add(rib); ribG.visible = true;
-      dbg.glb = 'ribbon';
-      dirty = true;
+      dbg.glb = 'ribbon'; dirty = true;
+      /* осевая линия ленты на ключе path (кольца 0…360 по 12 вершин): по ней едет капсула */
+      const pos = m.geometry.attributes.position, d = m.geometry.morphAttributes.position[2], RN = 361, pts = [], tan = [], cum = [0];
+      const cen = [], zl = new THREE.Vector3(0, 0, 1).applyQuaternion(qA.clone().invert()); // +z мира в осях ленты (поза S0…S3)
+      for (let r = 0; r < RN; r++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 12; k++) { const i = r * 12 + k; x += pos.getX(i) + d.getX(i); y += pos.getY(i) + d.getY(i); z += pos.getZ(i) + d.getZ(i); } cen.push(new THREE.Vector3(x / 12, y / 12, z / 12)); }
+      if (cen[0].clone().applyQuaternion(qA).x > cen[RN - 1].clone().applyQuaternion(qA).x) cen.reverse(); // слева направо
+      for (let r = 0; r < RN; r++) {
+        const a = cen[Math.max(r - 3, 0)], b = cen[Math.min(r + 3, RN - 1)]; tan.push(b.clone().sub(a).normalize());
+        // капсулу поднимаем над лентой к зрителю: +z мира без составляющей вдоль ленты
+        const up = zl.clone().addScaledVector(tan[r], -zl.dot(tan[r])).normalize();
+        pts.push([cen[r].x + up.x * .13, cen[r].y + up.y * .13, cen[r].z + up.z * .13]);
+        if (r) cum.push(cum[r - 1] + Math.hypot(pts[r][0] - pts[r - 1][0], pts[r][1] - pts[r - 1][1], pts[r][2] - pts[r - 1][2]));
+      }
+      props.path = { pts, tan, cum, len: cum[RN - 1] };
+      const [ph, bu, ca, wi] = await Promise.all([get('phone'), get('bubbles'), get('capsule'), get('window')]);
+      const envAll = o => o.traverse(n => { if (n.isMesh) { const ms = Array.isArray(n.material) ? n.material : [n.material]; ms.forEach(q => { q.envMap = env; q.envMapIntensity = q.name === 'chrome' ? .9 : 1; if (q.isMeshPhysicalMaterial) { q.userData.cc = q.clearcoat; mats.push(q); } }); } });
+      [ph.scene, bu.scene, ca.scene, wi.scene].forEach(envAll);
+      const bubble = n => bu.scene.getObjectByName(n).clone(true);
+      const phoneIn = (k, names) => { const pg = slot(k), p = k === 'S1' ? ph.scene : ph.scene.clone(true); pg.add(p); props.bub[k] = names.map(n => { const b = bubble(n), g2 = new THREE.Group(); g2.add(b); g2.position.copy(b.position); b.position.set(0, 0, 0); g2.visible = false; p.add(g2); return g2; }); };
+      phoneIn('S1', ['bubble_1', 'bubble_2_amber', 'bubble_3']); phoneIn('A', ['bubble_1', 'bubble_3']); phoneIn('B', ['bubble_2_amber']);
+      const wg = slot('W'); wg.add(wi.scene); const seal = wi.scene.getObjectByName('seal'), sp = seal.position.clone();
+      const sg = new THREE.Group(); sg.position.copy(sp); seal.position.set(0, 0, 0); seal.parent.add(sg); sg.add(seal); props.seal = sg;
+      ca.scene.visible = false; ribG.add(ca.scene); props.cap = ca.scene;
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,200,110,.9)'); gr.addColorStop(.4, 'rgba(242,169,60,.28)'); gr.addColorStop(1, 'rgba(242,169,60,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); glow.scale.setScalar(1.3); ca.scene.add(glow); props.glow = glow;
+      props.ready = true; dbg.glb = 'all'; dirty = true;
     } catch (e) { dbg.glb = 'failed'; console.warn('intro glb failed, формульная лента остаётся', e); }
   }
 
