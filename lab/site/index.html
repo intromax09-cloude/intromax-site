@@ -32,6 +32,7 @@ rm=m('(prefers-reduced-motion: reduce)').matches||/[?&]rm=1/.test(q),
 sd=navigator.connection&&navigator.connection.saveData,gl=false;
 try{var c=document.createElement('canvas');gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
 d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j-on')})();</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -6437,298 +6438,54 @@ window.IMX3D = {
 })();
 </script>
 <script type="module">
+/* ===========================================================================
+   3D-ИНТРО (сценарий A, 15.12.2026): одна хромированная лента из ribbon.glb идёт через 5 стадий и ведёт к предметам.
+   Режимы (класс на <html>, ставит скрипт в <head>): j-on — сцена из GLB; j-rm — один статичный кадр ленты (без GLB, формула ленты ниже);
+   j-svg и j-m — ни холста, ни GLB. Позы, камера, свет — из blender/stages.json (оси three.js).
+   =========================================================================== */
 const Q = new URLSearchParams(location.search);
 const MOBILE = matchMedia('(max-width:900px)').matches;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('rm') === '1';
 const HOVER = matchMedia('(hover:hover)').matches && !MOBILE && !RM;
-const N = MOBILE ? 6000 : 20000;
 const DPR = Math.min(devicePixelRatio || 1, 1.5);
-const dbg = window.__imx = { N, MOBILE, RM, level: 0, frames: 0, setSize: 0, setPR: 0, maxDt: 0, gbcrInFrame: 0 };
+const dbg = window.__imx = { MOBILE, RM, level: 0, frames: 0, setSize: 0, setPR: 0, glb: 'none' };
 
 const TAU = Math.PI * 2;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
-const sm5 = x => { x = clamp(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
-function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const C = f => Math.round(N * f);
-
-/* ---------- геометрические помощники ---------- */
-function pose(rx, ry, rz, pre) { // сначала сдвиг pre, затем Rz, Rx, Ry
-  const cz = Math.cos(rz), sz = Math.sin(rz), cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
-  return p => {
-    const x = p[0] + (pre ? pre[0] : 0), y = p[1] + (pre ? pre[1] : 0), z = (p[2] || 0) + (pre ? pre[2] : 0);
-    const x1 = cz * x - sz * y, y1 = sz * x + cz * y;
-    const y2 = cx * y1 - sx * z, z2 = sx * y1 + cx * z;
-    return [cy * x1 + sy * z2, y2, -sy * x1 + cy * z2];
-  };
-}
-function RR(cx, cy, w, h, r, seg) { // скруглённый прямоугольник, замкнутая ломаная
-  const pts = [], hx = w / 2 - r, hy = h / 2 - r; seg = seg || 5;
-  const corner = (ox, oy, a0) => { for (let i = 0; i <= seg; i++) { const a = a0 + i / seg * Math.PI / 2; pts.push([cx + ox + r * Math.cos(a), cy + oy + r * Math.sin(a)]); } };
-  corner(hx, hy, 0); corner(-hx, hy, Math.PI / 2); corner(-hx, -hy, Math.PI); corner(hx, -hy, 1.5 * Math.PI);
-  pts.push(pts[0].slice()); return pts;
-}
-function CI(cx, cy, r, n) { n = n || Math.max(14, Math.round(r * 1.2)); const p = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
-function ARC(cx, cy, r, a0, a1, n) { n = n || 12; const p = []; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return p; }
-function POLY(a, closed) { const p = a.map(q => q.slice()); if (closed) p.push(a[0].slice()); return p; }
-function dashed(pts, on, off) { // ломаная -> массив ломаных-штрихов
-  const out = []; let cur = [pts[0]], draw = true, left = on;
-  for (let i = 1; i < pts.length; i++) {
-    let a = pts[i - 1], b = pts[i], dx = b[0] - a[0], dy = b[1] - a[1], dz = (b[2] || 0) - (a[2] || 0), len = Math.hypot(dx, dy, dz), pos = 0;
-    while (len - pos > left) {
-      pos += left; const f = pos / len, pt = [a[0] + dx * f, a[1] + dy * f, (a[2] || 0) + dz * f];
-      if (draw) { cur.push(pt); out.push(cur); cur = []; } else cur = [pt];
-      draw = !draw; left = draw ? on : off;
-    }
-    left -= len - pos; if (draw) cur.push(b);
-  }
-  if (draw && cur.length > 1) out.push(cur);
-  return out;
-}
-function hatchRect(x0, y0, x1, y1, step, vertical) { const out = []; if (vertical) { for (let x = x0 + step / 2; x < x1; x += step) out.push([[x, y0], [x, y1]]); } else { for (let y = y0 + step / 2; y < y1; y += step) out.push([[x0, y], [x1, y]]); } return out; }
-
-/* ---------- форма: накопитель точек и группы штрихов («гравюра») ---------- */
-function newForm(seed) {
-  return { r: rng(seed), n: 0, x: new Float32Array(N), y: new Float32Array(N), z: new Float32Array(N), amb: new Float32Array(N), bri: new Float32Array(N), u: new Float32Array(N).fill(-1), w: new Float32Array(N),
-    add(x, y, z, bri, amb, u, w) { const i = this.n; if (i >= N) return; this.x[i] = x; this.y[i] = y; this.z[i] = z; this.bri[i] = bri; this.amb[i] = amb; this.u[i] = u; this.w[i] = w; this.n++; } };
-}
-class Grp {
-  constructor() { this.s = []; this.c = [0]; }
-  add(p, o) {
-    if (p.length < 2) return; const cum = [0];
-    for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0))); }
-    const len = cum[cum.length - 1]; if (len < 1e-6) return;
-    o = o || {}; this.s.push({ p, cum, len, o }); this.c.push(this.c[this.c.length - 1] + len * (o.wt || 1));
-  }
-  addMap(p2, xf, o) { this.add(p2.map(q => xf([q[0], q[1], q[2] || 0])), o); }
-  addDashed(p2, xf, on, off, o) { dashed(p2, on, off).forEach(d => this.addMap(d, xf, o)); }
-  emit(F, count, base) {
-    const r = F.r, tot = this.c[this.c.length - 1]; if (!tot || count <= 0) return;
-    const bb = base.bri === undefined ? 1 : base.bri, ba = base.amb || 0, j = base.j === undefined ? 1 : base.j;
-    for (let k = 0; k < count; k++) {
-      const q = r() * tot; let lo = 0, hi = this.s.length - 1;
-      while (lo < hi) { const m = (lo + hi) >> 1; if (this.c[m + 1] < q) lo = m + 1; else hi = m; }
-      const s = this.s[lo], tau = r() * s.len; let a = 0, b = s.cum.length - 1;
-      while (a < b - 1) { const m = (a + b) >> 1; if (s.cum[m] <= tau) a = m; else b = m; }
-      const f = (tau - s.cum[a]) / ((s.cum[b] - s.cum[a]) || 1), p0 = s.p[a], p1 = s.p[b];
-      const x = p0[0] + (p1[0] - p0[0]) * f, y = p0[1] + (p1[1] - p0[1]) * f, z = (p0[2] || 0) + ((p1[2] || 0) - (p0[2] || 0)) * f;
-      const u = s.o.u !== undefined ? s.o.u : (p0[3] !== undefined ? p0[3] + (p1[3] - p0[3]) * f : -1);
-      const am = s.o.amb !== undefined ? s.o.amb : ba;
-      F.add(x + (r() - .5) * j, y + (r() - .5) * j, z + (r() - .5) * j * .6, (s.o.bri === undefined ? 1 : s.o.bri) * bb, r() < am ? 1 : 0, u, s.o.w || 0);
-    }
-  }
-}
-function scatter(F, count, fn, base) {
-  const r = F.r, bb = base.bri === undefined ? .35 : base.bri, ba = base.amb || 0;
-  for (let k = 0; k < count; k++) { const p = fn(r); F.add(p[0], p[1], p[2], bb * (base.vary ? .6 + .8 * r() : 1), r() < ba ? 1 : 0, p[3] !== undefined ? p[3] : (base.u !== undefined ? base.u : -1), base.w || 0); }
-}
-function dustEll(F, count, rx, ry, rz, K, hole) { // пыль вокруг формы: эллипсоид с пустым ядром
-  scatter(F, count, r => { let x, y, z; do { x = (r() * 2 - 1); y = (r() * 2 - 1); z = (r() * 2 - 1); } while (x * x + y * y + z * z > 1 || (hole && x * x + y * y + z * z < hole)); return [x * rx, y * ry, z * rz]; }, { bri: .42 * (K || 1), vary: true });
-}
-function fillDust(F, fn) { if (F.n < N) scatter(F, N - F.n, fn, { bri: .4, vary: true }); }
-
-/* ---------- герой-объект: лента Мёбиуса (3 полуоборота) = знак бренда. Одна формула для меша и для точек облака ---------- */
-const HR = 232, HW = .36 * HR, HT = .03 * HR, HC = .02 * HR, HR_OUT = HR + HW; // радиус осевой линии, полуширина, полутолщина, скругление, внешний радиус (315)
-function ribFrame(u) { // [центр, ширина w, нормаль n] в локальных px
-  const cu = Math.cos(u), su = Math.sin(u), th = 1.5 * u, ct = Math.cos(th), st = Math.sin(th);
-  return [[HR * cu, HR * su, 0], [ct * cu, ct * su, st], [st * cu, st * su, -ct]];
-}
-function ribPt(u, a, b) { const f = ribFrame(u), c = f[0], w = f[1], n = f[2]; return [c[0] + a * w[0] + b * n[0], c[1] + a * w[1] + b * n[1], c[2] + a * w[2] + b * n[2]]; }
-/* ---------- A′. Точки на поверхности ленты (u = -3): ядро на самой поверхности, пыль рядом и дальше. Яркость включает путешествие ---------- */
-function* genA(F) {
-  const r = F.r;
-  for (let k = 0, n = C(.52); k < n; k++) {
-    const a = (r() * 2 - 1) * HW, b = (r() < .5 ? 1 : -1) * HT, p = ribPt(r() * TAU, a, b);
-    F.add(p[0] + (r() - .5) * .8, p[1] + (r() - .5) * .8, p[2] + (r() - .5) * .8, 1.25, r() < .15 ? 1 : 0, -3, 0);
-    if (k % 800 === 799) yield;
-  }
-  for (let k = 0, n = C(.28); k < n; k++) {
-    const a = (r() * 2 - 1) * HW, b = (r() < .5 ? 1 : -1) * HT, p = ribPt(r() * TAU, a, b);
-    F.add(p[0] + (r() - .5) * 34, p[1] + (r() - .5) * 34, p[2] + (r() - .5) * 34, .5, r() < .12 ? 1 : 0, -3, 0);
-    if (k % 800 === 799) yield;
-  }
-  while (F.n < N) { // дальняя дымка вокруг ленты: тусклая
-    const a = (r() * 2 - 1) * HW, b = (r() < .5 ? 1 : -1) * HT, p = ribPt(r() * TAU, a, b);
-    F.add(p[0] + (r() - .5) * 150, p[1] + (r() - .5) * 150, p[2] + (r() - .5) * 150, .3, 0, -3, 0);
-  }
-}
-
-/* ---------- B. Стек из 4 пластин: сайт, бот, CRM, аналитика ---------- */
-function* genB(F) {
-  const r = F.r, S = 140, RX = -1.05, RY = .5;
-  const gC = new Grp(), gM = new Grp(), gP = new Grp(), gA = new Grp();
-  const zk = k => (1.5 - k) * S;
-  const bub = (put, cx, cy, w, h, side, o) => {
-    put(RR(cx, cy, w, h, 14, 5), o);
-    put([[cx - side * (w / 2 - 20), cy - h / 2], [cx - side * (w / 2 + 3), cy - h / 2 - 13], [cx - side * (w / 2 - 38), cy - h / 2]], o);
-    put([[cx - w / 2 + 16, cy + 6], [cx + w / 2 - 34, cy + 6]], { bri: .7, amb: o.amb });
-    put([[cx - w / 2 + 16, cy - 7], [cx + w / 2 - 70, cy - 7]], { bri: .7, amb: o.amb });
-  };
-  for (let k = 0; k < 4; k++) {
-    const xf = pose(RX, RY, 0, [0, 0, zk(k)]);
-    const top = p => xf([p[0], p[1], 5]), bot = p => xf([p[0], p[1], -5]);
-    gC.addMap(RR(0, 0, 480, 300, 24, 7), top, { bri: 1.5 }); gC.addMap(RR(0, 0, 480, 300, 24, 7), bot, { bri: 1 });
-    for (const [cx, cy] of [[216, 126], [-216, 126], [216, -126], [-216, -126]]) gC.add([top([cx, cy]), bot([cx, cy])], { bri: 1 });
-    const put = (pts, o) => gM.addMap(pts, top, o || {});
-    const putD = (pts, on, off, o) => gM.addDashed(pts, top, on, off, o || {});
-    if (k === 0) { // Сайт
-      [-210, -192, -174].forEach(x => put(CI(x, 128, 6), { bri: 1.2 }));
-      put([[-240, 108], [240, 108]], { bri: 1.2 });
-      put(RR(34, 128, 250, 20, 10, 5), { bri: 1.1 });
-      put(RR(0, 38, 440, 92, 10, 5), { bri: 1.3 });
-      put([[-200, 66], [-40, 66]], { bri: 1.2 }); put([[-200, 62], [-40, 62]], { bri: .9 }); put([[-200, 44], [-90, 44]], { bri: .8 });
-      put(CI(150, 38, 26, 30), { bri: 1.2 }); put([[134, 24], [150, 50], [166, 24]], { bri: .8 });
-      putD([[-210, -30], [120, -30]], 9, 4, { bri: .85 }); putD([[-210, -52], [60, -52]], 9, 4, { bri: .85 }); putD([[-210, -74], [150, -74]], 9, 4, { bri: .85 });
-      put(RR(-150, -112, 130, 30, 15, 6), { amb: 1, bri: 1.4 });
-      hatchRect(-205, -125, -95, -99, 6, true).forEach(l => put(l, { amb: 1, bri: .7 }));
-    } else if (k === 1) { // Бот
-      bub(put, -120, 72, 220, 44, 1, { bri: 1.2 });
-      bub(put, 100, 6, 230, 44, -1, { bri: 1.2, amb: 1 });
-      bub(put, -140, -58, 180, 40, 1, { bri: 1.1 });
-      put(RR(-176, -100, 60, 26, 13, 5), { bri: 1.0 });
-      [-190, -176, -162].forEach(x => put(CI(x, -100, 3, 8), { amb: 1, bri: 1.2 }));
-      put(RR(0, -134, 440, 24, 12, 6), { bri: 1.0 }); put([[-206, -134], [-150, -134]], { bri: .6 });
-    } else if (k === 2) { // CRM: таблица 4x5, шапка ярче, одна строка янтарная
-      const ys = [110, 66, 22, -22, -66, -110], xs = [-220, -110, 0, 110, 220];
-      ys.forEach((y, i) => put([[-220, y], [220, y]], { bri: i < 2 ? 1.5 : 1 }));
-      put([[-220, 62], [220, 62]], { bri: 1.2 });
-      xs.forEach(x => put([[x, 110], [x, -110]], { bri: 1 }));
-      for (let ri = 0; ri < 5; ri++) for (let ci = 0; ci < 4; ci++) {
-        const yc = (ys[ri] + ys[ri + 1]) / 2, x0 = xs[ci] + 12, w = ri === 0 ? 40 : 30 + ((ri * 7 + ci * 13) % 5) * 11;
-        put([[x0, yc], [x0 + w, yc]], { bri: ri === 0 ? 1.4 : .8, amb: ri === 3 ? 1 : 0 });
-      }
-      put([[-220, -22], [220, -22], [220, -66], [-220, -66], [-220, -22]], { amb: 1, bri: 1.4 });
-    } else { // Аналитика
-      put([[-220, 112], [-220, -122], [220, -122]], { bri: 1.5 });
-      [-60, 0, 60].forEach(y => putD([[-220, y], [220, y]], 5, 7, { bri: .5 }));
-      const hs = [50, 85, 62, 120, 100, 150, 135], tops = [];
-      hs.forEach((h, i) => { const x = -190 + i * 60; put([[x - 16, -122], [x - 16, -122 + h], [x + 16, -122 + h], [x + 16, -122]], { bri: 1.1 }); hatchRect(x - 16, -122, x + 16, -122 + h, 6, true).forEach(l => put(l, { bri: .5 })); tops.push([x, -122 + h + 18]); });
-      put(tops, { amb: 1, bri: 1.4 }); tops.forEach(t => put(CI(t[0], t[1], 5, 10), { amb: 1, bri: 1.5 }));
-    }
-    // акценты: янтарные искры в ключевых местах пластины
-    const spots = [[-150, -112], [100, 6], [0, -44], [160, 28]];
-    for (let q = 0; q < 6; q++) gA.add([top([spots[k][0] - 6 + q, spots[k][1]]), top([spots[k][0] - 6 + q, spots[k][1] + .5])], { amb: 1, bri: 1.6 });
-    if (k < 3) for (const [cx, cy] of [[216, 126], [-216, 126], [216, -126], [-216, -126]]) { const a = xf([cx, cy, 5]), b = pose(RX, RY, 0, [0, 0, zk(k + 1)])([cx, cy, 5]); gP.addDashed([a, b], p => p, 7, 6, { bri: .9 }); }
-  }
-  gC.emit(F, C(.24), { bri: 1 }); yield;
-  gM.emit(F, C(.34), { bri: 1, amb: 0 }); yield;
-  gP.emit(F, C(.04), { bri: 1 });
-  gA.emit(F, C(.04), { bri: 1 }); yield;
-  scatter(F, C(.20), rr => { const k = Math.floor(rr() * 4), xf = pose(RX, RY, 0, [0, 0, zk(k)]); return xf([(rr() - .5) * 480, (rr() - .5) * 300, 0]); }, { bri: .35 }); yield;
-  // токены: кластеры 3x3 между пластинами
-  const nt = Math.round(C(.04) / 9);
-  for (let q = 0; q < nt; q++) { const k = Math.floor(r() * 3), xf = pose(RX, RY, 0, [0, 0, zk(k) - S * (.25 + .5 * r())]), cx = (r() - .5) * 440, cy = (r() - .5) * 270; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const p = xf([cx + i * 4, cy + j * 4, 0]); F.add(p[0], p[1], p[2], .9, r() < .15 ? 1 : 0, -1, 0); } }
-  fillDust(F, rr => { const a = rr() * TAU, d = .75 + rr() * .7; return [Math.cos(a) * 330 * d, Math.sin(a) * 260 * d, (rr() - .5) * 400]; });
-}
-
-/* ---------- D. Трек = путь заявки: белая линия «идёт», пять узлов вспыхивают и остаются янтарными ---------- */
-function* genD(F) {
-  const r = F.r, HWd = 14, RING = 11, R0 = 14, R1 = 19;
-  const cr = u => [-550 + 1100 * u, 34 * Math.sin(TAU * u), 0];
-  const nodeU = [.1, .3, .5, .7, .9];
-  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
-  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  const surf = (u, v) => { const c = cr(u), T = norm(cr(Math.min(1.0005, u + .0008)).map((q, i) => q - c[i])), S0 = norm(cross(T, [0, 0, 1])), Z0 = cross(T, S0), ph = .5 * Math.PI * u, cs = Math.cos(ph), sn = Math.sin(ph); return [c[0] + HWd * v * (cs * S0[0] + sn * Z0[0]), c[1] + HWd * v * (cs * S0[1] + sn * Z0[1]), c[2] + HWd * v * (cs * S0[2] + sn * Z0[2]), u]; };
-  const line = v => { const p = []; for (let i = 0; i <= 420; i++) p.push(surf(i / 420, v)); return p; };
-  const gc = new Grp(), gs = new Grp(), gt = new Grp(), gn = new Grp();
-  gc.add(line(0), { bri: 1.5 });
-  gs.add(line(-1), { bri: .9 }); gs.add(line(1), { bri: .9 });
-  let L = 0, prev = cr(0); for (let i = 1; i <= 400; i++) { const c = cr(i / 400); L += Math.hypot(c[0] - prev[0], c[1] - prev[1], c[2] - prev[2]); prev = c; }
-  const nsl = Math.round(L / 22);
-  for (let i = 1; i < nsl; i++) { const u = i / nsl; gt.add([surf(u, -1), surf(u, 0), surf(u, 1)].map(p => [p[0], p[1], p[2], u]), { bri: .85 }); }
-  const nodeAt = [];
-  nodeU.forEach(u => {
-    const c = cr(u); nodeAt.push(c);
-    const ring = CI(0, 0, RING, 28).map(p => [c[0] + p[0], c[1] + p[1], c[2], u]); gn.add(ring, { bri: 1.5, w: 1, wt: 1 });
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; gn.add([[c[0] + R0 * Math.cos(a), c[1] + R0 * Math.sin(a), c[2], u], [c[0] + R1 * Math.cos(a), c[1] + R1 * Math.sin(a), c[2], u]], { bri: 1.2, w: 1 }); }
-  });
-  gc.emit(F, C(.14), { bri: 1, j: 1 }); yield;
-  gs.emit(F, C(.22), { bri: 1 }); yield;
-  gt.emit(F, C(.18), { bri: 1 }); yield;
-  gn.emit(F, Math.round(C(.16) * .6), { bri: 1, amb: 0 });
-  nodeU.forEach((u, j) => { const c = nodeAt[j]; scatter(F, Math.round(C(.16) * .4 / 5), rr => { const a = rr() * TAU, ph = Math.acos(2 * rr() - 1), d = 5 * Math.cbrt(rr()); return [c[0] + d * Math.sin(ph) * Math.cos(a), c[1] + d * Math.sin(ph) * Math.sin(a), c[2] + d * Math.cos(ph)]; }, { bri: 1.3, u, w: 1 }); });
-  yield;
-  scatter(F, C(.20), rr => surf(rr(), (rr() * 2 - 1) * 1.05), { bri: .35 }); yield;
-  fillDust(F, rr => { const a = rr() * TAU, d = .7 + rr() * .6; return [Math.cos(a) * 600 * d, Math.sin(a) * 60 * d, (rr() - .5) * 120]; });
-}
-
-/* ---------- E. Лист-заявка (бланк) с 6 условиями; галочки зажигаются по прокрутке, по hover плитки вспыхивает своя ---------- */
-const TICK_U = [.12, .28, .44, .6, .76, .9];
-function* genE(F) {
-  const r = F.r, xf = pose(-.2, .35, -.12), gC = new Grp(), gR = new Grp(), gK = new Grp(), gS = new Grp();
-  const put = (g, pts, o) => g.addMap(pts, xf, o || {});
-  put(gC, POLY([[-180, -240], [180, -240], [180, 170], [110, 240], [-180, 240]], true), { bri: 1.4 });
-  put(gC, POLY([[110, 240], [110, 170], [180, 170]], true), { bri: 1.7 }); put(gC, [[110, 240], [180, 170]], { bri: 2 });
-  put(gR, [[-140, 192], [30, 192]], { bri: 1.5 }); put(gR, [[-140, 187], [30, 187]], { bri: 1.2 }); put(gR, [[-140, 166], [-60, 166]], { bri: .9 });
-  const ys = [118, 64, 10, -44, -98, -152];
-  ys.forEach((y, i) => {
-    put(gK, RR(-130, y, 20, 20, 3, 3), { bri: 1.3 });
-    put(gK, [[-137, y], [-131, y - 6], [-120, y + 7]], { amb: 1, bri: 1.6, u: TICK_U[i], w: 1 });
-    gR.addDashed([[-96, y + 4], [30 + (i % 2) * 20, y + 4]], xf, 9, 3, { bri: 1.1 }); gR.addDashed([[-96, y - 10], [-20 - (i % 3) * 12, y - 10]], xf, 9, 3, { bri: .65 });
-  });
-  put(gS, CI(100, -180, 46, 44), { amb: 1, bri: 1.4 }); put(gS, CI(100, -180, 36, 36), { amb: 1, bri: 1.1 });
-  for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; put(gS, [[100 + 50 * Math.cos(a), -180 + 50 * Math.sin(a)], [100 + 62 * Math.cos(a), -180 + 62 * Math.sin(a)]], { amb: 1, bri: 1.2 }); }
-  put(gS, ARC(100, -180, 20, .3, 2.6, 10), { amb: 1, bri: 1 });
-  gC.emit(F, C(.22), { bri: 1 }); yield;
-  gR.emit(F, C(.30), { bri: 1 }); yield;
-  gK.emit(F, C(.12), { bri: 1 });
-  gS.emit(F, C(.08), { bri: 1 }); yield;
-  scatter(F, C(.18), rr => { const x = (rr() - .5) * 360, y = (rr() - .5) * 480; return xf([x, y, 0]); }, { bri: .35 }); yield;
-  fillDust(F, rr => { const a = rr() * TAU, d = .75 + rr() * .6; return [Math.cos(a) * 260 * d, Math.sin(a) * 330 * d, (rr() - .5) * 280]; });
-}
-
-const A_ADD = .4; // добавка к размеру точки формы A′, px
-/* формы: 0 A′ точки ленты, 1 B стек, 2 D трек, 3 E лист. Стопы путешествия: A′ B D E A′ */
-const ROT = [[0, 0], [0, -.22], [0, -.05], [0, .12]];
-const STOPS = [0, 1, 2, 3, 0];
 const sm3 = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-/* путешествие: s (экранов прокрутки) -> t (индекс пары форм). Плато нет: поза и масштаб дрейфуют по s (п. 2 спецификации) */
+const sm5 = x => { x = clamp(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
+
+/* ---------- стадии: прокрутка j (экранов, 0…5) -> t (0…4: S0…S4). Плато нет: поза дрейфует по j ---------- */
+const TICK_U = [.12, .28, .44, .6, .76, .9];
 const TK = [[0, 0], [.15, 0], [.85, 1], [1.15, 1], [1.75, 2], [2.55, 2], [3.15, 3], [3.5, 3], [4, 4]];
 const tOf = j => { if (j <= 0) return 0; for (let i = 1; i < TK.length; i++) if (j <= TK[i][0]) { const a = TK[i - 1], b = TK[i]; return a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0]); } return 4; };
 const trap = (j, a, b, c, d) => j <= a ? 0 : j < b ? sm3(a, b, j) : j <= c ? 1 : j < d ? 1 - sm3(c, d, j) : 0;
-const sD = j => j < 1.65 ? -.02 : j >= 2.5 ? 1.03 : .102 + .93 * (j - 1.65) / .85;
-const sE = j => clamp((j - 3) / .5, 0, 1) * 1.03;
 
-/* ---------- сборка буферов: кусками ≤ 10 мс в простое ---------- */
-const idle = () => new Promise(res => (window.requestIdleCallback ? requestIdleCallback(res, { timeout: 120 }) : setTimeout(res, 16)));
-function packForm(F, i, recenter) {
-  const xs = [], ys = [];
-  for (let k = 0; k < F.n; k++) if (F.bri[k] >= .8 && F.u[k] > -1.5) { xs.push(F.x[k]); ys.push(F.y[k]); }
-  let fit = { fw: 300, fh: 300 };
-  if (xs.length > 20) {
-    xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
-    const q = (a, f) => a[Math.min(a.length - 1, Math.floor(a.length * f))];
-    const x0 = q(xs, .01), x1 = q(xs, .99), y0 = q(ys, .01), y1 = q(ys, .99);
-    fit = { fw: Math.max(40, x1 - x0), fh: Math.max(40, y1 - y0) };
-    if (recenter) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; for (let k = 0; k < F.n; k++) { F.x[k] -= cx; F.y[k] -= cy; } }
-  }
-  const r = rng(500 + i), perm = new Uint32Array(N); for (let k = 0; k < N; k++) perm[k] = k;
-  for (let k = N - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)), t = perm[k]; perm[k] = perm[j]; perm[j] = t; }
-  const pos = new Float32Array(N * 3), prop = new Float32Array(N * 4);
-  for (let k = 0; k < N; k++) { const s = perm[k]; pos[k * 3] = F.x[s]; pos[k * 3 + 1] = F.y[s]; pos[k * 3 + 2] = F.z[s]; prop[k * 4] = F.amb[s]; prop[k * 4 + 1] = F.bri[s]; prop[k * 4 + 2] = F.u[s]; prop[k * 4 + 3] = F.w[s]; }
-  return { pos, prop, n: F.n, fit };
-}
-async function buildForm(i, gen, recenter) {
-  const F = newForm(i * 7919 + 13), it = gen(F); let done = false, maxChunk = 0;
-  while (!done) {
-    const c0 = performance.now();
-    while (performance.now() - c0 < 10) { if (it.next().done) { done = true; break; } }
-    maxChunk = Math.max(maxChunk, performance.now() - c0);
-    if (!done) await idle();
-  }
-  dbg.genMaxChunkMs = Math.max(dbg.genMaxChunkMs || 0, +maxChunk.toFixed(1));
-  return packForm(F, i, recenter);
-}
-async function buildForms() {
-  const t0 = performance.now(), forms = [];
-  const gens = [[genA, false], [genB, true], [genD, true], [genE, true]];
-  for (let i = 0; i < gens.length; i++) { forms.push(await buildForm(i, gens[i][0], gens[i][1])); await idle(); }
-  dbg.genMs = Math.round(performance.now() - t0);
-  return forms;
-}
+/* ---------- сцена из stages.json ---------- */
+const ST = {
+  camZ: 9, fov: 22.007, frameW: 5.6, // вертикальный угол на 1440×900; при окне уже 1,6:1 ширина кадра держится 5,6, угол растёт
+  ribbon: {
+    A: { p: [1.2056, -0.0311, 0], q: [0.0908, 0.24654, 0.77812, 0.57053], s: 1 },
+    B: { p: [1.4194, -0.0194, 0], q: [0.07963, 0.3597, 0.50225, 0.78232], s: 0.88 }
+  },
+  room: ['#232840', '#343b5e', '#414a74'], // низ, горизонт, верх
+  panels: [['#ffffff', 4, 9, 2, 0, 9, 3], ['#f2a93c', 5, 2.4, 8, -9, 1, 3], ['#7f8bb5', 2.2, 1.6, 7, 9, 0, 2], ['#8f97b8', 1.5, 22, 14, 0, 0, 11.5],
+    ['#eee9db', 3, 16, .3, 0, 2.5, 10], ['#eee9db', 3, 16, .3, 0, -2, 10], ['#eee9db', 3, 12, .3, 0, -6.5, 8], ['#8f97b8', 1, 3.5, 13, -10, 0, 7],
+    ['#aab0c4', 1.1, 3.5, 13, 10, 2, 6], ['#565e80', 1.3, 16, 4, 0, -10, 3], ['#6a739c', .8, 9, 9, -9, -5, -5], ['#6a739c', .8, 9, 9, 9, -5, -5],
+    ['#8f97b8', .7, 12, 5, 0, 9, -6], ['#565e80', .9, 14, 5, 0, -9, -6], ['#8f97b8', .9, 4, 12, 10, 2, -3], ['#aab0c4', 1, 9, 4, 7, 8, -2],
+    ['#7f8bb5', .8, 4, 12, -10, -3, -3], ['#eee9db', 2.2, .8, 10, 11, -1, 2], ['#8f97b8', 1.2, 14, 7, 2, -7, -9], ['#eee9db', 2, 12, .5, 0, -8, -5],
+    ['#7f8bb5', 1, 6, 14, -9, 0, -8], ['#f2a93c', 2.6, .7, 7, -7, -3, 8], ['#f2a93c', 1.8, 6, .5, 5, -7, 6]],
+  exposure: .95
+};
 
-/* ---------- герой-объект: геометрия, студия отражений ---------- */
-function heroGeo(T) { // 360 сечений x 12 вершин, нормали считаются по формуле; замыкание с переворотом профиля (k + 6)
+/* лента по формуле (R = 1): та же, что в ribbon.glb на ключе loop. Заглушка до загрузки GLB и единственная лента в режиме j-rm */
+const HW = .36, HT = .03, HC = .02;
+function ribFrame(u) { // [центр, ширина w, нормаль n]
+  const cu = Math.cos(u), su = Math.sin(u), th = 1.5 * u, ct = Math.cos(th), st = Math.sin(th);
+  return [[cu, su, 0], [ct * cu, ct * su, st], [st * cu, st * su, -ct]];
+}
+function heroGeo(T) { // 360 сечений x 12 вершин; замыкание с переворотом профиля (k + 6)
   const S = 360, M = 12, pos = new Float32Array(S * M * 3), nor = new Float32Array(S * M * 3), prof = [], idx = new Uint16Array(S * M * 6);
   for (let k = 0; k < M; k++) { const c = k / 3 | 0, fi = (c * 90 + (k % 3) * 45) * Math.PI / 180, cs = Math.cos(fi), sn = Math.sin(fi); prof.push([(c === 0 || c === 3 ? 1 : -1) * (HW - HC) + HC * cs, (c < 2 ? 1 : -1) * (HT - HC) + HC * sn, cs, sn]); }
   for (let i = 0; i < S; i++) {
@@ -6742,17 +6499,17 @@ function heroGeo(T) { // 360 сечений x 12 вершин, нормали с
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setIndex(new T.BufferAttribute(idx, 1));
-  g.boundingSphere = new T.Sphere(new T.Vector3(), HR_OUT + 20);
+  g.boundingSphere = new T.Sphere(new T.Vector3(), 2);
   return g;
 }
-function heroEnv(T, renderer) { // студия: тёмно-синяя комната, белая полоса сверху, один янтарный блик слева, холодный справа, тонкие линии
-  const s = new T.Scene();
-  s.add(new T.Mesh(new T.BoxGeometry(24, 24, 24), new T.MeshBasicMaterial({ color: 0x12141f, side: T.BackSide })));
-  const panel = (c, k, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide, toneMapped: false })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-  panel(0xffffff, 4, 9, 2, 0, 9, 3); panel(0xf2a93c, 5, 2.4, 8, -9, 1, 3); panel(0x7f8bb5, 2.2, 1.6, 7, 9, 0, 2);
-  panel(0x8f97b8, 1.5, 22, 14, 0, 0, 11.5); // широкая приглушённая стальная подложка за камерой: лицевые грани не чёрные
-  panel(0xeee9db, 3, 16, .3, 0, 2.5, 10); panel(0xeee9db, 3, 16, .3, 0, -2, 10); panel(0xeee9db, 3, 12, .3, 0, -6.5, 8);
-  const pm = new T.PMREMGenerator(renderer), tex = pm.fromScene(s, .02).texture; pm.dispose(); return tex;
+/* студия отражений: комната-градиент и светящиеся панели из stages.json (env) */
+function heroEnv(T, renderer) {
+  const s = new T.Scene(), g = new T.SphereGeometry(30, 32, 16), p = g.attributes.position, col = new Float32Array(p.count * 3), c = ST.room.map(h => new T.Color(h)), tmp = new T.Color();
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 30; if (y < 0) tmp.copy(c[1]).lerp(c[0], -y); else tmp.copy(c[1]).lerp(c[2], y); col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b; }
+  g.setAttribute('color', new T.BufferAttribute(col, 3));
+  s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, toneMapped: false })));
+  ST.panels.forEach(q => { const m = new T.Mesh(new T.PlaneGeometry(q[2], q[3]), new T.MeshBasicMaterial({ color: new T.Color(q[0]).multiplyScalar(q[1]), side: T.DoubleSide, toneMapped: false })); m.position.set(q[4], q[5], q[6]); m.lookAt(0, 0, 0); s.add(m); });
+  const pm = new T.PMREMGenerator(renderer), tex = pm.fromScene(s, .02).texture; pm.dispose(); g.dispose(); return tex;
 }
 
 /* ---------- запасной SVG (нет WebGL / saveData / ?mode=svg): две пересекающиеся обводки ленты, без анимации ---------- */
@@ -6762,7 +6519,6 @@ function heroSvg() {
 }
 
 /* ---------- старт ---------- */
-const saveData = navigator.connection && navigator.connection.saveData;
 const $ = id => document.getElementById(id);
 const JM = ['j-on', 'j-rm', 'j-svg', 'j-m'].find(c => document.documentElement.classList.contains(c)) || 'j-m';
 const LAY = { vw: document.documentElement.clientWidth, H: innerHeight };
@@ -6773,7 +6529,7 @@ measureLay();
 const JT = JM === 'j-on' ? {
   hero: $('top'), t1: $('j-t1'), t2: $('j-t2'), t3: $('j-t3'), card: $('j-card'), hint: $('j-hint'), scrim: $('j-scrim'),
   g: [0, 1, 2, 3, 4].map(k => document.querySelector('.j-bg .g' + k)), li: Array.from(document.querySelectorAll('#j-t3 p')),
-  op: [1, 0, 0, 0, 0], mr: [null, null, null, null], cache: new Map()
+  cache: new Map()
 } : null;
 /* текст и свечения стадий: чистая функция от сглаженного js (объект и заголовок не расходятся при рывке) */
 function jSet(el, o, y, keepVis) {
@@ -6784,7 +6540,6 @@ function jSet(el, o, y, keepVis) {
 function jText(j) {
   const o0 = j <= .15 ? 1 : 1 - sm3(.15, .4, j), o1 = trap(j, .6, .85, 1.15, 1.35), o2 = trap(j, 1.5, 1.75, 2.55, 2.75), o3 = trap(j, 2.9, 3.15, 3.5, 3.7), oc = trap(j, 3.75, 4, 4.4, 4.7);
   const yy = (o, j0, j1) => j < j0 ? 24 * (1 - o) : j > j1 ? -24 * (1 - o) : 0;
-  JT.op = [o0, o1, o2, o3, oc];
   jSet(JT.hero, o0, yy(o0, .15, .15)); jSet(JT.t1, o1, yy(o1, .85, 1.15)); jSet(JT.t2, o2, yy(o2, 1.75, 2.55)); jSet(JT.t3, o3, yy(o3, 3.15, 3.5));
   JT.li.forEach((li, i) => { const su = 3 + .5 * TICK_U[i * 2] / 1.03, v = sm3(su - .04, su + .06, j); li.style.opacity = v.toFixed(3); });
   jSet(JT.card, oc, j > 4.4 ? -60 * (1 - oc) : 24 * (1 - oc), true); JT.card.classList.toggle('live', oc > .5);
@@ -6793,238 +6548,98 @@ function jText(j) {
   const g = [trap(j, -1, 0, .55, 1.0), trap(j, .5, 1.0, 1.4, 1.8), trap(j, 1.4, 1.9, 2.6, 3.0), trap(j, 2.7, 3.2, 3.6, 3.9), trap(j, 3.6, 4.0, 5, 6)];
   g.forEach((v, k) => { const e = JT.g[k]; if (e) jSet(e, v, 0); });
 }
-/* прямоугольники заголовков стадий 1–3 (в координатах вьюпорта: стадия прижата к его верху): под ними облако приглушается */
-function jMeasure() {
-  if (!JT) return;
-  [JT.t1, JT.t2, JT.t3].forEach((w, i) => {
-    const p = w.firstElementChild; if (!p) return;
-    JT.mr[i + 1] = [w.offsetLeft + p.offsetLeft, w.offsetTop + p.offsetTop, w.offsetLeft + p.offsetLeft + p.offsetWidth, w.offsetTop + p.offsetTop + p.offsetHeight];
-  });
-}
 
-const NO3D = JM === 'j-m' || JM === 'j-svg';
 let R = null; // отрисовка (после загрузки three.js)
 async function boot() {
   const canvas = $('cloud');
   if (JM === 'j-m') { if (canvas) canvas.remove(); dbg.mode = 'none-phone'; return; }
   if (JM === 'j-svg') { heroSvg(); dbg.mode = 'svg'; return; }
-  const [THREE, F] = await Promise.all([window.IMX3D.load(), buildForms()]);
+  const THREE = await window.IMX3D.load();
   dbg.importMs = Math.round(performance.now() - t0);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: DPR < 2, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(DPR); renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = ST.exposure;
   let vw = LAY.vw, H = LAY.H;
-  const cam = new THREE.OrthographicCamera(-vw / 2, vw / 2, H / 2, -H / 2, 1, 3000); cam.position.z = 1500;
-  const scene = new THREE.Scene(), geo = new THREE.BufferGeometry();
-  const aFrom = new THREE.BufferAttribute(new Float32Array(F[0].pos), 3), aTo = new THREE.BufferAttribute(new Float32Array(F[1].pos), 3);
-  const pFrom = new THREE.BufferAttribute(new Float32Array(F[0].prop), 4), pTo = new THREE.BufferAttribute(new Float32Array(F[1].prop), 4);
-  const rr = rng(5), rnd = new Float32Array(N * 4), sweep = new Float32Array(N);
-  for (let k = 0; k < N * 4; k++) rnd[k] = rr();
-  for (let k = 0; k < N; k++) sweep[k] = clamp((F[0].pos[k * 3] + 310) / 620, 0, 1);
-  geo.setAttribute('position', aFrom); geo.setAttribute('aTo', aTo); geo.setAttribute('pFrom', pFrom); geo.setAttribute('pTo', pTo);
-  geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 4)); geo.setAttribute('aSweep', new THREE.BufferAttribute(sweep, 1));
-  geo.setDrawRange(0, N);
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-    uniforms: {
-      uSc: { value: new THREE.Vector2(1, 1) }, uAdd: { value: new THREE.Vector2() }, uCF: { value: new THREE.Vector2() }, uCT: { value: new THREE.Vector2() }, uE: { value: 0 },
-      uProg: { value: new THREE.Vector2(1, 1) }, uPen: { value: new THREE.Vector2() }, uRot: { value: new THREE.Vector2() },
-      uB: { value: 270 }, uNoise: { value: 1 }, uMouse: { value: new THREE.Vector3(0, 0, 0) }, uMR: { value: 140 },
-      uDpr: { value: DPR }, uOpacity: { value: 0 }, uBriK: { value: 1 }, uCap: { value: 1 },
-      uSize: { value: new THREE.Vector2(1.6, 2.8) },
-      uVP: { value: new THREE.Vector2(vw, H) }, uMask: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(-1e5, -1e5, -1e5, -1e5)) },
-      uHB: { value: 0 }, uRibM: { value: new THREE.Matrix3() }, uRibP: { value: new THREE.Vector3() }, uTickU: { value: -9 }, uTickK: { value: 0 }
-    },
-    vertexShader: `
-      attribute vec3 aTo; attribute vec4 pFrom; attribute vec4 pTo; attribute vec4 aRand; attribute float aSweep;
-      uniform vec2 uAdd; uniform vec2 uSc; uniform vec2 uCF; uniform vec2 uCT; uniform float uE; uniform vec2 uProg; uniform vec2 uPen; uniform vec2 uRot;
-      uniform float uB; uniform float uNoise; uniform vec3 uMouse; uniform float uMR; uniform float uDpr; uniform float uBriK; uniform vec2 uSize;
-      uniform float uHB; uniform mat3 uRibM; uniform vec3 uRibP; uniform vec2 uVP; uniform vec4 uMask[4]; uniform float uTickU; uniform float uTickK;
-      varying float vAmb; varying float vBri;
-      float sm5(float x){ x = clamp(x,0.,1.); return x*x*x*(x*(x*6.-15.)+10.); }
-      void side(vec4 pr, float s, float pen, out float bri, out float amb, out float sz){
-        bri = pr.y; amb = pr.x; sz = 1.;
-        if(pr.z < -2.5){ bri *= uHB; return; }
-        if(pr.z < -1.5){ sz = .62; return; }
-        if(pr.z > -.5){
-          float dd = s - pr.z; float lit = step(0., dd); float k = mix(.08, 1., lit);
-          if(pen > .5){ float near = 1. - smoothstep(0., .012, abs(dd)); float tail = lit*(1. - smoothstep(0., .05, dd)); k *= 1. + 1.4*near + .8*tail; sz *= 1. + .5*near; }
-          if(pr.w > .5){ float fl = lit*(1. - smoothstep(0., .04, dd)); sz *= 1. + .8*fl; amb = mix(amb, 1., lit); k *= mix(1., 1.6, lit);
-            float hv = (1. - smoothstep(0., .004, abs(pr.z - uTickU)))*uTickK; k *= 1. + 1.8*hv; sz *= 1. + .5*hv; }
-          bri *= k;
-        }
-      }
-      void main(){
-        float bF, aF, zF, bT, aT, zT;
-        side(pFrom, uProg.x, uPen.x, bF, aF, zF); side(pTo, uProg.y, uPen.y, bT, aT, zT);
-        float dly = .65*aSweep + .35*aRand.x;
-        float ei = sm5(uE*1.45 - dly*.45);
-        float sn = sin(3.14159265*ei);
-        vec3 p0 = position; if(pFrom.z < -2.5 && pFrom.z > -3.5) p0 = uRibM*p0 + uRibP;
-        vec3 pt = aTo; if(pTo.z < -2.5 && pTo.z > -3.5) pt = uRibM*pt + uRibP;
-        vec3 p = mix(p0*uSc.x, pt*uSc.y, ei);
-        float th = sn*(.5 + .4*aRand.y + length(p.xy)/420.);
-        float cs = cos(th), sa = sin(th);
-        p.xy = vec2(cs*p.x - sa*p.y, sa*p.x + cs*p.y);
-        vec3 dir = normalize(vec3(p.xy, (aRand.z - .5)*500.) + vec3(1e-3));
-        p += dir*pow(sn, 1.3)*uB*(.6 + .8*aRand.y);
-        vec3 nz = vec3(sin(p.y*.012 + aRand.x*6.2832), sin(p.z*.012 + p.x*.006 + aRand.y*6.2832), sin(p.x*.012 + aRand.z*6.2832));
-        p += nz*36.*sn*uNoise;
-        float cy = cos(uRot.y), sy = sin(uRot.y), cx = cos(uRot.x), sx = sin(uRot.x);
-        p = vec3(cy*p.x + sy*p.z, p.y, -sy*p.x + cy*p.z);
-        p = vec3(p.x, cx*p.y - sx*p.z, sx*p.y + cx*p.z);
-        p.xy += mix(uCF, uCT, ei);
-        float inr = 0.;
-        if(uMouse.z > 0.){
-          vec2 dm = p.xy - uMouse.xy; float dist = length(dm);
-          if(dist < uMR){ float q = 1. - dist/uMR; inr = q*uMouse.z; vec2 n = dm/max(dist, 1e-3); p.xy += (n*52.*q*q + vec2(-n.y, n.x)*18.*q)*uMouse.z; p.z += 40.*q*uMouse.z; }
-        }
-        // маска чтения: под заголовком стадии облако приглушено до 15 %, перо 48 px
-        float mk = 1.; vec2 sp = vec2(p.x + uVP.x*.5, uVP.y*.5 - p.y);
-        for(int i = 0; i < 4; i++){ vec4 m = uMask[i]; float dx = max(max(m.x - sp.x, sp.x - m.z), 0.); float dy = max(max(m.y - sp.y, sp.y - m.w), 0.); mk *= mix(.08, 1., smoothstep(0., 48., length(vec2(dx, dy)))); }
-        float bri = mix(bF, bT, ei)*(1. - .2*sn)*uBriK*(1. + .4*inr)*mk;
-        vAmb = mix(aF, aT, ei); vBri = bri;
-        vec4 mv = modelViewMatrix*vec4(p, 1.);
-        gl_Position = projectionMatrix*mv;
-        float depth = (mv.z + 1500.)/400.;
-        gl_PointSize = (mix(uSize.x, uSize.y, aRand.w) + mix(uAdd.x, uAdd.y, ei))*uDpr*(1. + depth*.22)*(.9 + .2*min(bri, 1.8))*mix(zF, zT, ei)*(1. - .1*sn)*(1. + .3*inr);
-      }`,
-    fragmentShader: `
-      uniform float uOpacity; uniform float uCap; varying float vAmb; varying float vBri;
-      void main(){
-        float d = length(gl_PointCoord - .5); if(d > .5) discard;
-        float a = smoothstep(.5, .12, d);
-        vec3 col = mix(vec3(.933, .914, .859), vec3(.949, .663, .235), vAmb);
-        col = mix(col, vec3(1.), smoothstep(.28, 0., d)*.45);
-        gl_FragColor = vec4(col, min(a*min(vBri, 1.8)*uOpacity*1.2, mix(uCap, 1., vAmb)));
-      }`
-  });
-  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
-  const U = mat.uniforms;
-  function setSize() { renderer.setSize(vw, H, false); dbg.setSize++; cam.left = -vw / 2; cam.right = vw / 2; cam.top = H / 2; cam.bottom = -H / 2; cam.updateProjectionMatrix(); U.uVP.value.set(vw, H); }
+  const cam = new THREE.PerspectiveCamera(ST.fov, vw / H, .1, 60), scene = new THREE.Scene(), root = new THREE.Group(); scene.add(root);
+  const env = heroEnv(THREE, renderer);
+  function camFit() { const vH = Math.max(2 * ST.camZ * Math.tan(ST.fov * Math.PI / 360), ST.frameW / (vw / H)); cam.fov = 2 * Math.atan(vH / 2 / ST.camZ) * 180 / Math.PI; cam.aspect = vw / H; cam.position.set(0, 0, ST.camZ); cam.updateProjectionMatrix(); }
+  function setSize() { renderer.setSize(vw, H, false); dbg.setSize++; camFit(); }
   setSize();
+
+  /* лента: сначала по формуле (ключ loop), после загрузки GLB — из ribbon.glb; позы и свет те же, подмена незаметна */
+  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xaab0c4, metalness: 1, roughness: .14, clearcoat: .5, clearcoatRoughness: .08, envMapIntensity: 1.2, side: THREE.DoubleSide });
+  chrome.envMap = env;
+  const ribG = new THREE.Group(); root.add(ribG); // поза ленты (stages.json)
+  let rib = new THREE.Mesh(heroGeo(THREE), chrome); rib.frustumCulled = false; ribG.add(rib);
+  const pA = new THREE.Vector3(...ST.ribbon.A.p), pB = new THREE.Vector3(...ST.ribbon.B.p), qA = new THREE.Quaternion(...ST.ribbon.A.q), qB = new THREE.Quaternion(...ST.ribbon.B.q), qT = new THREE.Quaternion();
   try { await renderer.compileAsync(scene, cam); } catch (e) { renderer.compile(scene, cam); }
   renderer.render(scene, cam); dbg.warm = true;
 
   /* ---------- курсор (только мышь) ---------- */
-  const mouse = { tx: 0, ty: 0, x: 0, y: 0, inside: false, E: 0, act: 0, last: 0, px: 0, py: 0, rawDist: 0, force: 0 };
+  const mouse = { tx: 0, ty: 0, x: 0, y: 0, inside: false, px: 0, py: 0, last: 0 };
   dbg.mouse = mouse;
   if (HOVER) {
     addEventListener('pointermove', e => {
       if (e.pointerType && e.pointerType !== 'mouse') return;
-      const nx = e.clientX - vw / 2, ny = H / 2 - e.clientY;
-      if (!mouse.inside) { mouse.x = nx; mouse.y = ny; }
-      mouse.rawDist += Math.hypot(nx - mouse.tx, ny - mouse.ty); mouse.tx = nx; mouse.ty = ny; mouse.inside = true; mouse.last = performance.now();
+      mouse.tx = clamp((e.clientX - vw / 2) / (vw / 2), -1, 1); mouse.ty = clamp((H / 2 - e.clientY) / (H / 2), -1, 1); mouse.inside = true; mouse.last = performance.now();
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', () => { mouse.inside = false; });
     addEventListener('blur', () => { mouse.inside = false; });
   }
 
   /* ---------- состояние ---------- */
-  let dirty = true, curFrom = -1, curTo = -1, level = 0, acc = 0, cnt = 0, slowN = 0, fastN = 0, blackout = 0, lastJ = -9, born = performance.now();
-  const tick = { u: -9, k: 0 };
-  const state = dbg.state = { t: 0, js: 0, sy: 0, e: 0, pair: 0 };
+  let dirty = true, level = 0, acc = 0, cnt = 0, slowN = 0, fastN = 0, blackout = 0, lastJ = -9, born = performance.now(), it = 0, skip = 0;
+  const state = dbg.state = { t: 0, js: 0, sy: 0 };
   const DEG = Math.PI / 180;
-  const hero = { ready: false, grp: null, mat: null, light: null, t0: 0, it: 0, cx: 0, cy: 0, lx: 0, ly: 0, vis: false };
-  const rotM = new THREE.Matrix4(), rotM3 = new THREE.Matrix3();
-  async function heroBuild() {
-    try {
-      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
-      const m = new THREE.MeshPhysicalMaterial({ color: 0xaab0c4, metalness: 1, roughness: .14, clearcoat: .5, clearcoatRoughness: .08, envMapIntensity: 1.2, side: THREE.DoubleSide, transparent: true, depthWrite: true });
-      m.envMap = heroEnv(THREE, renderer);
-      const mesh = new THREE.Mesh(heroGeo(THREE), m); mesh.renderOrder = -1; mesh.frustumCulled = false;
-      const grp = new THREE.Group(); grp.add(mesh);
-      const light = new THREE.DirectionalLight(0xf2a93c, 1.6); scene.add(grp); scene.add(light);
-      try { await renderer.compileAsync(scene, cam); } catch (e) { renderer.compile(scene, cam); }
-      grp.visible = light.visible = false; hero.grp = grp; hero.mat = m; hero.light = light; hero.t0 = performance.now(); hero.ready = true; dirty = true; if (RM) rmFrame();
-    } catch (e) { console.error('hero build failed', e); }
+
+  /* форма ленты: ключи loop (основа) → stem → path → frame → loop; в GLB влияния [loop, stem, path, frame], loop = основа без смещения */
+  function shapeW(t) {
+    if (t <= 1) return [sm5(t), 0, 0];
+    if (t <= 2) { const e = sm5(t - 1); return [1 - e, e, 0]; }
+    if (t <= 3) { const e = sm5(t - 2); return [0, 1 - e, e]; }
+    return [0, 0, 1 - sm5(t - 3)];
   }
-  // сглаживание курсора (τ 220 мс), время покачивания; true = нужен следующий кадр
-  function heroStep(dt, now) {
-    if (!hero.ready) return false;
-    const inside = HOVER && mouse.inside, k = 1 - Math.exp(-dt / 220);
-    const nx = clamp(mouse.tx / (vw / 2), -1, 1), ny = clamp(mouse.ty / (H / 2), -1, 1);
-    const tx = inside && level < 2 ? nx : 0, ty = inside && level < 2 ? ny : 0;
-    let a = Math.abs(tx - hero.cx) + Math.abs(ty - hero.cy);
-    hero.cx += (tx - hero.cx) * k; hero.cy += (ty - hero.cy) * k;
-    if (level < 3) { const lx = inside ? nx : 0, ly = inside ? ny : 0; a += Math.abs(lx - hero.lx) + Math.abs(ly - hero.ly); hero.lx += (lx - hero.lx) * k; hero.ly += (ly - hero.ly) * k; }
-    if (level < 4) hero.it += dt;
-    return a > .002 || (hero.vis && level < 4) || now - hero.t0 < 750;
+  function applyScene(js, t, rest) {
+    // поза ленты: S0…S3 — A, к S4 плавно в B
+    const e = rest ? 0 : sm5(t - 3);
+    ribG.position.lerpVectors(pA, pB, e); qT.copy(qA).slerp(qB, e); ribG.quaternion.copy(qT); ribG.scale.setScalar(lerp(1, ST.ribbon.B.s, e));
+    if (rib.morphTargetInfluences) { const w = rest ? [0, 0, 0] : shapeW(t); rib.morphTargetInfluences[0] = 0; rib.morphTargetInfluences[1] = w[0]; rib.morphTargetInfluences[2] = w[1]; rib.morphTargetInfluences[3] = w[2]; }
+    // дрейф и курсор: наклон всей сцены
+    const drift = rest || level >= 4 ? 0 : 1, cx = rest ? 0 : mouse.px, cy = rest ? 0 : mouse.py;
+    root.rotation.set(-.09 * cy + drift * .012 * Math.sin(TAU * it / 11000), .12 * cx + drift * (.05 * Math.sin(1.9 * js) + .02 * Math.sin(TAU * it / 14000)), 0);
+    const br = rest || level >= 4 ? 0 : 1; // лёгкое «дыхание» камеры: ~1,4% высоты кадра
+    cam.position.set(br * .05 * Math.sin(TAU * it / 9000), br * .035 * Math.sin(TAU * it / 7000 + 1), ST.camZ); cam.lookAt(0, 0, 0);
+    state.t = +t.toFixed(4); state.js = +js.toFixed(4);
   }
-  /* поза меша и точек A′ — одна функция от js. Старт: у правого края, к 0,6 экрана доворачивается на +65° и уходит к центру; финал (визитка): справа, чуть меньше, +25° к стартовой позе */
-  function heroApply(js, tv, now, rest) {
-    const g = hero.grp; if (!g) return;
-    const D0 = Math.min(H, .62 * vw) * (vw < 1100 ? .8 : 1), base = D0 / (2 * HR_OUT);
-    let x, y, s, ry;
-    if (rest || js < 2) { const q = rest ? 0 : sm3(0, .6, js); x = lerp(.66 * vw, .5 * vw, q); y = lerp(.54 * H, .5 * H, q); s = base * (1 + .25 * q); ry = 25 + 65 * q; }
-    else { x = .7 * vw; y = .5 * H; s = .72 * H / (2 * HR_OUT) * (vw < 1100 ? .85 : 1); ry = 50; }
-    const it = rest || level >= 5 ? 0 : hero.it, cxs = rest ? 0 : hero.cx, cys = rest ? 0 : hero.cy;
-    g.rotation.set((-18 - 9 * cys) * DEG, (ry + (rest ? 0 : 14 * Math.sin(1.9 * js)) + 14 * cxs + 8 * Math.sin(TAU * it / 14000)) * DEG, 12 * DEG + .06 * it / 1000);
-    const sc = s * (rest ? 1 : 1 + .05 * Math.sin(2.6 * js + 1)) * (1 + .012 * Math.sin(TAU * it / 9000));
-    g.scale.setScalar(sc);
-    g.position.set(x - vw / 2 - 14 * cxs, H / 2 - y - 8 * cys, 0);
-    const o = rest ? 1 : js < 2 ? 1 - sm3(.05, .6, tv) : sm3(.45, .95, tv - 3), fade = rest ? 1 : clamp((now - hero.t0) / 700, 0, 1);
-    hero.vis = HF_OK && level < 6 && o * fade > .004;
-    g.visible = hero.light.visible = hero.vis; hero.mat.opacity = o * fade;
-    hero.light.position.set(-300 + 126 * hero.lx, -200 + 126 * hero.ly, 450);
-    rotM.makeRotationFromEuler(g.rotation); rotM3.setFromMatrix4(rotM); rotM3.multiplyScalar(sc);
-    U.uRibM.value.copy(rotM3); U.uRibP.value.set(g.position.x, g.position.y, 0);
-    U.uHB.value = rest ? 0 : js < 2 ? sm3(.05, .7, tv) : 1 - sm3(.7, 1, tv - 3);
-  }
-  const HF_OK = true;
-  function setForms(a, b) {
-    if (a !== curFrom) { aFrom.array.set(F[a].pos); aFrom.needsUpdate = true; pFrom.array.set(F[a].prop); pFrom.needsUpdate = true; curFrom = a; }
-    if (b !== curTo) { aTo.array.set(F[b].pos); aTo.needsUpdate = true; pTo.array.set(F[b].prop); pTo.needsUpdate = true; curTo = b; }
-  }
-  /* центры и габариты форм (доли вьюпорта, п. 2.1): B (0,66; 0,50) высота 0,80H; D (0,50; 0,70) ширина 0,88vw; E (0,68; 0,50) высота 0,74H; лента несёт позу сама (uRibP) */
-  function stopCenter(i) { const f = STOPS[i]; if (f === 0) return [0, 0]; const c = f === 1 ? [.66, .5] : f === 2 ? [.5, .7] : [.68, .5]; return [c[0] * vw - vw / 2, H / 2 - c[1] * H]; }
-  function stopScale(i, js) {
-    const f = STOPS[i]; if (f === 0) return 1;
-    const fit = F[f].fit; let s = f === 1 ? Math.min(.8 * H / fit.fh, .46 * vw / fit.fw) : f === 2 ? .88 * vw / fit.fw : .74 * H / fit.fh;
-    return clamp(s * (vw < 1100 ? .8 : 1) * (1 + .05 * Math.sin(2.2 * js + f)), .15, 1.8);
-  }
-  const progOf = (f, js) => f === 2 ? sD(js) : f === 3 ? sE(js) : 1;
-  function applyUniforms(js, tv, fade, rest) {
-    const p = Math.min(3, Math.floor(tv)), f = tv - p, e = rest ? 0 : sm5((f - .10) / .80);
-    const fa = rest ? 0 : STOPS[p], fb = rest ? 0 : STOPS[p + 1];
-    setForms(fa, fb);
-    U.uE.value = e; U.uSc.value.set(stopScale(rest ? 0 : p, js), stopScale(rest ? 0 : p + 1, js));
-    const c0 = stopCenter(rest ? 0 : p), c1 = stopCenter(rest ? 0 : p + 1); U.uCF.value.set(c0[0], c0[1]); U.uCT.value.set(c1[0], c1[1]);
-    U.uAdd.value.set(fa === 0 ? A_ADD : 0, fb === 0 ? A_ADD : 0); U.uProg.value.set(progOf(fa, js), progOf(fb, js)); U.uPen.value.set(fa === 2 ? 1 : 0, fb === 2 ? 1 : 0);
-    const wf = fa !== 0 && fb !== 0 ? 1 : fa === 0 && fb === 0 ? 0 : fa === 0 ? e : 1 - e; // вес форм-не-ленты: дрейф и курсор для ленты считает сам меш
-    const rx = lerp(ROT[fa][0], ROT[fb][0], e) - .08 * mouse.py * wf, ry = lerp(ROT[fa][1], ROT[fb][1], e) + (.12 * mouse.px + (rest ? 0 : .22 * Math.sin(1.9 * js)) + (HOVER && !RM && level < 5 ? Math.sin(performance.now() * .00025) * .04 : 0)) * wf;
-    U.uRot.value.set(rx, ry);
-    U.uB.value = .30 * Math.min(vw, H);
-    U.uMR.value = clamp(.11 * vw, 110, 170);
-    U.uMouse.value.set(mouse.x, mouse.y, level < 5 ? mouse.force : 0);
-    U.uOpacity.value = fade;
-    U.uTickU.value = tick.u; U.uTickK.value = tick.k;
-    heroApply(js, tv, performance.now(), rest);
-    let m = 0;
-    if (!rest && JT) for (let k = 1; k <= 3; k++) { const q = JT.mr[k]; if (q && JT.op[k] > .05 && m < 4) U.uMask.value[m++].set(q[0], q[1], q[2], q[3]); }
-    for (; m < 4; m++) U.uMask.value[m].set(-1e5, -1e5, -1e5, -1e5);
-    state.t = +tv.toFixed(4); state.js = +js.toFixed(4); state.pair = p; state.e = +e.toFixed(3);
-  }
-  // ступени деградации (вниз при среднем кадре >40 мс 3 окна подряд, вверх при <20 мс 2 окна)
+  const mats = [chrome];
   function setLevel(l) {
     const old = level; level = dbg.level = l;
-    geo.setDrawRange(0, Math.round(N * (l >= 2 ? .35 : l >= 1 ? .6 : 1)));
-    if (l >= 1 !== old >= 1 || (l >= 3) !== (old >= 3)) { const pr = l >= 3 ? 1 : l >= 1 ? Math.min(DPR, 1.25) : DPR; renderer.setPixelRatio(pr); U.uDpr.value = pr; renderer.setSize(vw, H, false); dbg.setPR++; }
-    U.uNoise.value = l >= 4 ? 0 : 1;
-    if (hero.mat) hero.mat.clearcoat = l >= 2 ? 0 : .5;
-    if (l >= 5) { mouse.force = 0; mouse.px = mouse.py = 0; }
+    if ((l >= 1) !== (old >= 1) || (l >= 3) !== (old >= 3)) { const pr = l >= 3 ? 1 : l >= 1 ? Math.min(DPR, 1.25) : DPR; renderer.setPixelRatio(pr); renderer.setSize(vw, H, false); dbg.setPR++; }
+    mats.forEach(m => { if (m.isMeshPhysicalMaterial) m.clearcoat = l >= 2 ? 0 : (m.userData.cc == null ? .5 : m.userData.cc); });
+    if (l >= 5) { mouse.px = mouse.py = 0; }
     dirty = true;
   }
   dbg.setLevel = setLevel;
-
-  function relayout() { measureLay(); vw = LAY.vw; H = LAY.H; setSize(); jMeasure(); dirty = true; if (RM) rmFrame(); }
+  function relayout() { measureLay(); vw = LAY.vw; H = LAY.H; setSize(); dirty = true; if (RM) rmFrame(); }
   let rzP = false;
   addEventListener('resize', () => { if (rzP) return; rzP = true; requestAnimationFrame(() => { rzP = false; relayout(); }); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { jMeasure(); });
-  requestAnimationFrame(() => idle().then(heroBuild));
 
-  /* ---------- prefers-reduced-motion / ?rm=1: один статичный кадр ленты в позе покоя ---------- */
-  function rmFrame() { if (!hero.ready) return; mouse.px = mouse.py = 0; mouse.force = 0; U.uMouse.value.set(0, 0, 0); applyUniforms(0, 0, 1, true); renderer.render(scene, cam); dbg.rmState = 0; }
-  if (RM) { dbg.mode = 'rm-static'; canvas.style.opacity = 1; dbg.renderer = renderer; dbg.canvas = canvas; dbg.renderNow = rmFrame; return; }
+  /* ---------- prefers-reduced-motion / ?rm=1: один статичный кадр ленты (по формуле, без GLB) ---------- */
+  function rmFrame() { applyScene(0, 0, true); renderer.render(scene, cam); }
+  if (RM) { dbg.mode = 'rm-static'; canvas.style.opacity = 1; dbg.renderer = renderer; dbg.canvas = canvas; dbg.renderNow = rmFrame; rmFrame(); return; }
+
+  /* ---------- GLB: после первой отрисовки и простоя; пока не пришли (или не пришли вовсе) — лента по формуле ---------- */
+  async function loadGLB() {
+    try {
+      const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
+      const ld = new GLTFLoader(), get = n => ld.loadAsync('3d/' + n + '.glb');
+      const g = await get('ribbon');
+      const m = g.scene.getObjectByName('ribbon') || g.scene.children[0];
+      m.material = chrome; m.frustumCulled = false; ribG.remove(rib); rib.geometry.dispose(); rib = m; ribG.add(rib); ribG.visible = true;
+      dbg.glb = 'ribbon';
+      dirty = true;
+    } catch (e) { dbg.glb = 'failed'; console.warn('intro glb failed, формульная лента остаётся', e); }
+  }
 
   /* ---------- кадр ---------- */
   canvas.style.opacity = 1; dbg.mode = 'webgl'; dbg.renderer = renderer; dbg.canvas = canvas; born = performance.now();
@@ -7036,7 +6651,7 @@ async function boot() {
         acc += real; cnt++;
         if (cnt === 30) {
           const avg = acc / 30; dbg.avgFrameMs = +avg.toFixed(1); acc = 0; cnt = 0;
-          if (avg > 40 && (level < 5 || avg > 100)) { fastN = 0; if (++slowN >= 3 && level < 6) { setLevel(level + 1); slowN = 0; } }
+          if (avg > 40 && level < 5) { fastN = 0; if (++slowN >= 3) { setLevel(level + 1); slowN = 0; } }
           else if (avg < 20) { slowN = 0; if (++fastN >= 2 && level > 0) { setLevel(level - 1); fastN = 0; } }
           else { slowN = 0; fastN = 0; }
         }
@@ -7044,28 +6659,24 @@ async function boot() {
       // под листом хаба и под окнами рендер стоит
       if (covered || document.documentElement.classList.contains('modal-lock')) { dbg.offFrames = (dbg.offFrames || 0) + 1; dirty = true; return; }
       let moving = Math.abs(js - lastJ) > 1e-4; lastJ = js;
-      if (tick.k > .004) { tick.k *= Math.exp(-dt / 400); moving = true; } else if (tick.k) { tick.k = 0; moving = true; }
+      if (level < 4) it += dt;
       if (HOVER) {
-        const kk = 1 - Math.exp(-dt / 90); mouse.x += (mouse.tx - mouse.x) * kk; mouse.y += (mouse.ty - mouse.y) * kk;
-        const v = mouse.rawDist / Math.max(dt, 1) * 1000; mouse.rawDist = 0;
-        mouse.E += (clamp(v / 1200, 0, 1) - mouse.E) * (1 - Math.exp(-dt / 700));
-        const idleMs = performance.now() - mouse.last, tgtAct = mouse.inside && idleMs < 140 ? 1 : 0;
-        mouse.act += (tgtAct - mouse.act) * (1 - Math.exp(-dt / (mouse.inside ? 300 : 400)));
-        mouse.force = mouse.inside || mouse.act > .01 ? (.35 + .65 * mouse.E) * mouse.act : 0; if (mouse.force < .004) mouse.force = 0;
-        const nx = clamp(mouse.x / (vw / 2), -1, 1), ny = clamp(mouse.y / (H / 2), -1, 1), k4 = 1 - Math.exp(-dt / 450);
-        const tx = mouse.inside && level < 5 ? nx : 0, ty = mouse.inside && level < 5 ? ny : 0, ox = mouse.px, oy = mouse.py; mouse.px += (tx - mouse.px) * k4; mouse.py += (ty - mouse.py) * k4;
-        if (mouse.force > 0 || mouse.act > .01 || Math.abs(mouse.px - ox) > 1e-4 || Math.abs(mouse.py - oy) > 1e-4 || Math.abs(mouse.tx - mouse.x) > .3) moving = true;
+        const inside = mouse.inside && level < 5, k4 = 1 - Math.exp(-dt / 450), tx = inside ? mouse.tx : 0, ty = inside ? mouse.ty : 0, ox = mouse.px, oy = mouse.py;
+        mouse.px += (tx - mouse.px) * k4; mouse.py += (ty - mouse.py) * k4;
+        if (Math.abs(mouse.px - ox) > 1e-4 || Math.abs(mouse.py - oy) > 1e-4) moving = true;
       }
-      if (heroStep(dt, now)) moving = true;
-      const fade = clamp((now - born) / 900, 0, 1); if ((now - born) < 900) moving = true;
-      if (!(moving || dirty || (HOVER && level < 5))) return;
+      if ((now - born) < 900) moving = true;
+      // в покое сцена только покачивается: рисуем через кадр
+      const idleSway = !moving && !dirty && level < 4 && ++skip % 2 === 0;
+      if (!(moving || dirty || idleSway)) return;
       dirty = false;
-      applyUniforms(js, tOf(js), fade, false);
+      applyScene(js, tOf(js), false);
       state.sy = Math.round(sy);
       renderer.render(scene, cam); dbg.frames++;
     }
   };
-  dbg.renderNow = () => { applyUniforms(J.js, tOf(J.js), 1, false); renderer.render(scene, cam); };
+  dbg.renderNow = () => { applyScene(J.js, tOf(J.js), false); renderer.render(scene, cam); };
+  requestAnimationFrame(() => (window.requestIdleCallback ? requestIdleCallback(loadGLB, { timeout: 1500 }) : setTimeout(loadGLB, 300)));
 }
 
 /* ---------- общий цикл: сглаженная координата путешествия js (τ 160 мс, шаг ≤ 0,08 за кадр), тексты и свечения от неё же ---------- */
@@ -7085,9 +6696,9 @@ function loop(now) {
   if (R) R.frame(now, dt, real, J.js, sy, covered, jumped);
 }
 
-// LCP — текст: three.js грузится после первой отрисовки, снятия заставки и простоя (через общий IMX3D.load)
+// LCP — текст: three.js грузится после первой отрисовки, снятия заставки и простоя (через общий IMX3D.load), GLB — после первого кадра сцены
 const t0 = performance.now();
-if (JT) { jMeasure(); requestAnimationFrame(loop); JT.card.addEventListener('focusin', () => { if (scrollY < LAY.H * 3.9) scrollTo({ top: LAY.H * 4.05, behavior: 'instant' }); }); }
+if (JT) { requestAnimationFrame(loop); JT.card.addEventListener('focusin', () => { if (scrollY < LAY.H * 3.9) scrollTo({ top: LAY.H * 4.05, behavior: 'instant' }); }); }
 /* порог MOBILE (≤900) пересечён в любую сторону: режим считается один раз, поэтому один перезапуск страницы (с защитой от цикла) */
 matchMedia('(max-width:900px)').addEventListener('change', () => { try { if (Date.now() - (+sessionStorage.getItem('imxRl') || 0) < 5000) return; sessionStorage.setItem('imxRl', Date.now()); } catch (e) {} location.reload(); });
 requestAnimationFrame(() => requestAnimationFrame(() => {
