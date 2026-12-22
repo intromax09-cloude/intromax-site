@@ -172,23 +172,6 @@ d.className+=(d.className?' ':'')+c})();</script>
 
   /* підпис над телефоном: бот живий, його можна спробувати. Кільце навколо екрана тричі пульсує, доки гість не торкнувся чату */
   .phone-col{position:relative;min-width:0;}
-  .try-bot{
-    display:flex;align-items:flex-start;gap:12px;width:100%;max-width:340px;margin:0 auto 20px;padding:0 6px;
-    background:none;border:0;font:inherit;text-align:left;color:var(--text-dim);font-size:14px;line-height:1.45;cursor:pointer;
-  }
-  .try-bot .tb-text{flex:1;min-width:0;}
-  .try-bot b{display:block;color:var(--text);font-size:16px;font-weight:700;margin-bottom:3px;}
-  .try-bot:hover b{color:var(--amber);}
-  .try-bot .tb-dot{position:relative;flex:0 0 10px;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--green);}
-  .try-bot .tb-dot::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--green);opacity:0;animation:tbPing 2s ease-out infinite;}
-  @keyframes tbPing{0%{transform:scale(.4);opacity:.8;}100%{transform:scale(1.5);opacity:0;}}
-  .try-bot .tb-arrow{flex:0 0 44px;width:44px;height:46px;margin-top:8px;fill:none;stroke:var(--amber);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-  .phone-col.hint .phone-screen{animation:tbRing 2.2s ease-out 2.6s 3;}
-  @keyframes tbRing{0%{box-shadow:0 0 0 0 rgba(242,169,60,.55);}100%{box-shadow:0 0 0 18px rgba(242,169,60,0);}}
-  @media (prefers-reduced-motion: reduce){.try-bot .tb-dot::after,.phone-col.hint .phone-screen{animation:none;}}
-
-  /* phone mock with live chat */
-  /* телефон: зовнішня оправа і внутрішнє скло, як у справжнього корпусу */
   .phone{
     background:linear-gradient(180deg,rgba(238,233,219,.08),rgba(238,233,219,.03));
     border:1px solid rgba(238,233,219,.13);border-radius:40px;
@@ -1365,13 +1348,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   .bubble.out{background:rgba(242,169,60,.16);border:1px solid rgba(242,169,60,.3);color:var(--text);font-weight:500;border-bottom-right-radius:5px;}
   .bubble.in{border-bottom-left-radius:5px;}
   .chat-input{padding:12px 14px 22px;}
-  .try-bot{order:2;margin:12px 0 0;max-width:none;padding:0;}
-  .try-bot .tb-arrow{display:none;}
-  .try-bot .tb-dot{background:var(--amber);}
-  .try-bot .tb-dot::after{border-color:var(--amber);}
-  .try-bot b{font-size:13.5px;}
-  .try-bot .tb-text > span{font-size:12.5px;}
-  #svg-fallback{position:absolute;left:50%;top:305px;width:440px;height:750px;transform:translate(-50%,-50%);pointer-events:none;z-index:0;display:none;}
   @media (min-width:901px) and (max-width:1240px){
     .hero-grid{grid-template-columns:minmax(0,1fr) 340px;}
     .hero h1{font-size:clamp(48px,5vw,64px);}
@@ -1573,9 +1549,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   b small,.svc-vars small{font-size:12px;}
   @media (max-width:700px){ .micro li{font-size:12px;} }
 
-  /* круг 3: меню бота компактными чипами, дотики 44, шрифты */
-  #hero-chat .kb{gap:4px;margin-top:-6px;}
-  #hero-chat .kb button{padding:5px 6px;font-size:12px;line-height:1.25;min-height:30px;}
   @media (max-width:700px){
     .burger{width:44px;height:44px;min-width:44px;min-height:44px;}
     .kit-arrow{width:44px;height:44px;}
@@ -1584,9 +1557,6 @@ d.className+=(d.className?' ':'')+c})();</script>
     .foot-col a{padding:12px 0;min-height:44px;display:flex;align-items:center;}
     .chat-input .field,.chat-input input.field{min-height:44px;}
   }
-  #hero-chat .kb{gap:3px;margin-top:-8px;}
-  #hero-chat .kb button{padding:3px 6px;min-height:27px;}
-  #hero-chat .chat-body{padding-top:12px;padding-bottom:10px;gap:8px;}
   .dock-caret{font-size:12px;}
   @media (max-width:900px){ .hero p.lead{font-size:17.5px;line-height:1.55;} }
   @media (max-width:700px){
@@ -1677,11 +1647,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   .hub-h0{padding:96px 0 72px;}
   .h0-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:72px;align-items:center;}
   .h0-left{max-width:520px;justify-self:end;}
-  .h0-left .try-bot{max-width:none;margin:0 0 30px;padding:0;}
-  .h0-left .try-bot b{font-size:clamp(24px,2.6vw,34px);line-height:1.15;letter-spacing:-.02em;margin-bottom:10px;}
-  .h0-left .try-bot .tb-text > span{font-size:15px;line-height:1.55;}
-  .h0-left .try-bot .tb-dot{margin-top:11px;}
-  .h0-left .niche-pick{margin-top:0;}
   .h0-links{display:flex;gap:24px;margin-top:26px;font-size:14px;}
   .h0-links a{color:var(--text-dim);border-bottom:1px solid var(--line-strong);padding:12px 0 4px;}
   .h0-links a:hover{color:var(--amber);border-bottom-color:var(--amber);}
@@ -1691,11 +1656,6 @@ d.className+=(d.className?' ':'')+c})();</script>
     .h0-grid{display:flex;flex-direction:column;align-items:stretch;gap:0;}
     .h0-left{display:contents;}
     .phone-col{order:1;margin:0 auto;}
-    .h0-left .try-bot{order:2;margin:14px auto 0;max-width:340px;padding:0 6px;}
-    .h0-left .try-bot b{font-size:16px;letter-spacing:0;margin-bottom:3px;}
-    .h0-left .try-bot .tb-text > span{font-size:12.5px;}
-    .h0-left .try-bot .tb-dot{margin-top:6px;}
-    .h0-left .niche-pick{order:3;margin-top:28px;}
     .h0-links{order:4;}
   }
 
@@ -1891,6 +1851,94 @@ d.className+=(d.className?' ':'')+c})();</script>
     .mq-track{animation:none;}
   }
 
+  /* 4. #hub-h0 */
+  .hub-h0{padding:32px 0;scroll-margin-top:var(--hh);}
+  .h0-grid{grid-template-columns:minmax(0,1fr) 420px;gap:72px;align-items:center;}
+  .h0-left{justify-self:start;max-width:520px;}
+  .h0-title{font-size:clamp(34px,3.4vw,48px);line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--text);margin:0 0 14px;}
+  .h0-sub{font-size:15px;line-height:1.55;color:var(--text-dim);margin:0;max-width:44ch;}
+  .h0-links{margin-top:16px;gap:24px;}
+  .h0-links a{display:inline-flex;align-items:center;min-height:44px;min-width:64px;padding:0;border:0;font-size:14px;color:var(--text-dim);}
+  @media (hover:hover){ .h0-links a:hover{color:var(--amber);} }
+  .phone-col{width:420px;justify-self:end;}
+  #hero-chat{width:100%;max-width:none;height:clamp(520px,calc(100svh - 137px),640px);}
+  #hero-chat .chat-head{min-height:56px;}
+  #hero-chat .chat-head .status{font-size:13px;}
+  #hero-chat .chat-menu{margin-left:auto;min-width:64px;min-height:44px;padding:0 8px;background:none;border:1px solid transparent;border-radius:12px;font:600 13px/1.25 'Manrope',sans-serif;color:var(--text-dim);cursor:pointer;}
+  #hero-chat .chat-body{padding:10px;gap:8px;position:relative;}
+  #hero-chat .bubble{font-size:16px;line-height:1.35;padding:8px 12px;max-width:88%;}
+  #hero-chat .bubble.greet{max-width:100%;}
+  #hero-chat .bubble .fine{font-size:13px;}
+  #hero-chat .bubble a{display:inline-block;padding:12px 0;min-height:44px;}
+  #hero-chat .bubble.demo-tag{font-size:13px;color:var(--text-dim);}
+  #hero-chat .bubble.note,#hero-chat .bubble.sys{font-size:13px;}
+  #hero-chat .bubble.now{animation:none;opacity:1;transform:none;}
+  #hero-chat .bubble.play{animation:chatIn .2s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:0s;}
+  .chat-meta{align-self:center;text-align:center;font-size:13px;line-height:1.35;color:var(--text-dim);flex-shrink:0;animation:chatIn .2s cubic-bezier(.2,.8,.2,1) both;}
+  .chat-meta.now{animation:none;}
+  @keyframes chatIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  #hero-chat .kb{gap:8px;margin-top:0;}
+  #hero-chat .kb.now{animation:none;opacity:1;transform:none;}
+  #hero-chat .kb button,#hero-chat .kb a{min-height:44px;padding:6px 8px;font-size:13px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;border-color:var(--line-btn);}
+  #hero-chat .kb.niches button{padding:4px 6px;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--line-btn);border-radius:12px;}
+  @media (hover:hover){ #hero-chat .kb button:hover,#hero-chat .kb a:hover,#hero-chat .chat-menu:hover{border-color:var(--amber);} }
+  #hero-chat .chat-input{gap:8px;}
+  #hero-chat input.field{min-height:45px;font-size:16px;border:1px solid var(--line-btn);}
+  #hero-chat .chat-send{width:44px;height:44px;}
+  html.h0-view .hub-cta{background:transparent;color:var(--text);border:1px solid var(--line-btn);box-shadow:none;}
+  @media (min-width:901px) and (max-width:1099px){
+    .h0-grid{grid-template-columns:minmax(0,1fr) 380px;gap:40px;}
+    .phone-col{width:380px;}
+  }
+  @media (max-width:900px){
+    .hub-h0{padding:16px 0 32px;}
+    .hub-h0 .wrap{padding:0 16px;}
+    .h0-title{order:1;font-size:clamp(20px,5.9vw,22px);line-height:28px;letter-spacing:0;text-align:center;margin:0 0 12px;}
+    .h0-sub{display:none;}
+    .h0-left{max-width:none;}
+    .phone-col{order:2;width:100%;max-width:420px;margin:0 auto;}
+    .h0-links{order:3;justify-content:center;}
+    #hero-chat{padding:0;border:1px solid var(--line-strong);border-radius:28px;height:640px;}
+    #hero-chat .phone-screen{border-radius:27px;}
+    #hero-chat .chat-head{padding:6px 12px;}
+    #hero-chat .chat-input{padding:8px 10px;}
+  }
+  @media (min-width:701px) and (max-width:900px){
+    .h0-title{font-size:28px;line-height:34px;}
+  }
+  @media (max-width:700px){
+    #hero-chat{border-radius:24px;height:clamp(420px,calc(100svh - 121px - env(safe-area-inset-top,0px)),640px);}
+    #hero-chat .phone-screen{border-radius:23px;}
+  }
+  @media (max-width:700px) and (max-height:600px){
+    #hero-chat .chat-body{padding:6px 10px;gap:6px;}
+    .h0-title{font-size:20px;}
+  }
+  /* альбомна орієнтація телефона */
+  @media (orientation:landscape) and (max-height:500px) and (min-width:640px){
+    .hub-h0{padding:8px 0;}
+    .hub-h0 .wrap{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));}
+    .h0-grid{display:grid;grid-template-columns:minmax(0,1fr) min(520px,62%);gap:24px;align-items:start;}
+    .h0-left{display:block;}
+    .h0-title{font-size:28px;line-height:34px;text-align:left;}
+    .h0-links{justify-content:flex-start;}
+    .phone-col{max-width:none;}
+    #hero-chat{height:calc(100svh - 73px);border-radius:20px;}
+    #hero-chat .phone-screen{border-radius:19px;}
+    #hero-chat .chat-head{min-height:48px;padding:2px 12px;}
+    #hero-chat .chat-avatar{width:32px;height:32px;}
+    #hero-chat .chat-body{padding:8px;}
+    #hero-chat .chat-input{padding:6px 8px;}
+    #hero-chat .kb.niches{grid-template-columns:repeat(3,1fr);}
+    html:not(.j-on):not(.j-rm) .hero h1{font-size:38px;}
+    html:not(.j-on):not(.j-rm) .hero-grid{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));padding-top:16px;}
+    html:not(.j-on):not(.j-rm) .hero p.lead{margin:10px 0 14px;max-width:none;}
+    html:not(.j-on):not(.j-rm) .hero-actions{flex-direction:row;gap:12px;align-items:center;}
+    html:not(.j-on):not(.j-rm) .hero .btn-primary{width:auto;min-width:240px;max-width:360px;}
+    html:not(.j-on):not(.j-rm) .hero .btn-ghost{align-self:center;}
+    html:not(.j-on):not(.j-rm) .micro{display:flex;flex-wrap:wrap;gap:4px 24px;}
+  }
+
 </style>
 <noscript><style>.hub-panel[hidden]{display:block!important;content-visibility:visible!important}#intro{display:none}.bloom,.navlinks a,.nav-cta{opacity:1;transform:none}</style></noscript>
 </head>
@@ -1918,7 +1966,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   /* решта скриптів сторінки (js/*.js) — після надрукованого слова, без заставки — одразу; порядок виконання = порядок списку (async=false).
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
-  var V = '202612222310';
+  var V = '202612222320';
   var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'calculator', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras'];
   var domDone = false, lazyWanted = false, lazySent = false;
   function loadLazy(){
@@ -2124,7 +2172,7 @@ d.className+=(d.className?' ':'')+c})();</script>
     <div class="j-card" id="j-card">
       <div class="j-brand"><span class="j-dot" aria-hidden="true"></span><p class="j-name">Intromax</p></div>
       <p class="j-line">Боти, сайти та автоматизація для малого бізнесу в Україні</p>
-      <a href="#hero-chat" class="btn btn-primary">Спробуйте бота просто тут</a>
+      <a href="#hub-h0" class="btn btn-primary">Спробуйте бота просто тут</a>
     </div>
     <div class="j-hint" id="j-hint" aria-hidden="true">Крутіть далі</div>
     <a class="j-skip" id="j-skip" href="#hub-h0">Пропустити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></a>
@@ -2135,34 +2183,25 @@ d.className+=(d.className?' ':'')+c})();</script>
   <section class="hub-h0" id="hub-h0" tabindex="-1">
     <div class="wrap h0-grid">
       <div class="h0-left">
-      <button type="button" class="try-bot bloom" data-hero aria-controls="hero-chat">
-      <span class="tb-dot" aria-hidden="true"></span>
-      <span class="tb-text"><b>Спробуйте бота просто тут</b><span>Він живий: натисніть кнопку або напишіть питання своїми словами. Так само він відповідатиме вашим клієнтам.</span></span>
-      <svg class="tb-arrow" viewBox="0 0 44 46" aria-hidden="true"><path d="M40 6c-16-4-30 4-31 30"/><path d="M16 30l-7 8-6-9"/></svg>
-    </button>
-    <div class="niche-pick bloom" data-hero id="niche-pick">
-      <div class="t">Покажемо на прикладі вашої ніші</div>
-      <div class="row" role="group" aria-label="Ніша для прикладу в чаті"></div>
-    </div>
+      <h2 class="h0-title bloom" data-hero>Спробуйте бота просто тут</h2>
+      <p class="h0-sub bloom" data-hero>Він живий: натисніть кнопку або напишіть питання своїми словами.</p>
         <p class="h0-links"><a href="https://www.instagram.com/intromax.tech/">Instagram</a><a href="https://t.me/Intromax_tech">Telegram</a></p>
       </div>
-      <div class="phone-col hint">
+      <div class="phone-col">
       <div class="phone bloom" data-hero id="hero-chat">
       <div class="phone-screen">
         <div class="chat-head">
           <div class="chat-avatar"></div>
           <div>
-            <div class="name">Ваш бізнес</div>
+            <div class="name">Intromax</div>
             <div class="status">● онлайн</div>
           </div>
         </div>
         <div class="chat-body">
-          <div class="bubble in">Привіт! Скільки коштує доставка?</div>
-          <div class="bubble out">Привіт! 👋 Доставка від 150₴, залежно від району. Показати повне меню?</div>
-          <div class="bubble buttons"><span>📋 Показати меню</span><span>📍 Залишити адресу</span></div>
-          <div class="bubble in">Клас, дякую!</div>
+          <div class="bubble in greet now">Привіт! Я бот Intromax. Так само відповідатиме бот у вашому Direct чи Telegram: за секунду, навіть о третій ночі.</div>
+          <div class="bubble in greet now">Покажемо на прикладі вашої ніші</div>
         </div>
-        <div class="chat-input"><div class="field">Написати повідомлення…</div></div>
+        <div class="chat-input"><div class="field">Напишіть своїми словами…</div></div>
       </div>
     </div>
       </div>
@@ -3144,7 +3183,7 @@ d.className+=(d.className?' ':'')+c})();</script>
 }
 </script>
 
-<script defer src="/lab/site/js/studio3d.js?v=202612222310"></script>
+<script defer src="/lab/site/js/studio3d.js?v=202612222320"></script>
 
 
 <nav class="rail" id="rail" aria-label="Розділи сторінки"></nav>
@@ -3159,6 +3198,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   <a href="#order" class="dock-cta">Заявка</a>
 </div>
 
-<script type="module" src="/lab/site/js/journey3d.js?v=202612222310"></script>
+<script type="module" src="/lab/site/js/journey3d.js?v=202612222320"></script>
 </body>
 </html>

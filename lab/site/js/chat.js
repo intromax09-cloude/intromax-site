@@ -20,7 +20,7 @@
   var statusEl = phone.querySelector('.chat-head .status');
   var DIRECT = 'https://ig.me/m/intromax.tech';
   var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var PH = 'Напишіть своїми словами…';
+  var PH = window.matchMedia && matchMedia('(max-width:359px)').matches ? 'Напишіть питання…' : 'Напишіть своїми словами…';
 
   phone.querySelector('.chat-head .name').textContent = 'Intromax';
   body.innerHTML = '';
@@ -28,10 +28,15 @@
   body.setAttribute('aria-live', 'polite');
   body.setAttribute('aria-label', 'Чат із ботом Intromax');
 
+  /* «Меню» в шапці чату: видно завжди, відкриває ті самі 9 пунктів */
+  var menuBtn = document.createElement('button');
+  menuBtn.type = 'button'; menuBtn.className = 'chat-menu'; menuBtn.textContent = 'Меню';
+  phone.querySelector('.chat-head').appendChild(menuBtn);
+
   var form = document.createElement('form');
   form.className = 'chat-input';
   form.setAttribute('autocomplete', 'off');
-  form.innerHTML = '<input class="field" type="text" name="msg" maxlength="600" enterkeyhint="send" aria-label="Повідомлення боту">' +
+  form.innerHTML = '<input class="field" type="text" name="msg" maxlength="600" enterkeyhint="send" aria-label="Напишіть своїми словами">' +
     '<button class="chat-send" type="submit" aria-label="Надіслати"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>';
   bar.parentNode.replaceChild(form, bar);
   var input = form.querySelector('input');
@@ -219,13 +224,15 @@
   if(mem.niche) st.niche = mem.niche;
   var q = Promise.resolve();
 
-  function down(){ body.scrollTop = body.scrollHeight; }
+  /* репліка, довша за стрічку, показується з початку */
+  function tall(el){ return !!el && el.classList.contains('bubble') && el.offsetHeight > body.clientHeight - 20; }
+  function down(el){ body.scrollTop = tall(el) ? el.offsetTop - 8 : body.scrollHeight; }
   function bubble(side, html, asText){
     var b = document.createElement('div');
     b.className = 'bubble live ' + side;
     if(asText) b.textContent = html; else b.innerHTML = html;
     body.appendChild(b);
-    down();
+    down(b);
     return b;
   }
   function showTyping(){
@@ -265,14 +272,15 @@
         } else el.addEventListener('click', function(){ pick(b); });
       }
       el.textContent = b.t;
-      if(b.wide || (i === btns.length - 1 && btns.length % 2)) el.classList.add('wide');
+      if(b.wide || (!b.half && i === btns.length - 1 && btns.length % 2)) el.classList.add('wide');
       if(b.on) el.classList.add('on');
       if(b.k && b.toggle) el.setAttribute('data-k', b.k);
       if(b.sum) el.setAttribute('data-sum', '');
       kb.appendChild(el);
     });
+    var last = body.lastElementChild;
     body.appendChild(kb);
-    down();
+    if(!tall(last)) down();
   }
 
   /* бот «друкує» кожну репліку, черга не дає реплікам переплутатись */
@@ -320,6 +328,8 @@
     if(key === 'call-other') return callOther();
     if(key === 'call-slot'){ st.call = st.callDay + ', ' + b.v; st.callTime = b.v; st.brief = 'call'; st.topic = st.topic || 'Дзвінок'; return nextStep(); }
     if(key === 'nset') return nicheSet(b && b.k);
+    if(key === 'niche-show') return nicheShow(window.IMX_NICHE_PICK.set(b.k));
+    if(key === 'niche-reset'){ window.IMX_NICHE_PICK.set(null); return nicheAsk(); }
     if(key === 'niche'){ setNiche(b.k); return nextStep(); }
     if(key === 'niche-ok') return nextStep();
     if(key === 'niche-change'){ st.niche = ''; return askNiche(true); }
@@ -963,6 +973,7 @@
     if(!text) return;
     input.value = '';
     start();
+    if(playing) stopQueue();
     dropKb();
     bubble('out', text, true);
     /* «меню» або «назад» словом повертає в меню з будь-якого кроку */
@@ -1082,28 +1093,120 @@
     if(/^(quiz|calc|price|call|cases|faq|lead|demo|services)$/.test(ROUTE)) return go(ROUTE);
     return bot(['Що вам потрібно?'], MENU);
   }
+  /* готові репліки без «друкує…»: перший екран чату має бути заповнений ще до приходу гостя */
+  function now(text, cls){
+    var b = bubble('in now' + (cls ? ' ' + cls : ''), text, true);
+    return b;
+  }
+  function instant(btns){
+    keyboard(btns);
+    var kb = body.querySelector('.kb');
+    kb.classList.add('now');
+    return kb;
+  }
+  var SHORT = window.matchMedia && matchMedia('(max-width:700px) and (max-height:600px), (orientation:landscape) and (max-height:500px) and (min-width:640px)').matches;
+  function nicheGrid(){
+    var P = window.IMX_NICHE_PICK;
+    var btns = (P ? P.list : []).map(function(x){ return {t:x.t, go:'niche-show', k:x.k, half:true}; });
+    btns.push({t:'Інше', go:'nset', k:'other', half:true});
+    instant(btns).classList.add('niches');
+  }
+  function nicheAsk(){
+    now('Покажемо на прикладі вашої ніші', 'greet');
+    nicheGrid();
+  }
+  function greet(){
+    var one = 'Привіт! Я бот Intromax. Так само відповідатиме бот у вашому Direct чи Telegram: за секунду, навіть о третій ночі.';
+    var two = 'Покажемо на прикладі вашої ніші';
+    if(SHORT) now(one + '\n' + two, 'greet');
+    else { now(one, 'greet'); now(two, 'greet'); }
+  }
+
+  /* нічна переписка обраної ніші. quick — збережена ніша: усе одразу, без появ по черзі */
+  var playing = false;
+  function nicheShow(n, quick){
+    if(!n) return nicheAsk();
+    var all = body.querySelectorAll('.bubble.out'), guest = all[all.length - 1];
+    if(!guest) guest = bubble('out now', n.t, true);
+    var fast = quick || CALM, g = gen;
+    var cls = fast ? ' now' : ' play';
+    function top(){ body.scrollTop = guest.offsetTop - 8; }
+    var steps = [
+      function(){
+        var m = document.createElement('div');
+        m.className = 'chat-meta' + (fast ? ' now' : '');
+        m.textContent = n.where + ' · ' + n.time;
+        body.appendChild(m);
+      },
+      function(){ bubble('out' + cls, n.q, true); },
+      function(){ bubble('in' + cls, n.a, true); },
+      function(){ bubble('in demo-tag' + cls, 'Приклад умовний, але так само ваш бот відповість за секунду, навіть уночі.', true); },
+      function(){
+        var btns = [{t:'Спробувати бота як клієнт', go:'demo', wide:true}, {t:'Ціни', go:'price', half:true}, {t:'Заявка', go:'lead', half:true}];
+        if(quick) btns.push({t:'Інший', go:'niche-reset', wide:true});
+        keyboard(btns);
+        if(fast) body.querySelector('.kb').classList.add('now');
+        playing = false;
+      }
+    ];
+    if(fast){ steps.forEach(function(f){ f(); }); top(); return q; }
+    playing = true;
+    top();
+    steps.forEach(function(f){
+      q = q.then(function(){
+        if(g !== gen) return;
+        return new Promise(function(res){ setTimeout(function(){ if(g === gen){ f(); top(); } res(); }, 300); });
+      });
+    });
+    return q;
+  }
+  /* обірвати те, що ще «друкується»: репліки з попередньої черги не доходять */
+  function stopQueue(){
+    gen++; q = Promise.resolve(); playing = false;
+    [].forEach.call(body.querySelectorAll('.bubble.typing'), function(t){ t.remove(); });
+    statusEl.textContent = statusBase;
+    statusEl.classList.remove('typing');
+  }
+  menuBtn.addEventListener('click', function(){
+    if(st.sending) return;
+    start();
+    stopQueue();
+    dropKb();
+    st.step = null; setPh();
+    var head = now('Що вам потрібно?');
+    instant(MENU);
+    body.scrollTop = head.offsetTop - 8;
+  });
+
   function start(){
     if(started) return;
     started = true;
+    body.innerHTML = '';
     var n = window.IMX_NICHE, back = store.get('imxLead');
     if(ROUTE){
       say('Привіт 👋 Я бот Intromax. Кнопки тут — базовий бот, а на питання своїми словами відповідає AI-агент. Так само може відповідати ваш.');
       route();
-    } else if(back){
-      bot(['З поверненням 👋 Ваша заявка вже в нас. Можете роздивитись інше або поставити питання.'], MENU);
+      return;
+    }
+    if(back){
+      now('З поверненням 👋 Ваша заявка вже в нас. Можете роздивитись інше або поставити питання.');
+      instant(MENU);
     } else if(mem.topic || (mem.keys && mem.keys.length)){
       var what = mem.keys && mem.keys.length ? names(mem.keys).join(' + ') : TOPICS[mem.topic];
-      bot(['З поверненням 👋 Минулого разу ви дивились: ' + what + '. Продовжимо?'], [
+      now('З поверненням 👋 Минулого разу ви дивились: ' + what + '. Продовжимо?');
+      instant([
         mem.keys && mem.keys.length ? {t:'🧮 Порахувати цей набір', go:'calc', keys:mem.keys, wide:true} : {t:'▶️ Продовжити', go:mem.topic, wide:true},
         {t:'✍️ Залишити заявку', go:'lead'}, BACK
       ]);
     } else if(n){
-      bot(['Привіт 👋 Я бот Intromax. Ось як відповідає бот у ' + n.where + '. Клієнт пише о ' + n.time + ':\n«' + n.q + '»',
-           n.a,
-           'Приклад умовний, але так само ваш бот відповість за секунду, навіть уночі. Оберіть кнопку або спитайте своїми словами: відповість AI-агент.'], MENU);
+      greet();
+      nicheShow(n, true);
+      return;
     } else {
-      bot(['Привіт 👋 Я бот Intromax. Так само відповідатиме бот у вашому Direct чи Telegram: за секунду, навіть о третій ночі.\nОберіть кнопку або спитайте своїми словами: відповість AI-агент.'], MENU);
+      greet();
+      nicheGrid();
     }
+    body.scrollTop = 0;
   }
   /* зміна ніші в першому екрані: якщо гість ще нічого не писав, діалог починається наново */
   window.IMX_CHAT = { focus:function(){
@@ -1111,7 +1214,7 @@
     setTimeout(function(){ start(); try{ input.focus({preventScroll:true}); }catch(e){} }, CALM ? 0 : 450);
   }, restart:function(){
     if(!started || st.step || st.sending) return;
-    gen++; q = Promise.resolve(); body.innerHTML = ''; started = false; start();
+    stopQueue(); started = false; start();
   } };
   function arm(){
     if(ROUTE){
@@ -1123,17 +1226,10 @@
       };
       return jump();
     }
-    function check(){
-      var r = body.getBoundingClientRect();
-      if(r.top < innerHeight * 0.75 && r.bottom > 0){
-        removeEventListener('scroll', check);
-        setTimeout(start, CALM ? 0 : 400);
-      }
-    }
-    addEventListener('scroll', check, {passive:true});
-    check();
   }
-  if(phone.classList.contains('reveal')) arm();
+  /* без посилання на бота чат заповнюємо одразу; з ?bot= — коли телефон зʼявився після заставки */
+  if(!ROUTE) start();
+  else if(phone.classList.contains('reveal')) arm();
   else new MutationObserver(function(m, obs){
     if(phone.classList.contains('reveal')){ obs.disconnect(); arm(); }
   }).observe(phone, {attributes:true, attributeFilter:['class']});

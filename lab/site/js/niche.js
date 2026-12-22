@@ -1,11 +1,8 @@
 /* ===========================================================================
-   ПЕРЕМИКАЧ НІШІ В ПЕРШОМУ ЕКРАНІ. Приклад у чаті підлаштовується під бізнес
-   відвідувача; вибір запамʼятовується в браузері. Приклади умовні, бот про це каже.
+   НІШІ ДЛЯ ПРИКЛАДУ В ЧАТІ: дані та вибір відвідувача (запамʼятовується в браузері).
+   Кнопки ніш і переписку малює js/chat.js. Приклади умовні, бот про це каже.
    =========================================================================== */
 (function(){
-  var box = document.getElementById('niche-pick');
-  if(!box) return;
-  var row = box.querySelector('.row');
   var NICHES = [
     {k:'dent', t:'Стоматологія', where:'Direct стоматології', time:'23:40',
       q:'Чи можна записатись на чистку в суботу?',
@@ -25,19 +22,13 @@
   ];
   var KEY = 'imxNiche', cur = null;
   try{ cur = localStorage.getItem(KEY); }catch(_){}
-  function apply(k, user){
+  function set(k){
     var n = null;
     NICHES.forEach(function(x){ if(x.k === k) n = x; });
     window.IMX_NICHE = n;
-    [].forEach.call(row.children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-k') === k ? 'true' : 'false'); });
     try{ if(n) localStorage.setItem(KEY, k); else localStorage.removeItem(KEY); }catch(_){}
-    if(user && window.IMX_CHAT) window.IMX_CHAT.restart();
+    return n;
   }
-  NICHES.forEach(function(n){
-    var b = document.createElement('button');
-    b.type = 'button'; b.textContent = n.t; b.setAttribute('data-k', n.k); b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', function(){ apply(b.getAttribute('aria-pressed') === 'true' ? null : n.k, true); });
-    row.appendChild(b);
-  });
-  if(cur) apply(cur, false);
+  window.IMX_NICHE_PICK = {list:NICHES, set:set};
+  if(cur) set(cur);
 })();

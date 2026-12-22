@@ -1,7 +1,7 @@
 /* ЗАЯВКА: дрібні скрипти шару оформлення: рядок, що біжить; зони читання для хмари; док ховається, коли в кадрі заявка */
 (function(){
   var rm = matchMedia('(prefers-reduced-motion: reduce)').matches, ph = matchMedia('(max-width:700px)').matches;
-  [].forEach.call(document.querySelectorAll('.section-head h2,.section-head .lead,.faq,.proc-left,#cta .cta,.vow,.try-bot'), function(e){ e.setAttribute('data-read', ''); });
+  [].forEach.call(document.querySelectorAll('.section-head h2,.section-head .lead,.faq,.proc-left,#cta .cta,.vow,.h0-title'), function(e){ e.setAttribute('data-read', ''); });
   /* рядок, що біжить: один прохід і стоп, «AI-агент» з другої копії стає по центру. ?rm=1 і «менше руху» — нерухомий список */
   var tr = document.getElementById('mq-track');
   if(tr){
