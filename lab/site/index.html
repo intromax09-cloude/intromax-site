@@ -42,7 +42,8 @@ d.className+=(d.className?' ':'')+c})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- onload: шрифт напису заставки просимо одразу, як прийшов CSS, а не після розбору всієї сторінки (заставка чекає саме його; швидкість анімації та сама) -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" onload="try{document.fonts.load('800 40px Manrope','Intromax')}catch(e){}">
 
 <style>
   :root{
@@ -1832,6 +1833,142 @@ d.className+=(d.className?' ':'')+c})();</script>
     <span id="intro-text"></span><span class="caret" id="intro-caret"></span>
   </div>
 </div>
+<script>
+(function(){
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var phone = window.matchMedia('(max-width:700px)').matches;
+  var introEl = document.getElementById('intro');
+  /* скрипт стоїть одразу за заставкою (22.12.2026): заставка починається, щойно розібрано її розмітку, а не вся сторінка.
+     Усе, що чіпає розділи нижче, — після DOMContentLoaded */
+  function onReady(fn){ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, {once:true}); else fn(); }
+
+  function revealNav(){
+    document.querySelectorAll('[data-nav]').forEach(function(el, i){
+      setTimeout(function(){ el.classList.add('reveal'); }, i * 90);
+    });
+  }
+  function revealHero(){
+    document.querySelectorAll('[data-hero]').forEach(function(el, i){
+      setTimeout(function(){ el.classList.add('reveal'); }, 120 + i * 140);
+    });
+  }
+  function setupScrollBloom(){
+    var targets = document.querySelectorAll('.bloom:not([data-hero])');
+    if('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry, idx){
+          if(entry.isIntersecting){
+            setTimeout(function(){ entry.target.classList.add('reveal'); }, phone ? 0 : (idx % 4) * 90);
+            io.unobserve(entry.target);
+          }
+        });
+      /* на телефоні блок проявляється ще до того, як доїхав до екрана: інакше здається, що сторінка довантажується */
+      }, phone ? {rootMargin:'0px 0px 160px 0px', threshold:0} : {threshold:.15});
+      targets.forEach(function(t){ io.observe(t); });
+    } else {
+      targets.forEach(function(t){ t.classList.add('reveal'); });
+    }
+  }
+
+  function finishIntro(){
+    if(!introEl) return;
+    introEl.classList.add('fading');
+    document.documentElement.classList.remove('intro-lock');
+    onReady(function(){ revealNav(); revealHero(); });
+    setTimeout(function(){ introEl.remove(); }, 500);
+  }
+
+  function setupTapFill(){
+    document.querySelectorAll('.cta-actions .btn').forEach(function(btn){
+      btn.addEventListener('touchstart', function(){ btn.classList.add('tap-active'); }, {passive:true});
+      btn.addEventListener('touchend', function(){
+        setTimeout(function(){ btn.classList.remove('tap-active'); }, 250);
+      }, {passive:true});
+    });
+  }
+  onReady(setupTapFill);
+
+  try{
+    if(introEl && sessionStorage.getItem('intro')){ introEl.remove(); introEl = null; }
+    else sessionStorage.setItem('intro', '1');
+  }catch(_){}
+  if(reduceMotion || !introEl){
+    if(introEl) introEl.remove();
+    onReady(function(){ document.querySelectorAll('[data-nav],[data-hero],.bloom').forEach(function(el){ el.classList.add('reveal'); }); setupScrollBloom(); });
+    return;
+  }
+
+  document.documentElement.classList.add('intro-lock');
+  onReady(setupScrollBloom);
+
+  var textEl = document.getElementById('intro-text');
+  var dotEl = document.getElementById('intro-dot');
+  var caretEl = document.getElementById('intro-caret');
+  var logoEl = document.getElementById('intro-logo');
+  var word = 'Intromax';
+  var i = 0;
+
+  function typeNext(){
+    if(i <= word.length){
+      textEl.textContent = word.slice(0, i);
+      i++;
+      setTimeout(typeNext, 85);
+    } else {
+      setTimeout(function(){
+        dotEl.classList.add('lit');
+        setTimeout(flyToHeader, 650);
+      }, 220);
+    }
+  }
+
+  function flyToHeader(){
+    // ховаємо курсор без зміни ширини напису — інакше центрований напис стрибає перед польотом
+    caretEl.style.animation = 'none';
+    caretEl.style.visibility = 'hidden';
+    var headerLogo = document.querySelector('header .logo');
+    if(!headerLogo){ finishIntro(); return; }
+    var from = logoEl.getBoundingClientRect();
+    var to = headerLogo.getBoundingClientRect();
+
+    // pin current visual position with explicit px, drop the centering transform
+    logoEl.style.transform = 'none';
+    logoEl.style.top = from.top + 'px';
+    logoEl.style.left = from.left + 'px';
+    logoEl.style.transformOrigin = 'top left';
+    // змушуємо браузер зафіксувати цей стан до старту переходу: інакше перехід стартує
+    // від старого translate(-50%,-50%) і напис стрибає вліво-вгору на пів своєї ширини
+    void logoEl.offsetWidth;
+
+    var scale = to.height / from.height;
+    var dx = to.left - from.left;
+    var dy = to.top - from.top;
+
+    requestAnimationFrame(function(){
+      introEl.classList.add('landed');
+      logoEl.style.transformOrigin = 'top left';
+      logoEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
+    });
+
+    setTimeout(finishIntro, 680);
+  }
+
+  // safety net: never trap the visitor behind the intro
+  setTimeout(function(){
+    if(document.getElementById('intro')) finishIntro();
+  }, 4500);
+
+  // друкуємо лише коли шрифт напису вже завантажено: інакше він підміняється посеред
+  // анімації, слово стає ширшим і центрований напис стрибає
+  var started = false;
+  function begin(){ if(started) return; started = true; typeNext(); }
+  if(document.fonts && document.fonts.load){
+    document.fonts.load("800 40px 'Manrope'", word).then(begin, begin);
+    setTimeout(begin, 1500);
+  } else {
+    begin();
+  }
+})();
+</script>
 <div id="progress"></div>
 
 <header>
@@ -3518,141 +3655,6 @@ window.IMX_MONEY = function(usd){
       openModal(null);
     };
     if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', waitIntro); else waitIntro();
-  }
-})();
-</script>
-<script>
-(function(){
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var phone = window.matchMedia('(max-width:700px)').matches;
-  var introEl = document.getElementById('intro');
-
-  function revealNav(){
-    document.querySelectorAll('[data-nav]').forEach(function(el, i){
-      setTimeout(function(){ el.classList.add('reveal'); }, i * 90);
-    });
-  }
-  function revealHero(){
-    document.querySelectorAll('[data-hero]').forEach(function(el, i){
-      setTimeout(function(){ el.classList.add('reveal'); }, 120 + i * 140);
-    });
-  }
-  function setupScrollBloom(){
-    var targets = document.querySelectorAll('.bloom:not([data-hero])');
-    if('IntersectionObserver' in window){
-      var io = new IntersectionObserver(function(entries){
-        entries.forEach(function(entry, idx){
-          if(entry.isIntersecting){
-            setTimeout(function(){ entry.target.classList.add('reveal'); }, phone ? 0 : (idx % 4) * 90);
-            io.unobserve(entry.target);
-          }
-        });
-      /* на телефоні блок проявляється ще до того, як доїхав до екрана: інакше здається, що сторінка довантажується */
-      }, phone ? {rootMargin:'0px 0px 160px 0px', threshold:0} : {threshold:.15});
-      targets.forEach(function(t){ io.observe(t); });
-    } else {
-      targets.forEach(function(t){ t.classList.add('reveal'); });
-    }
-  }
-
-  function finishIntro(){
-    if(!introEl) return;
-    introEl.classList.add('fading');
-    document.documentElement.classList.remove('intro-lock');
-    revealNav();
-    revealHero();
-    setTimeout(function(){ introEl.remove(); }, 500);
-  }
-
-  function setupTapFill(){
-    document.querySelectorAll('.cta-actions .btn').forEach(function(btn){
-      btn.addEventListener('touchstart', function(){ btn.classList.add('tap-active'); }, {passive:true});
-      btn.addEventListener('touchend', function(){
-        setTimeout(function(){ btn.classList.remove('tap-active'); }, 250);
-      }, {passive:true});
-    });
-  }
-  setupTapFill();
-
-  try{
-    if(introEl && sessionStorage.getItem('intro')){ introEl.remove(); introEl = null; }
-    else sessionStorage.setItem('intro', '1');
-  }catch(_){}
-  if(reduceMotion || !introEl){
-    if(introEl) introEl.remove();
-    document.querySelectorAll('[data-nav],[data-hero],.bloom').forEach(function(el){ el.classList.add('reveal'); });
-    setupScrollBloom();
-    return;
-  }
-
-  document.documentElement.classList.add('intro-lock');
-  setupScrollBloom();
-
-  var textEl = document.getElementById('intro-text');
-  var dotEl = document.getElementById('intro-dot');
-  var caretEl = document.getElementById('intro-caret');
-  var logoEl = document.getElementById('intro-logo');
-  var word = 'Intromax';
-  var i = 0;
-
-  function typeNext(){
-    if(i <= word.length){
-      textEl.textContent = word.slice(0, i);
-      i++;
-      setTimeout(typeNext, 85);
-    } else {
-      setTimeout(function(){
-        dotEl.classList.add('lit');
-        setTimeout(flyToHeader, 650);
-      }, 220);
-    }
-  }
-
-  function flyToHeader(){
-    // ховаємо курсор без зміни ширини напису — інакше центрований напис стрибає перед польотом
-    caretEl.style.animation = 'none';
-    caretEl.style.visibility = 'hidden';
-    var headerLogo = document.querySelector('header .logo');
-    if(!headerLogo){ finishIntro(); return; }
-    var from = logoEl.getBoundingClientRect();
-    var to = headerLogo.getBoundingClientRect();
-
-    // pin current visual position with explicit px, drop the centering transform
-    logoEl.style.transform = 'none';
-    logoEl.style.top = from.top + 'px';
-    logoEl.style.left = from.left + 'px';
-    logoEl.style.transformOrigin = 'top left';
-    // змушуємо браузер зафіксувати цей стан до старту переходу: інакше перехід стартує
-    // від старого translate(-50%,-50%) і напис стрибає вліво-вгору на пів своєї ширини
-    void logoEl.offsetWidth;
-
-    var scale = to.height / from.height;
-    var dx = to.left - from.left;
-    var dy = to.top - from.top;
-
-    requestAnimationFrame(function(){
-      introEl.classList.add('landed');
-      logoEl.style.transformOrigin = 'top left';
-      logoEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + scale + ')';
-    });
-
-    setTimeout(finishIntro, 680);
-  }
-
-  // safety net: never trap the visitor behind the intro
-  setTimeout(function(){
-    if(document.getElementById('intro')) finishIntro();
-  }, 4500);
-
-  // друкуємо лише коли шрифт напису вже завантажено: інакше він підміняється посеред
-  // анімації, слово стає ширшим і центрований напис стрибає
-  var started = false;
-  function begin(){ if(started) return; started = true; typeNext(); }
-  if(document.fonts && document.fonts.load){
-    document.fonts.load("800 40px 'Manrope'", word).then(begin, begin);
-    setTimeout(begin, 1500);
-  } else {
-    begin();
   }
 })();
 </script>
