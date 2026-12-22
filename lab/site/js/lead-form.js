@@ -215,7 +215,7 @@
     var hint = f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '';
     if(f.t === 'text'){
       return '<label class="field" for="' + id + '">' + esc(f.label) + req +
-        '<input type="text" id="' + id + '" name="' + f.name + '" maxlength="120" placeholder="' + esc(f.ph || '') + '">' +
+        '<input type="text" id="' + id + '" name="' + f.name + '"' + (f.name === 'name' ? ' autocomplete="name"' : '') + ' enterkeyhint="next" maxlength="120" placeholder="' + esc(f.ph || '') + '">' +
         hint + '</label>';
     }
     if(f.t === 'area'){
