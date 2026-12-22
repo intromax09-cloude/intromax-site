@@ -1952,20 +1952,23 @@ d.className+=(d.className?' ':'')+c})();</script>
     setTimeout(finishIntro, 680);
   }
 
-  // safety net: never trap the visitor behind the intro
-  setTimeout(function(){
-    if(document.getElementById('intro')) finishIntro();
-  }, 4500);
+  // safety net: never trap the visitor behind the intro (4,5 с від початку друку; абсолютна межа — 9 с від завантаження)
+  function safety(ms){ setTimeout(function(){ if(document.getElementById('intro')) finishIntro(); }, ms); }
+  safety(9000);
 
   // друкуємо лише коли шрифт напису вже завантажено: інакше він підміняється посеред
-  // анімації, слово стає ширшим і центрований напис стрибає
-  var started = false;
-  function begin(){ if(started) return; started = true; typeNext(); }
+  // анімації, слово стає ширшим і центрований напис стрибає.
+  // І лише коли сторінку розібрано (22.12.2026): темний кадр з курсором видно одразу, а друк
+  // під час розбору сторінки йшов ривками (240–340 мс між літерами замість 85) — тепер рівно, як раніше
+  var started = false, fontOk = false, domOk = false;
+  function begin(){ if(started) return; started = true; safety(4500); typeNext(); }
+  function tryBegin(){ if(fontOk && domOk) begin(); }
+  onReady(function(){ domOk = true; tryBegin(); });
   if(document.fonts && document.fonts.load){
-    document.fonts.load("800 40px 'Manrope'", word).then(begin, begin);
-    setTimeout(begin, 1500);
+    document.fonts.load("800 40px 'Manrope'", word).then(function(){ fontOk = true; tryBegin(); }, function(){ fontOk = true; tryBegin(); });
+    setTimeout(function(){ fontOk = true; tryBegin(); }, 1500);
   } else {
-    begin();
+    fontOk = true;
   }
 })();
 </script>
