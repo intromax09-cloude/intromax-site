@@ -1109,7 +1109,7 @@
     var P = window.IMX_NICHE_PICK;
     var btns = (P ? P.list : []).map(function(x){ return {t:x.t, go:'niche-show', k:x.k, half:true}; });
     btns.push({t:'Інше', go:'nset', k:'other', half:true});
-    instant(btns).classList.add('niches');
+    instant(btns).classList.add('kb-niches');
   }
   function nicheAsk(){
     now('Покажемо на прикладі вашої ніші', 'greet');

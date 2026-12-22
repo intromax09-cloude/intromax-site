@@ -1801,7 +1801,9 @@ d.className+=(d.className?' ':'')+c})();</script>
   header{padding-top:env(safe-area-inset-top,0px);}
   header > nav{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));}
   .brand-link{display:inline-flex;align-items:center;min-height:44px;color:inherit;}
-  .lang{gap:8px;font-size:13px;}
+  .lang{gap:8px;padding:0;font-size:13px;}
+  .lang a{font-size:13px;}
+  @media (min-width:721px){ .navlinks a{display:inline-block;min-width:44px;text-align:center;padding:11px 0;margin:-11px 0;} }
   .lang a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;}
   .lang a::after{content:none;}
   .burger{width:44px;height:44px;min-width:44px;min-height:44px;}
@@ -1834,6 +1836,11 @@ d.className+=(d.className?' ':'')+c})();</script>
     html:not(.j-on):not(.j-rm) .hero .btn-ghost{height:52px;align-self:center;}
     html:not(.j-on):not(.j-rm) .micro{display:flex;flex-wrap:wrap;gap:4px 24px;}
   }
+
+  /* у подорожі посилання лежить поверх 3D-стрічки: темна підкладка тримає контраст */
+  html.j-ph .hero-actions .btn-ghost{align-self:center;height:44px;background:rgba(19,20,28,.78);border-radius:100px;}
+  @media (min-width:701px) and (max-width:900px){ html:not(.j-on):not(.j-rm) .micro li{flex-basis:auto;} }
+  @media (max-width:900px){ header.stuck{background:rgb(22,24,36);} }
 
   /* 3. рядок, що біжить: один прохід і стоп на «AI-агент» (--mq-end і --mq-dur ставить js/ui-extras.js) */
   .mq-track{animation:mq var(--mq-dur,20s) cubic-bezier(.4,0,.2,1) 1 forwards;animation-play-state:paused;}
@@ -1880,7 +1887,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   #hero-chat .kb{gap:8px;margin-top:0;}
   #hero-chat .kb.now{animation:none;opacity:1;transform:none;}
   #hero-chat .kb button,#hero-chat .kb a{min-height:44px;padding:6px 8px;font-size:13px;line-height:1.25;display:flex;align-items:center;justify-content:center;text-align:center;border-color:var(--line-btn);}
-  #hero-chat .kb.niches button{padding:4px 6px;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--line-btn);border-radius:12px;}
+  #hero-chat .kb.kb-niches button{padding:4px 6px;font-weight:600;color:var(--text);background:transparent;border:1px solid var(--line-btn);border-radius:12px;}
   @media (hover:hover){ #hero-chat .kb button:hover,#hero-chat .kb a:hover,#hero-chat .chat-menu:hover{border-color:var(--amber);} }
   #hero-chat .chat-input{gap:8px;}
   #hero-chat input.field{min-height:45px;font-size:16px;border:1px solid var(--line-btn);}
@@ -1895,6 +1902,7 @@ d.className+=(d.className?' ':'')+c})();</script>
     .hub-h0 .wrap{padding:0 16px;}
     .h0-title{order:1;font-size:clamp(20px,5.9vw,22px);line-height:28px;letter-spacing:0;text-align:center;margin:0 0 12px;}
     .h0-sub{display:none;}
+    .h0-grid{gap:0;}
     .h0-left{max-width:none;}
     .phone-col{order:2;width:100%;max-width:420px;margin:0 auto;}
     .h0-links{order:3;justify-content:center;}
@@ -1927,9 +1935,9 @@ d.className+=(d.className?' ':'')+c})();</script>
     #hero-chat .phone-screen{border-radius:19px;}
     #hero-chat .chat-head{min-height:48px;padding:2px 12px;}
     #hero-chat .chat-avatar{width:32px;height:32px;}
-    #hero-chat .chat-body{padding:8px;}
-    #hero-chat .chat-input{padding:6px 8px;}
-    #hero-chat .kb.niches{grid-template-columns:repeat(3,1fr);}
+    #hero-chat .chat-body{padding:6px 8px;gap:6px;}
+    #hero-chat .chat-input{padding:4px 8px;}
+    #hero-chat .kb.kb-niches{grid-template-columns:repeat(3,1fr);}
     html:not(.j-on):not(.j-rm) .hero h1{font-size:38px;}
     html:not(.j-on):not(.j-rm) .hero-grid{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));padding-top:16px;}
     html:not(.j-on):not(.j-rm) .hero p.lead{margin:10px 0 14px;max-width:none;}
@@ -1937,6 +1945,7 @@ d.className+=(d.className?' ':'')+c})();</script>
     html:not(.j-on):not(.j-rm) .hero .btn-primary{width:auto;min-width:240px;max-width:360px;}
     html:not(.j-on):not(.j-rm) .hero .btn-ghost{align-self:center;}
     html:not(.j-on):not(.j-rm) .micro{display:flex;flex-wrap:wrap;gap:4px 24px;}
+    html:not(.j-on):not(.j-rm) .micro li{flex-basis:auto;}
   }
 
   /* 5. картка й «Пропустити» з безпечними зонами (правило j-ph — після j-on) */
