@@ -1789,6 +1789,8 @@ d.className+=(d.className?' ':'')+c})();</script>
   :root{--line-btn:rgba(238,233,219,.45);--hh:calc(57px + env(safe-area-inset-top,0px));}
   @media (min-width:901px){ :root{--hh:73px;} }
   a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  .field textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .field .hint{font-size:12px;}
   .btn,.burger,.lang a,.skip-link,.brand-link,.h0-links a,.dock-where,.dock-cta,#hero-chat button,#hero-chat .kb a{-webkit-tap-highlight-color:transparent;}
   .lang a:active,.burger:active,.h0-links a:active,.hero .btn-ghost:active,.nav-cta:active,.dock-where:active,#hero-chat .kb button:active,#hero-chat .kb a:active,#hero-chat .chat-menu:active{background:rgba(242,169,60,.12);border-color:var(--amber);transition-duration:.12s;}
   .dock-cta:active,#hero-chat .chat-send:active{transform:scale(.96);}
