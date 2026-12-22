@@ -319,6 +319,7 @@
 
   var TOPICS = {bots:'Бот для Direct / Telegram', site:'Сайт', ai:'AI-агент', auto:'Автоматизація', tma:'Telegram Mini App'};
   function go(key, b){
+    if(key.slice(0, 4) !== 'demo') st.inDemo = false;
     if(st.path[st.path.length - 1] !== key){ st.path.push(key); if(st.path.length > 10) st.path.shift(); }
     if(key === 'menu'){ st.step = null; setPh(); return bot(['Що вам потрібно?'], MENU); }
     if(TOPICS[key]) remember('topic', key);
@@ -575,6 +576,7 @@
   function demoStart(k){
     var D = DEMO[k];
     st.demo = {k:k, cart:{}};
+    st.inDemo = true;
     remember('demo', k);
     say('Демо: умовний бот ' + D.who + '. Нічого нікуди не надсилається, ціни умовні. Тепер ви клієнт 👇', 'demo-tag');
     if(D.kind === 'book'){
@@ -591,7 +593,8 @@
   function cartBtns(){
     var D = DEMO[st.demo.k];
     var btns = D.items.map(function(it, i){
-      return {t:'＋ ' + it[0] + ' · ' + it[1], wide:true, toggle:function(el){
+      var had = st.demo.cart[i];
+      return {t:'＋ ' + it[0] + ' · ' + it[1] + (had ? '  ×' + had : ''), on:!!had, wide:true, toggle:function(el){
         st.demo.cart[i] = (st.demo.cart[i] || 0) + 1;
         el.classList.add('on');
         el.textContent = '＋ ' + it[0] + ' · ' + it[1] + '  ×' + st.demo.cart[i];
@@ -600,7 +603,7 @@
         done.disabled = false;
       }};
     });
-    btns.push({t:'🧾 Оформити', wide:true, sum:true, toggle:function(el){
+    btns.push({t:cartSum().cnt ? fmt('🧾 Оформити · {sum}', {sum:money(cartSum().sum)}) : '🧾 Оформити', wide:true, sum:true, toggle:function(el){
       if(!cartSum().cnt) return;
       dropKb();
       bubble('out', clean(el.textContent), true);
@@ -610,6 +613,22 @@
     }});
     btns.push(BACK);
     return btns;
+  }
+  /* свій текст у демо: відповідає умовний бот своїми послугами й цінами, а не прайсом Intromax */
+  function stem(t){ return t.toLowerCase().replace(/[іїы]/g, 'и').replace(/[єэё]/g, 'е').replace(/[ʼ’']/g, ''); }
+  function demoText(text){
+    var D = DEMO[st.demo.k], t = stem(text), best = 0, hit = [];
+    D.items.forEach(function(it, i){
+      var n = stem(it[0]).split(/[^a-zа-яґ0-9]+/).filter(function(w){ return w.length > 3 && t.indexOf(w.slice(0, Math.max(4, w.length - 2))) >= 0; }).length;
+      if(n > best){ best = n; hit = [i]; } else if(n && n === best) hit.push(i);
+    });
+    var book = D.kind === 'book';
+    if(hit.length === 1 && book) return demoDay(hit[0]);
+    var btns = book ? D.items.map(function(it, i){ return {t:it[0] + ' · ' + it[1], go:'demo-svc', i:i, wide:true}; }).concat([BACK]) : cartBtns();
+    var ask = book ? 'На що вас записати?' : 'Що додати в кошик?';
+    if(!hit.length && /цін|цен|кошту|стоит|стоїть|скільки|сколько|прайс|price|₴|грн/i.test(text)) hit = D.items.map(function(it, i){ return i; });
+    if(hit.length) return bot([hit.map(function(i){ return D.items[i][0] + ': ' + D.items[i][1]; }).join('\n') + '\n' + ask], btns);
+    return bot(['Я умовний бот ' + D.who + ' і знаю лише послуги з кнопок. Ваш бот знатиме ваші послуги, ціни й вільні години.'], btns);
   }
   function days(){
     var out = [], now = kyiv(), add = now.h < 17 ? 0 : 1;
@@ -651,6 +670,7 @@
   }
   function demoDone(name){
     st.step = null;
+    st.inDemo = false;
     setPh();
     var D = DEMO[st.demo.k], who = name ? esc(name) : 'Гість', note;
     if(D.kind === 'book'){
@@ -995,6 +1015,10 @@
       return;
     }
     if(st.step === 'demo-name'){ demoDone(text.slice(0, 40)); return; }
+    if(st.inDemo){
+      if(!findContact(text) && !/(^|[^а-яіїєґ])бот|сайт|[іи]нтромакс|intromax|автоматиз|заявк|людин|человек/i.test(text)){ demoText(text); return; }
+      st.inDemo = false;
+    }
     st.step = null;
     setPh();
     /* контакт без пояснень: одразу пропонуємо передати */
@@ -1149,7 +1173,13 @@
         playing = false;
       }
     ];
-    if(fast){ steps.forEach(function(f){ f(); }); top(); return q; }
+    if(fast){
+      steps.forEach(function(f){ f(); });
+      top();
+      var ask = guest.nextElementSibling && guest.nextElementSibling.nextElementSibling;
+      if(quick && ask) body.scrollTop = Math.max(body.scrollTop, Math.min(body.scrollHeight - body.clientHeight, ask.offsetTop - 8));
+      return q;
+    }
     playing = true;
     top();
     steps.forEach(function(f){
@@ -1172,7 +1202,9 @@
     start();
     stopQueue();
     dropKb();
-    st.step = null; setPh();
+    st.step = null; st.inDemo = false; setPh();
+    var seen = body.lastElementChild;
+    if(seen && seen.textContent === 'Що вам потрібно?') seen.remove();
     var head = now('Що вам потрібно?');
     instant(MENU);
     body.scrollTop = head.offsetTop - 8;

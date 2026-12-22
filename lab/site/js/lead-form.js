@@ -311,12 +311,21 @@
     form.addEventListener('input', function(e){
       var w = e.target.closest('.field');
       if(w) w.classList.remove('invalid');
+      clearBad(e.target);
       if(status.classList.contains('err')) setStatus('', false);
     });
     form.addEventListener('change', function(e){
       var w = e.target.closest('.field');
       if(w) w.classList.remove('invalid');
     });
+
+    /* телефон від 9 цифр, пошта, нік чи посилання латиницею: «123» чи «так» відповісти нікуди */
+    function reachable(v){
+      return v.replace(/\D/g, '').length >= 9 || /\S+@\S+\.\S+/.test(v) || /(?=[\w.]*[a-z])[\w.]{4,}/i.test(v);
+    }
+    function clearBad(el){
+      if(el && el.removeAttribute){ el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+    }
 
     function validate(){
       var bad = null;
@@ -332,9 +341,11 @@
           wrap = el.closest('.field');
           ok = el.value.trim().length >= (f.t === 'area' ? 5 : 2);
         }
+        var msg = 'Заповніть, будь ласка: ' + f.label.toLowerCase() + '.';
+        if(ok && f.name === 'contact' && !reachable(el.value)){ ok = false; msg = 'Перевірте контакт: потрібен @нік, телефон (+380…) або пошта.'; }
         if(!ok){
           wrap.classList.add('invalid');
-          bad = {wrap:wrap, msg:'Заповніть, будь ласка: ' + f.label.toLowerCase() + '.'};
+          bad = {wrap:wrap, msg:msg};
         }
       });
       return bad;
@@ -358,7 +369,11 @@
       if(bad){
         setStatus(bad.msg, true);
         var focusable = bad.wrap.querySelector('input,textarea,select');
-        if(focusable) focusable.focus();
+        if(focusable){
+          focusable.setAttribute('aria-invalid', 'true');
+          focusable.setAttribute('aria-describedby', 'lead-status');
+          focusable.focus();
+        }
         bad.wrap.scrollIntoView({block:'center', behavior:'smooth'});
         return;
       }
