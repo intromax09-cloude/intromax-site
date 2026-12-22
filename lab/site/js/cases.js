@@ -1,0 +1,68 @@
+/* КЕЙСИ: фільтр і вікно з повним розбором. Вміст вікна береться з .case-more картки,
+   тому переклади на /en/ і /ru/ працюють без окремого коду. Посилання #case-<id> відкриває кейс одразу. */
+(function(){
+  var ov = document.getElementById('case-overlay');
+  var box = document.getElementById('case-modal-in');
+  var x = document.getElementById('case-x');
+  var grid = document.querySelector('.cases');
+  if(!ov || !box || !grid) return;
+  var last = null;
+
+  function open(card, mark){
+    var more = card.querySelector('.case-more');
+    if(!more) return;
+    last = document.activeElement;
+    box.innerHTML = more.innerHTML;
+    var t = box.querySelector('.cm-title');
+    if(t) t.id = 'case-modal-title';
+    ov.classList.add('open');
+    ov.scrollTop = 0;
+    document.documentElement.classList.add('modal-lock');
+    x.focus({preventScroll:true});
+    if(mark !== false && history.replaceState) history.replaceState(null, '', '#' + card.id);
+  }
+  function close(){
+    if(!ov.classList.contains('open')) return;
+    ov.classList.remove('open');
+    box.innerHTML = '';
+    document.documentElement.classList.remove('modal-lock');
+    if(location.hash.indexOf('#case-') === 0 && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    if(last && document.contains(last)) last.focus({preventScroll:true});
+  }
+
+  grid.addEventListener('click', function(e){
+    var card = e.target.closest('.case');
+    if(!card || e.target.closest('a')) return;
+    open(card);
+  });
+  x.addEventListener('click', close);
+  ov.addEventListener('mousedown', function(e){ if(e.target === ov) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  box.addEventListener('click', function(e){
+    var th = e.target.closest('.cm-thumbs button');
+    if(th){
+      var main = box.querySelector('.cm-main');
+      if(main) main.src = th.getAttribute('data-src');
+      [].forEach.call(box.querySelectorAll('.cm-thumbs button'), function(b){ b.classList.toggle('on', b === th); });
+      return;
+    }
+    if(e.target.closest('[data-lead]')) close();
+  });
+
+  var filter = document.querySelector('.case-filter');
+  if(filter) filter.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-f]');
+    if(!b) return;
+    var f = b.getAttribute('data-f');
+    [].forEach.call(filter.querySelectorAll('button'), function(z){ z.setAttribute('aria-pressed', z === b ? 'true' : 'false'); });
+    [].forEach.call(grid.children, function(c){ c.classList.toggle('is-off', f !== 'all' && c.getAttribute('data-kind') !== f); });
+  });
+
+  function fromHash(){
+    if(!/^#case-[a-z]+$/.test(location.hash)) return;
+    var c = document.getElementById(location.hash.slice(1));
+    if(c && c.classList.contains('case')) open(c, false);
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
