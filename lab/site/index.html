@@ -1839,8 +1839,9 @@ d.className+=(d.className?' ':'')+c})();</script>
   var phone = window.matchMedia('(max-width:700px)').matches;
   var introEl = document.getElementById('intro');
   /* скрипт стоїть одразу за заставкою (22.12.2026): заставка починається, щойно розібрано її розмітку, а не вся сторінка.
-     Усе, що чіпає розділи нижче, — після DOMContentLoaded */
-  function onReady(fn){ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, {once:true}); else fn(); }
+     Усе, що чіпає розділи нижче, — коли сторінку розібрано (readyState 'interactive'): DOMContentLoaded чекав би ще й
+     на файли defer-скрипта та модуля, і повільний файл лишав би перший екран порожнім */
+  function onReady(fn){ if(document.readyState === 'loading') document.addEventListener('readystatechange', fn, {once:true}); else fn(); }
 
   /* решта скриптів сторінки (js/*.js) — після надрукованого слова, без заставки — одразу; порядок виконання = порядок списку (async=false).
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
@@ -1983,14 +1984,10 @@ d.className+=(d.className?' ':'')+c})();</script>
   // анімації, слово стає ширшим і центрований напис стрибає.
   // І лише коли сторінку розібрано (22.12.2026): темний кадр з курсором видно одразу, а друк
   // під час розбору сторінки йшов ривками (240–340 мс між літерами замість 85) — тепер рівно, як раніше.
-  // Досить readyState 'interactive': DOMContentLoaded чекав би ще й на файли defer-скрипта та модуля
   var started = false, fontOk = false, domOk = false;
   function begin(){ if(started) return; started = true; safety(4500); typeNext(); }
   function tryBegin(){ if(fontOk && domOk) begin(); }
-  (function parsed(){
-    if(document.readyState !== 'loading'){ domOk = true; tryBegin(); }
-    else document.addEventListener('readystatechange', parsed, {once:true});
-  })();
+  onReady(function(){ domOk = true; tryBegin(); });
   if(document.fonts && document.fonts.load){
     document.fonts.load("800 40px 'Manrope'", word).then(function(){ fontOk = true; tryBegin(); }, function(){ fontOk = true; tryBegin(); });
     setTimeout(function(){ fontOk = true; tryBegin(); }, 1500);
