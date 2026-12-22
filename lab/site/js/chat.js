@@ -271,7 +271,7 @@
           el.addEventListener('click', function(){ b.toggle(el); });
         } else el.addEventListener('click', function(){ pick(b); });
       }
-      el.textContent = b.t;
+      el.textContent = label(b.t);
       if(b.wide || (!b.half && i === btns.length - 1 && btns.length % 2)) el.classList.add('wide');
       if(b.on) el.classList.add('on');
       if(b.k && b.toggle) el.setAttribute('data-k', b.k);
@@ -305,6 +305,8 @@
 
   /* у репліці гостя кнопка без емодзі на початку */
   function clean(t){ return t.replace(/^[^0-9A-Za-zЀ-ӿ«$]+\s/, ''); }
+  /* підпис кнопки — без емодзі (23.12.2026); «＋» біля страв у кошику лишається */
+  function label(t){ return t.charAt(0) === '＋' ? t : clean(t); }
   function pick(b){
     dropKb();
     bubble('out', clean(b.t), true);
@@ -446,7 +448,7 @@
         el.classList.toggle('on', st.calc[it.k]);
         el.setAttribute('aria-pressed', st.calc[it.k] ? 'true' : 'false');
         var sum = el.parentNode.querySelector('[data-sum]'), r = quote(chosen());
-        if(sum) sum.textContent = r ? fmt('✅ Порахувати: від {lo}', sums(r)) : '✅ Порахувати';
+        if(sum) sum.textContent = r ? fmt('Порахувати: від {lo}', sums(r)) : 'Порахувати';
       }, k:it.k};
     });
     var r0 = quote(chosen());
@@ -599,7 +601,7 @@
         el.classList.add('on');
         el.textContent = '＋ ' + it[0] + ' · ' + it[1] + '  ×' + st.demo.cart[i];
         var c = cartSum(), done = el.parentNode.querySelector('[data-sum]');
-        done.textContent = fmt('🧾 Оформити · {sum}', {sum:money(c.sum)});
+        done.textContent = fmt('Оформити · {sum}', {sum:money(c.sum)});
         done.disabled = false;
       }};
     });
