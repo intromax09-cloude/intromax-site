@@ -26,12 +26,19 @@
 <meta name="twitter:description" content="Боти в Direct і Telegram, сайти та автоматизація процесів на n8n. Запуск від 2 днів.">
 <meta name="twitter:image" content="https://intromax.com.ua/og-image.png">
 <meta name="twitter:image:alt" content="Intromax — боти, сайти та автоматизація для малого бізнесу">
-<script>(function(){var d=document.documentElement,q=location.search,m=matchMedia,
-mob=m('(max-width:900px)').matches||m('(pointer:coarse)').matches,
+<script>/* режим інтро (22.12.2026). WebGL-контекст тут не створюємо: на телефоні це 0,2–0,6 с до першого кадру; збій WebGL ловить boot().
+   ПК: j-on | j-rm (reduced motion) | j-svg (нема WebGL, saveData, ?mode=svg).
+   Телефон у портреті: j-on j-ph — 3D з GLB; j-on j-ph j-lite — слабкий (deviceMemory < 4, < 4 ядер, нема WebGL, ?lite=1): ті самі кадри постерами;
+   j-m — saveData, reduced motion, альбомна орієнтація, ?p3d=0 (колишній вигляд без 3D). */
+(function(){var d=document.documentElement,q=location.search,m=matchMedia,n=navigator,
+w=m('(max-width:900px)').matches,mob=w||m('(pointer:coarse)').matches,
 rm=m('(prefers-reduced-motion: reduce)').matches||/[?&]rm=1/.test(q),
-sd=navigator.connection&&navigator.connection.saveData,gl=false;
-try{var c=document.createElement('canvas');gl=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){}
-d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j-on')})();</script>
+sd=!!(n.connection&&n.connection.saveData),gl=!!(window.WebGL2RenderingContext||window.WebGLRenderingContext),
+weak=(n.deviceMemory&&n.deviceMemory<4)||(n.hardwareConcurrency&&n.hardwareConcurrency<4)||/[?&]lite=1/.test(q),c;
+if(w&&m('(orientation:portrait)').matches&&!sd&&!rm&&!/[?&]p3d=0/.test(q))c=(!gl||weak)?'j-on j-ph j-lite':'j-on j-ph';
+else if(mob)c='j-m';
+else c=(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j-on';
+d.className+=(d.className?' ':'')+c})();</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -615,7 +622,7 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
   @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){#dot-glow{display:none;}}
   /* телефон: без 3D — ни облака, ни слотов под него; чистый фон и статичное мягкое свечение */
   @media (max-width:900px),(pointer:coarse){
-    #cloud,.stage-slot,#svg-fallback{display:none !important;}
+    html:not(.j-ph) #cloud,.stage-slot,#svg-fallback{display:none !important;} /* j-ph (22.12): телефон у портреті малює подорож */
     body{background-image:radial-gradient(120% 60% at 50% 0%,rgba(242,169,60,.10),transparent 70%);background-repeat:no-repeat;}
   }
   /* коли полотно працює, саму сітку теж малює воно: CSS-плитка браузер округлює до пікселів екрана (масштаб 125%, 150%), і точки розходились з підсвіткою */
@@ -1771,6 +1778,44 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
     .hub-panel:not([hidden]){min-height:0;}
   }
   @media (prefers-reduced-motion:reduce){ .hub-panel:not([hidden]),.proc-scroll.live .proc-text.on{animation:none;} }
+
+  /* ---------- постери сцени (22.12.2026): кадр S0 до першого кадру WebGL; у j-lite — п'ять кадрів замість WebGL ---------- */
+  .j-post{display:none;}
+  html.j-on .j-post{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;transition:opacity .5s ease;}
+  html.j-on.j-live .j-post{opacity:0;}
+  html.j-lite .j-post{opacity:1 !important;}
+  /* камера тримає ширину кадру: на ПК при вікні вужчому за 1,6:1 — ширину, ширшому — висоту (як camFit) */
+  .j-post img{position:absolute;left:50%;top:50%;width:max(100%,160lvh);height:auto;transform:translate(-50%,-50%);opacity:0;transition:opacity .35s ease;}
+  .j-post img.ok{opacity:1;}
+  html.j-ph .j-post img{width:100%;}
+  html.j-lite .j-post img{transition:none;will-change:opacity,transform;}
+  html.j-lite .j-post img:not(.ok){visibility:hidden;}
+  /* «Пропустити» — видима кнопка на всю подорож */
+  .j-skip{display:none;}
+  html.j-on .j-skip{display:inline-flex;align-items:center;gap:8px;position:absolute;z-index:6;right:max(24px,calc((100vw - 1240px)/2 + 24px));bottom:20px;height:44px;padding:0 16px 0 18px;border-radius:100px;border:1px solid rgba(238,233,219,.22);background:rgba(22,24,36,.55);color:var(--text);font-size:14px;font-weight:600;letter-spacing:.01em;}
+  html.j-on .j-skip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  html.j-on .j-skip:hover{border-color:var(--amber);color:var(--amber);}
+  html.j-on .j-skip:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+
+  /* ---------- телефон у портреті (j-ph): текст стадії зверху, предмет — по центру внизу ---------- */
+  html.j-ph #journey{margin-top:-57px;}
+  html.j-ph .j-scrim{background:linear-gradient(180deg,rgba(22,24,36,.92) 0,rgba(22,24,36,.82) 38%,transparent 60%);}
+  html.j-ph .hero{align-items:flex-start;padding:calc(57px + 4.5svh) 0 0;}
+  html.j-ph .hero-text{max-width:none;}
+  html.j-ph .hero h1{font-size:clamp(32px,9.4vw,40px);line-height:1.04;}
+  html.j-ph .hero p.lead{font-size:15.5px;line-height:1.5;margin-top:14px;max-width:34ch;}
+  html.j-ph .hero-actions{margin-top:20px;gap:10px;}
+  html.j-ph .hero-actions .btn{height:48px;padding:0 18px;font-size:15px;}
+  html.j-ph .j-t,html.j-ph .j-card{left:24px;right:24px;top:calc(57px + 4.5svh);bottom:auto;max-width:none;align-items:flex-start;}
+  html.j-ph .j-t1 > div > p:first-child,html.j-ph .j-t3 > div > p:first-child{font-size:clamp(32px,9.4vw,40px);}
+  html.j-ph .j-t2 > div > p:first-child{font-size:clamp(28px,8.2vw,34px);}
+  html.j-ph .j-t .j-sub{font-size:16px;margin-top:.7em;}
+  html.j-ph .j-brand{font-size:clamp(56px,17vw,72px);}
+  html.j-ph .j-line{font-size:18px;margin:.6em 0 1.2em;}
+  html.j-ph .j-card .btn{height:50px;padding:0 22px;font-size:15px;}
+  html.j-ph .j-hint{left:24px;bottom:28px;font-size:12px;}
+  html.j-ph .j-skip{right:16px;bottom:18px;height:40px;font-size:13px;padding:0 14px 0 16px;}
+  html.j-ph #hub{border-radius:22px 22px 0 0;}
 </style>
 <noscript><style>#intro{display:none}.bloom,.navlinks a,.nav-cta{opacity:1;transform:none}</style></noscript>
 </head>
@@ -1817,6 +1862,7 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
 <div id="journey">
   <div class="j-stage" id="j-stage">
     <div class="j-bg" aria-hidden="true"><i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
+    <div class="j-post" id="j-post" aria-hidden="true"></div>
     <canvas id="cloud" aria-hidden="true"></canvas>
     <div class="j-scrim" id="j-scrim" aria-hidden="true"></div>
     <section class="hero" id="top">
@@ -1842,6 +1888,7 @@ d.classList.add(mob?'j-m':(/[?&]mode=svg/.test(q)||!gl||sd)?'j-svg':rm?'j-rm':'j
       <a href="#hero-chat" class="btn btn-primary">Спробуйте бота просто тут</a>
     </div>
     <div class="j-hint" id="j-hint" aria-hidden="true">Крутіть далі</div>
+    <a class="j-skip" id="j-skip" href="#hub-h0">Пропустити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></a>
   </div>
 </div>
 <div class="mq" aria-hidden="true"><div class="mq-track" id="mq-track"><span class="">Бот у Instagram Direct</span><i></i><span class="o">Telegram-бот</span><i></i><span class="">AI-агент</span><i></i><span class="o">Сайт-візитка</span><i></i><span class="">Розширений сайт або магазин</span><i></i><span class="o">Автоматизація процесів</span><i></i><span class="">Telegram Mini App</span><i></i><span class="o">Аудит Instagram і сайту</span><i></i><div class="dup"><span class="">Бот у Instagram Direct</span><i></i><span class="o">Telegram-бот</span><i></i><span class="">AI-агент</span><i></i><span class="o">Сайт-візитка</span><i></i><span class="">Розширений сайт або магазин</span><i></i><span class="o">Автоматизація процесів</span><i></i><span class="">Telegram Mini App</span><i></i><span class="o">Аудит Instagram і сайту</span><i></i></div></div></div>
@@ -6211,7 +6258,7 @@ window.IMX3D = {
     var id = a.getAttribute('href').slice(1); if(!KNOWN.test(id)) return;
     e.preventDefault();
     if(/^case-/.test(id)){ if(location.hash === '#' + id) go(id); else location.hash = id; return; } /* окно кейса открывает его же слушатель hashchange */
-    if(a.classList.contains('skip-anim')){ go(id, {instant:true}); var h0 = document.getElementById('hub-h0'); if(h0) h0.focus({preventScroll:true}); return; }
+    if(a.classList.contains('skip-anim') || a.classList.contains('j-skip')){ go(id, {instant:true}); var h0 = document.getElementById('hub-h0'); if(h0) h0.focus({preventScroll:true}); return; }
     go(id);
     if(MAP[id] && history.replaceState) try{ history.replaceState(null, '', '#' + MAP[id]); }catch(_){}
   });
@@ -6444,11 +6491,15 @@ window.IMX3D = {
    j-svg и j-m — ни холста, ни GLB. Позы, камера, свет — из blender/stages.json (оси three.js).
    =========================================================================== */
 const Q = new URLSearchParams(location.search);
+const CL = document.documentElement.classList;
 const MOBILE = matchMedia('(max-width:900px)').matches;
+const PH = CL.contains('j-ph'), LITE = CL.contains('j-lite'); // телефон у портреті; слабкий телефон — постери замість WebGL
+const CAP = Q.get('cap') === '1'; // зйомка постерів: без дрейфу, без деградації
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('rm') === '1';
 const HOVER = matchMedia('(hover:hover)').matches && !MOBILE && !RM;
-const DPR = Math.min(devicePixelRatio || 1, 1.5);
-const dbg = window.__imx = { MOBILE, RM, level: 0, frames: 0, setSize: 0, setPR: 0, glb: 'none' };
+const DPR = CAP ? +(Q.get('dpr') || 2) : Math.min(devicePixelRatio || 1, 1.5);
+const dbg = window.__imx = { MOBILE, PH, LITE, RM, level: 0, frames: 0, setSize: 0, setPR: 0, glb: 'none', poster: 'none' };
+const V3D = '20261222'; // версія файлів 3d/ (GLB і постери кешуються на тиждень)
 
 const TAU = Math.PI * 2;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -6478,6 +6529,10 @@ const ST = {
     ['#7f8bb5', 1, 6, 14, -9, 0, -8], ['#f2a93c', 2.6, .7, 7, -7, -3, 8], ['#f2a93c', 1.8, 6, .5, 5, -7, 6]],
   exposure: .95
 };
+/* телефон (портрет): кадр тримається шириною 3,6 (а не 5,6), предмет стадії — по центру внизу, текст — зверху.
+   Зсув і масштаб усієї сцени на стадіях S0…S4; між стадіями — плавно (sm5). */
+const PHK = { x: [-1.2056, -1.5, 0, -1.2522, -1.4194], y: [-1.05, -1.15, -1.25, -1.2, -1.0], s: [1.08, .98, .76, 1.08, 1.12] };
+const FW = PH ? 3.6 : ST.frameW;
 
 /* лента по формуле (R = 1): та же, что в ribbon.glb на ключе loop. Заглушка до загрузки GLB и единственная лента в режиме j-rm */
 const HW = .36, HT = .03, HC = .02;
@@ -6527,7 +6582,7 @@ document.body.appendChild(probe);
 const measureLay = () => { LAY.vw = document.documentElement.clientWidth; LAY.H = probe.offsetHeight || innerHeight; };
 measureLay();
 const JT = JM === 'j-on' ? {
-  hero: $('top'), t1: $('j-t1'), t2: $('j-t2'), t3: $('j-t3'), card: $('j-card'), hint: $('j-hint'), scrim: $('j-scrim'),
+  hero: $('top'), t1: $('j-t1'), t2: $('j-t2'), t3: $('j-t3'), card: $('j-card'), hint: $('j-hint'), scrim: $('j-scrim'), skip: $('j-skip'),
   g: [0, 1, 2, 3, 4].map(k => document.querySelector('.j-bg .g' + k)), li: Array.from(document.querySelectorAll('#j-t3 p')),
   cache: new Map()
 } : null;
@@ -6544,16 +6599,55 @@ function jText(j) {
   JT.li.forEach((li, i) => { const su = 3 + .5 * TICK_U[i * 2] / 1.03, v = sm3(su - .04, su + .06, j); li.style.opacity = v.toFixed(3); });
   jSet(JT.card, oc, j > 4.4 ? -60 * (1 - oc) : 24 * (1 - oc), true); JT.card.classList.toggle('live', oc > .5);
   jSet(JT.hint, Math.max(o0, oc), 0);
+  if (JT.skip) { const os = 1 - sm3(4.2, 4.6, j); jSet(JT.skip, os, 0); JT.skip.tabIndex = os < .5 ? -1 : 0; }
   const sc = Math.max(o0, oc * .9); jSet(JT.scrim, sc, 0);
   const g = [trap(j, -1, 0, .55, 1.0), trap(j, .5, 1.0, 1.4, 1.8), trap(j, 1.4, 1.9, 2.6, 3.0), trap(j, 2.7, 3.2, 3.6, 3.9), trap(j, 3.6, 4.0, 5, 6)];
   g.forEach((v, k) => { const e = JT.g[k]; if (e) jSet(e, v, 0); });
 }
 
-let R = null; // отрисовка (после загрузки three.js)
+let R = null; // отрисовка (після завантаження three.js або постерів)
+/* ---------- постери: кадри тієї ж сцени (знято з canvas, ?cap=1), WebP з прозорістю.
+   j-on — постер S0 видно, доки не з'явився перший кадр WebGL; j-lite — п'ять постерів S0…S4 замість WebGL ---------- */
+const POST = { el: $('j-post'), imgs: [] };
+function posters(all) {
+  if (!POST.el || POST.imgs.length) return;
+  const kind = PH ? 'ph' : 'pc', n = all ? 5 : 1;
+  const src = k => '3d/p-' + kind + '-' + k + '.webp?v=' + V3D;
+  for (let k = 0; k < n; k++) {
+    const im = new Image(); im.alt = ''; im.decoding = 'async'; im.dataset.k = k;
+    im.onload = () => { im.classList.add('ok'); if (!k) dbg.poster = 'shown'; else dbg.poster = 'all:' + POST.imgs.filter(i => i.complete).length; };
+    POST.el.appendChild(im); POST.imgs.push(im);
+  }
+  // S0 — одразу; S1…S4 — коли S0 уже на екрані і браузер вільний
+  const rest = () => POST.imgs.forEach((im, k) => { if (k) im.src = src(k); });
+  POST.imgs[0].addEventListener('load', () => { if (n > 1) (window.requestIdleCallback ? requestIdleCallback(rest, { timeout: 1200 }) : setTimeout(rest, 200)); }, { once: true });
+  POST.imgs[0].src = src(0);
+}
+function liteBoot() {
+  posters(true); dbg.mode = 'lite'; CL.add('j-live-lite');
+  const wk = t => POST.imgs.map((im, k) => sm5(1 - Math.abs(t - k))); // вага стадії k
+  let last = -1;
+  R = {
+    frame(now, dt, real, js, sy, covered) {
+      if (covered || Math.abs(js - last) < 1e-4) return; last = js;
+      const t = tOf(js), w = wk(t);
+      POST.imgs.forEach((im, k) => { const o = w[k]; im.style.opacity = o < .003 ? 0 : o.toFixed(3); im.style.transform = o < .003 ? '' : 'translate3d(-50%,calc(-50% + ' + ((k - t) * 26).toFixed(1) + 'px),0) scale(' + (1 + .03 * (1 - o)).toFixed(4) + ')'; });
+      dbg.frames++;
+    }
+  };
+}
+/* збій three.js / WebGL / GLB: телефон — на постери (та сама подорож), ПК — статичний SVG, як раніше */
+function fallback() {
+  const c = $('cloud');
+  if (PH) { if (c) c.style.display = 'none'; CL.add('j-lite'); POST.imgs.forEach(i => i.remove()); POST.imgs.length = 0; liteBoot(); return; }
+  heroSvg(); CL.remove('j-on', 'j-rm'); CL.add('j-svg');
+}
 async function boot() {
   const canvas = $('cloud');
-  if (JM === 'j-m') { if (canvas) canvas.remove(); dbg.mode = 'none-phone'; return; }
+  if (JM === 'j-m') { if (canvas) canvas.remove(); if (POST.el) POST.el.remove(); dbg.mode = 'none-phone'; return; }
   if (JM === 'j-svg') { heroSvg(); dbg.mode = 'svg'; return; }
+  if (LITE) { if (canvas) canvas.remove(); liteBoot(); return; }
+  if (!RM && !CAP) posters(false); // поки вантажиться three.js — постер S0
   const THREE = await window.IMX3D.load();
   dbg.importMs = Math.round(performance.now() - t0);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: DPR < 2, alpha: true, powerPreference: 'high-performance' });
@@ -6562,7 +6656,7 @@ async function boot() {
   let vw = LAY.vw, H = LAY.H;
   const cam = new THREE.PerspectiveCamera(ST.fov, vw / H, .1, 60), scene = new THREE.Scene(), root = new THREE.Group(); scene.add(root);
   const env = heroEnv(THREE, renderer);
-  function camFit() { const vH = Math.max(2 * ST.camZ * Math.tan(ST.fov * Math.PI / 360), ST.frameW / (vw / H)); cam.fov = 2 * Math.atan(vH / 2 / ST.camZ) * 180 / Math.PI; cam.aspect = vw / H; cam.position.set(0, 0, ST.camZ); cam.updateProjectionMatrix(); }
+  function camFit() { const vH = Math.max(2 * ST.camZ * Math.tan(ST.fov * Math.PI / 360), FW / (vw / H)); cam.fov = 2 * Math.atan(vH / 2 / ST.camZ) * 180 / Math.PI; cam.aspect = vw / H; cam.position.set(0, 0, ST.camZ); cam.updateProjectionMatrix(); }
   function setSize() { renderer.setSize(vw, H, false); dbg.setSize++; camFit(); }
   setSize();
 
@@ -6605,7 +6699,11 @@ async function boot() {
     ribG.position.lerpVectors(pA, pB, e); qT.copy(qA).slerp(qB, e); ribG.quaternion.copy(qT); ribG.scale.setScalar(lerp(1, ST.ribbon.B.s, e));
     if (rib.morphTargetInfluences) { const w = rest ? [0, 0, 0] : shapeW(t); rib.morphTargetInfluences[0] = 0; rib.morphTargetInfluences[1] = w[0]; rib.morphTargetInfluences[2] = w[1]; rib.morphTargetInfluences[3] = w[2]; }
     // дрейф и курсор: наклон всей сцены
-    const drift = rest || level >= 4 ? 0 : 1, cx = rest ? 0 : mouse.px, cy = rest ? 0 : mouse.py;
+    if (PH) { // телефон: предмет стадії — по центру внизу кадру
+      const k = clamp(Math.floor(t), 0, 3), f = sm5(t - k), K = PHK;
+      root.position.set(lerp(K.x[k], K.x[k + 1], f) * lerp(K.s[k], K.s[k + 1], f), lerp(K.y[k], K.y[k + 1], f), 0); root.scale.setScalar(lerp(K.s[k], K.s[k + 1], f));
+    }
+    const drift = rest || level >= 4 || CAP ? 0 : 1, cx = rest ? 0 : mouse.px, cy = rest ? 0 : mouse.py;
     root.rotation.set(-.09 * cy + drift * .012 * Math.sin(TAU * it / 11000), .12 * cx + drift * (.05 * Math.sin(1.9 * js) + .02 * Math.sin(TAU * it / 14000)), 0);
     const br = rest || level >= 4 ? 0 : 1; // лёгкое «дыхание» камеры: ~1,4% высоты кадра
     cam.position.set(br * .05 * Math.sin(TAU * it / 9000), br * .035 * Math.sin(TAU * it / 7000 + 1), ST.camZ); cam.lookAt(0, 0, 0);
@@ -6669,16 +6767,21 @@ async function boot() {
   /* ---------- GLB: после первой отрисовки и простоя; пока не пришли (или не пришли вовсе) — лента по формуле ---------- */
   async function loadGLB() {
     try {
-      const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
-      const ld = new GLTFLoader(), get = n => ld.loadAsync('3d/' + n + '.glb');
+      /* GLB стиснуті meshopt + квантування (22.12: 903 → 253 КБ); декодер — 20 КБ з того ж CDN, що й three.js */
+      const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+        import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+        import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js')]);
+      const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), get = n => ld.loadAsync('3d/' + n + '.glb?v=' + V3D);
       const g = await get('ribbon');
       const m = g.scene.getObjectByName('ribbon') || g.scene.children[0];
+      /* квантування ховає масштаб і зсув у вузлі стрічки: переносимо їх разом із мешем у ribG */
+      m.updateMatrix(); const mM = m.matrix.clone();
       m.material = chrome; m.frustumCulled = false; ribG.remove(rib); rib.geometry.dispose(); rib = m; ribG.add(rib); ribG.visible = true;
       dbg.glb = 'ribbon'; dirty = true;
       /* осевая линия ленты на ключе path (кольца 0…360 по 12 вершин): по ней едет капсула */
       const pos = m.geometry.attributes.position, d = m.geometry.morphAttributes.position[2], RN = 361, pts = [], tan = [], cum = [0];
       const cen = [], zl = new THREE.Vector3(0, 0, 1).applyQuaternion(qA.clone().invert()); // +z мира в осях ленты (поза S0…S3)
-      for (let r = 0; r < RN; r++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 12; k++) { const i = r * 12 + k; x += pos.getX(i) + d.getX(i); y += pos.getY(i) + d.getY(i); z += pos.getZ(i) + d.getZ(i); } cen.push(new THREE.Vector3(x / 12, y / 12, z / 12)); }
+      for (let r = 0; r < RN; r++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 12; k++) { const i = r * 12 + k; x += pos.getX(i) + d.getX(i); y += pos.getY(i) + d.getY(i); z += pos.getZ(i) + d.getZ(i); } cen.push(new THREE.Vector3(x / 12, y / 12, z / 12).applyMatrix4(mM)); }
       if (cen[0].clone().applyQuaternion(qA).x > cen[RN - 1].clone().applyQuaternion(qA).x) cen.reverse(); // слева направо
       for (let r = 0; r < RN; r++) {
         const a = cen[Math.max(r - 3, 0)], b = cen[Math.min(r + 3, RN - 1)]; tan.push(b.clone().sub(a).normalize());
@@ -6692,10 +6795,11 @@ async function boot() {
       const envAll = o => o.traverse(n => { if (n.isMesh) { const ms = Array.isArray(n.material) ? n.material : [n.material]; ms.forEach(q => { q.envMap = env; q.envMapIntensity = q.name === 'chrome' ? .9 : 1; if (q.isMeshPhysicalMaterial) { q.userData.cc = q.clearcoat; mats.push(q); } }); } });
       [ph.scene, bu.scene, ca.scene, wi.scene].forEach(envAll);
       const bubble = n => bu.scene.getObjectByName(n).clone(true);
-      const phoneIn = (k, names) => { const pg = slot(k), p = k === 'S1' ? ph.scene : ph.scene.clone(true); pg.add(p); props.bub[k] = names.map(n => { const b = bubble(n), g2 = new THREE.Group(); g2.add(b); g2.position.copy(b.position); b.position.set(0, 0, 0); g2.visible = false; p.add(g2); return g2; }); };
+      const phoneIn = (k, names) => { const pg = slot(k), p = k === 'S1' ? ph.scene : ph.scene.clone(true); pg.add(p); props.bub[k] = names.map(n => { const b = bubble(n), g2 = new THREE.Group(); b.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3()); g2.add(b); g2.position.copy(c); b.position.sub(c); g2.visible = false; p.add(g2); return g2; }); }; // центр появи — центр рамки (після квантування вузол зміщений)
       phoneIn('S1', ['bubble_1', 'bubble_2_amber', 'bubble_3']); phoneIn('A', ['bubble_1', 'bubble_3']); phoneIn('B', ['bubble_2_amber']);
-      const wg = slot('W'); wg.add(wi.scene); const seal = wi.scene.getObjectByName('seal'), sp = seal.position.clone();
-      const sg = new THREE.Group(); sg.position.copy(sp); seal.position.set(0, 0, 0); seal.parent.add(sg); sg.add(seal); props.seal = sg;
+      const wg = slot('W'); wg.add(wi.scene); const seal = wi.scene.getObjectByName('seal'), sP = seal.parent;
+      wi.scene.updateMatrixWorld(true); const sp = sP.worldToLocal(new THREE.Box3().setFromObject(seal).getCenter(new THREE.Vector3()));
+      const sg = new THREE.Group(); sg.position.copy(sp); seal.position.sub(sp); sP.add(sg); sg.add(seal); props.seal = sg;
       ca.scene.visible = false; ribG.add(ca.scene); props.cap = ca.scene;
       const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
       gr.addColorStop(0, 'rgba(255,200,110,.9)'); gr.addColorStop(.4, 'rgba(242,169,60,.28)'); gr.addColorStop(1, 'rgba(242,169,60,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
@@ -6708,14 +6812,18 @@ async function boot() {
       props.ready = true; dbg.glb = 'all'; dirty = true;
     } catch (e) {
       /* без предметов путешествие бессмысленно (формульная петля под текстами S1–S3): уходим в статичный режим, как при падении three.js */
-      dbg.glb = 'failed'; console.warn('intro glb failed, режим j-svg', e);
-      R = null; heroSvg(); const cl = document.documentElement.classList; cl.remove('j-on', 'j-rm'); cl.add('j-svg'); scrollTo({ top: 0, behavior: 'instant' });
+      dbg.glb = 'failed'; console.warn('intro glb failed', e);
+      R = null; fallback(); scrollTo({ top: 0, behavior: 'instant' });
     }
   }
 
   /* ---------- кадр ---------- */
   canvas.style.opacity = 1; dbg.mode = 'webgl'; dbg.renderer = renderer; dbg.canvas = canvas; born = performance.now();
-  const noDeg = Q.get('fixed') === '1';
+  const noDeg = Q.get('fixed') === '1' || CAP;
+  /* перший кадр WebGL на екрані — постер S0 тане (той самий кадр, підміна непомітна) */
+  requestAnimationFrame(() => { CL.add('j-live'); dbg.poster = dbg.poster === 'shown' ? 'replaced' : 'skipped'; });
+  /* зйомка постера: кадр стадії (js, t) без руху, PNG з прозорістю */
+  if (CAP) dbg.capture = (js, t) => { applyScene(js, t, false); renderer.render(scene, cam); return canvas.toDataURL('image/png'); };
   R = {
     frame(now, dt, real, js, sy, covered, jumped) {
       if (jumped) { blackout = now + 1500; acc = 0; cnt = 0; }
@@ -6731,7 +6839,7 @@ async function boot() {
       // под листом хаба и под окнами рендер стоит
       if (covered || document.documentElement.classList.contains('modal-lock')) { dbg.offFrames = (dbg.offFrames || 0) + 1; dirty = true; return; }
       let moving = Math.abs(js - lastJ) > 1e-4; lastJ = js;
-      if (level < 4) it += dt;
+      if (level < 4 && !CAP) it += dt;
       if (HOVER) {
         const inside = mouse.inside && level < 5, k4 = 1 - Math.exp(-dt / 450), tx = inside ? mouse.tx : 0, ty = inside ? mouse.ty : 0, ox = mouse.px, oy = mouse.py;
         mouse.px += (tx - mouse.px) * k4; mouse.py += (ty - mouse.py) * k4;
@@ -6772,9 +6880,12 @@ function loop(now) {
 const t0 = performance.now();
 if (JT) { requestAnimationFrame(loop); JT.card.addEventListener('focusin', () => { if (scrollY < LAY.H * 3.9) scrollTo({ top: LAY.H * 4.05, behavior: 'instant' }); }); }
 /* порог MOBILE (≤900) пересечён в любую сторону: режим считается один раз, поэтому один перезапуск страницы (с защитой от цикла) */
-matchMedia('(max-width:900px)').addEventListener('change', () => { try { if (Date.now() - (+sessionStorage.getItem('imxRl') || 0) < 5000) return; sessionStorage.setItem('imxRl', Date.now()); } catch (e) {} location.reload(); });
+const reMode = () => { try { if (Date.now() - (+sessionStorage.getItem('imxRl') || 0) < 5000) return; sessionStorage.setItem('imxRl', Date.now()); } catch (e) {} location.reload(); };
+matchMedia('(max-width:900px)').addEventListener('change', reMode);
+/* телефон повернули: портрет — подорож, альбом — без неї. Саме поворот екрана, не media orientation: клавіатура чату теж робить вікно «альбомним» */
+if (MOBILE && screen.orientation) screen.orientation.addEventListener('change', reMode);
 requestAnimationFrame(() => requestAnimationFrame(() => {
-  boot().catch(e => { console.error('cloud boot failed', e); heroSvg(); const c = document.documentElement.classList; c.remove('j-on', 'j-rm'); c.add('j-svg'); });
+  boot().catch(e => { console.error('cloud boot failed', e); fallback(); });
 }));
 
 </script>
