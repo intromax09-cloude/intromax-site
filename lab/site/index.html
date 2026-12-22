@@ -1848,20 +1848,37 @@ d.className+=(d.className?' ':'')+c})();</script>
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
   var V = '202612222100';
   var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'calculator', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras'];
-  var domDone = false, lazyWanted = false, lazySent = false;
+  var domDone = false, lazyWanted = false, lazySent = false, lazyFailed = false;
+  /* файл не дійшов двічі (22.12.2026): відкрити всі вкладки, як без JS, і дати шлях до заявки — Telegram */
+  function lazyFallback(){
+    if(lazyFailed) return;
+    lazyFailed = true;
+    document.querySelectorAll('.hub-panel[hidden]').forEach(function(p){ p.removeAttribute('hidden'); });
+    var bar = document.createElement('div');
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:12px 16px;border-radius:14px;background:#111;color:#fff;font:600 15px/1.4 Manrope,system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+    bar.innerHTML = 'Сторінка завантажилась не повністю. <a href="https://t.me/Intromax_tech" style="color:#fff;text-decoration:underline;display:inline-block;min-height:44px;line-height:44px">Написати в Telegram</a> · <a href="" style="color:#fff;text-decoration:underline;display:inline-block;min-height:44px;line-height:44px">Оновити</a>';
+    document.body.appendChild(bar);
+  }
+  function addLazy(src, retry){
+    var el = document.createElement('script');
+    el.src = src + (retry ? '&r=1' : '');
+    el.async = false;
+    el.onerror = function(){ if(retry) lazyFallback(); else addLazy(src, true); };
+    document.body.appendChild(el);
+  }
   function loadLazy(){
     lazyWanted = true;
     if(!domDone || lazySent) return;
     lazySent = true;
     LAZY.forEach(function(name){
-      var el = document.createElement('script');
-      el.src = name.charAt(0) === '/' ? name : '/lab/site/js/' + name + '.js?v=' + V;
-      el.async = false;
-      document.body.appendChild(el);
+      addLazy(name.charAt(0) === '/' ? name : '/lab/site/js/' + name + '.js?v=' + V, false);
     });
   }
   document.addEventListener('DOMContentLoaded', function(){ domDone = true; if(lazyWanted) loadLazy(); }, {once:true});
   setTimeout(loadLazy, 6000);
+  /* страховка: модуль 3D або IMX3D завис і DOMContentLoaded не настає — через 15 с вантажимо решту без нього */
+  setTimeout(function(){ if(!domDone && document.readyState !== 'loading'){ domDone = true; loadLazy(); } }, 15000);
 
   function revealNav(){
     document.querySelectorAll('[data-nav]').forEach(function(el, i){
