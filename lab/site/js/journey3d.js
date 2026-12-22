@@ -1,406 +1,513 @@
 /* ===========================================================================
-   3D-ИНТРО (сценарий A, 15.12.2026): одна хромированная лента из ribbon.glb идёт через 5 стадий и ведёт к предметам.
-   Режимы (класс на <html>, ставит скрипт в <head>): j-on — сцена из GLB; j-rm — один статичный кадр ленты (без GLB, формула ленты ниже);
-   j-svg и j-m — ни холста, ни GLB. Позы, камера, свет — из blender/stages.json (оси three.js).
+   3D-ІНТРО «Дзвінок на стійці» (23.12.2026): клієнт пише вночі (S1), бот відповідає з ціною (S2), вранці заявка вже у власника (S3).
+   Сцена збирається з коду: без GLB. Фон (ніч, стійка, ранок) — CSS у .j-bg, на полотні лише предмети (прозоре полотно),
+   тому постери легкі й ті самі для всіх режимів.
+   Режими (клас на <html>, ставить скрипт у <head>): j-on — подорож (WebGL), j-on j-ph j-lite — ті самі кадри постерами,
+   j-rm і j-svg — один нерухомий кадр-постер (без three.js), j-m — ні полотна, ні подорожі.
+   Зйомка постерів: ?cap=1, window.__imx.capture('ph'|'pc', стадія).
    =========================================================================== */
+
+/* ---------- КОЛЬОРИ СЦЕНИ (палітра «Система»: графіт, срібло, один синій; міняти тільки тут; у CSS .j-* ті самі значення — запасні) ---------- */
+const COL = {
+  nightWall: '#0c0d10', nightWallLow: '#131418', nightFloor: '#1f2126', nightFloorDeep: '#131418', window: '190,200,220', // низ стійки = фон #hub
+  dayWall: '#e8ebf1', dayWallLow: '#dde1ea', dayFloor: '#dfe3ec', dayFloorDeep: '#cfd5e0',
+  text: '#f5f5f7', text2: '#a6a9b3', ink: '#131418', ink2: '#3a3d45',
+  blue: '#2563f5', ring: '#4c86ff', client: '#2c2f36', white: '#ffffff',
+  dome: 0xdfe3ea, domeDay: 0xf1f3f7, base: 0x2b2e36, baseDay: 0x474b55, chrome: 0xe8ebf2, chromeDay: 0xf4f6fa,
+  button: 0x2563f5, rimClient: 0x8d939f, rimBot: 0x4c86ff
+};
+
 const Q = new URLSearchParams(location.search);
 const CL = document.documentElement.classList;
 const MOBILE = matchMedia('(max-width:900px)').matches;
 const PH = CL.contains('j-ph'), LITE = CL.contains('j-lite'); // телефон у портреті; слабкий телефон — постери замість WebGL
-const CAP = Q.get('cap') === '1'; // зйомка постерів: без дрейфу, без деградації
+const CAP = Q.get('cap') === '1'; // зйомка постерів
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('rm') === '1';
 const HOVER = matchMedia('(hover:hover)').matches && !MOBILE && !RM;
-const DPR = CAP ? +(Q.get('dpr') || 2) : Math.min(devicePixelRatio || 1, 1.5);
-const dbg = window.__imx = { MOBILE, PH, LITE, RM, level: 0, frames: 0, setSize: 0, setPR: 0, glb: 'none', poster: 'none' };
-const V3D = '20261222'; // версія файлів 3d/ (GLB і постери кешуються на тиждень)
+const DPR = CAP ? 1 : Math.min(devicePixelRatio || 1, 1.5);
+const dbg = window.__imx = { MOBILE, PH, LITE, RM, level: 0, frames: 0, mode: 'none', poster: 'none' };
+const V3D = '202612232000'; // версія постерів у 3d/
 
-const TAU = Math.PI * 2;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const sm3 = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-const sm5 = x => { x = clamp(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
-
-/* ---------- стадии: прокрутка j (экранов, 0…5) -> t (0…4: S0…S4). Плато нет: поза дрейфует по j ---------- */
-const TICK_U = [.12, .28, .44, .6, .76, .9];
-const TK = [[0, 0], [.15, 0], [.85, 1], [1.15, 1], [1.75, 2], [2.55, 2], [3.15, 3], [3.5, 3], [4, 4]];
-const tOf = j => { if (j <= 0) return 0; for (let i = 1; i < TK.length; i++) if (j <= TK[i][0]) { const a = TK[i - 1], b = TK[i]; return a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0]); } return 4; };
 const trap = (j, a, b, c, d) => j <= a ? 0 : j < b ? sm3(a, b, j) : j <= c ? 1 : j < d ? 1 - sm3(c, d, j) : 0;
 
-/* ---------- сцена из stages.json ---------- */
-const ST = {
-  camZ: 9, fov: 22.007, frameW: 5.6, // вертикальный угол на 1440×900; при окне уже 1,6:1 ширина кадра держится 5,6, угол растёт
-  ribbon: {
-    A: { p: [1.2056, -0.0311, 0], q: [0.0908, 0.24654, 0.77812, 0.57053], s: 1 },
-    B: { p: [1.4194, -0.0194, 0], q: [0.07963, 0.3597, 0.50225, 0.78232], s: 0.88 }
-  },
-  room: ['#232840', '#343b5e', '#414a74'], // низ, горизонт, верх
-  panels: [['#ffffff', 4, 9, 2, 0, 9, 3], ['#f2a93c', 5, 2.4, 8, -9, 1, 3], ['#7f8bb5', 2.2, 1.6, 7, 9, 0, 2], ['#8f97b8', 1.5, 22, 14, 0, 0, 11.5],
-    ['#eee9db', 3, 16, .3, 0, 2.5, 10], ['#eee9db', 3, 16, .3, 0, -2, 10], ['#eee9db', 3, 12, .3, 0, -6.5, 8], ['#8f97b8', 1, 3.5, 13, -10, 0, 7],
-    ['#aab0c4', 1.1, 3.5, 13, 10, 2, 6], ['#565e80', 1.3, 16, 4, 0, -10, 3], ['#6a739c', .8, 9, 9, -9, -5, -5], ['#6a739c', .8, 9, 9, 9, -5, -5],
-    ['#8f97b8', .7, 12, 5, 0, 9, -6], ['#565e80', .9, 14, 5, 0, -9, -6], ['#8f97b8', .9, 4, 12, 10, 2, -3], ['#aab0c4', 1, 9, 4, 7, 8, -2],
-    ['#7f8bb5', .8, 4, 12, -10, -3, -3], ['#eee9db', 2.2, .8, 10, 11, -1, 2], ['#8f97b8', 1.2, 14, 7, 2, -7, -9], ['#eee9db', 2, 12, .5, 0, -8, -5],
-    ['#7f8bb5', 1, 6, 14, -9, 0, -8], ['#f2a93c', 2.6, .7, 7, -7, -3, 8], ['#f2a93c', 1.8, 6, .5, 5, -7, 6]],
-  exposure: .95
-};
-/* телефон (портрет): кадр тримається шириною 3,6 (а не 5,6), предмет стадії — по центру внизу, текст — зверху.
-   Зсув і масштаб усієї сцени на стадіях S0…S4; між стадіями — плавно (sm5). */
-const PHK = { x: [-1.2056, -1.5, 0, -1.2522, -1.4194], y: [-1.45, -1.15, -1.25, -1.2, -1.0], s: [1, .98, .7, 1.04, 1.12] };
-const FW = PH ? 3.6 : ST.frameW;
+/* ---------- стадії: прокрутка j (екранів, 0…4) -> t (0…3: S0…S3) ---------- */
+const SCREENS = 4;
+const TK = [[0, 0], [.1, 0], [.86, 1], [1.14, 1], [1.88, 2], [2.12, 2], [2.84, 3], [SCREENS, 3]];
+const tOf = j => { if (j <= 0) return 0; for (let i = 1; i < TK.length; i++) if (j <= TK[i][0]) { const a = TK[i - 1], b = TK[i]; return a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0]); } return 3; };
+const dayOf = t => sm3(2.18, 2.6, t);
 
-/* лента по формуле (R = 1): та же, что в ribbon.glb на ключе loop. Заглушка до загрузки GLB и единственная лента в режиме j-rm */
-const HW = .36, HT = .03, HC = .02;
-function ribFrame(u) { // [центр, ширина w, нормаль n]
-  const cu = Math.cos(u), su = Math.sin(u), th = 1.5 * u, ct = Math.cos(th), st = Math.sin(th);
-  return [[cu, su, 0], [ct * cu, ct * su, st], [st * cu, st * su, -ct]];
-}
-function heroGeo(T) { // 360 сечений x 12 вершин; замыкание с переворотом профиля (k + 6)
-  const S = 360, M = 12, pos = new Float32Array(S * M * 3), nor = new Float32Array(S * M * 3), prof = [], idx = new Uint16Array(S * M * 6);
-  for (let k = 0; k < M; k++) { const c = k / 3 | 0, fi = (c * 90 + (k % 3) * 45) * Math.PI / 180, cs = Math.cos(fi), sn = Math.sin(fi); prof.push([(c === 0 || c === 3 ? 1 : -1) * (HW - HC) + HC * cs, (c < 2 ? 1 : -1) * (HT - HC) + HC * sn, cs, sn]); }
-  for (let i = 0; i < S; i++) {
-    const f = ribFrame(i / S * TAU), c = f[0], w = f[1], n = f[2];
-    for (let k = 0; k < M; k++) { const q = prof[k], o = (i * M + k) * 3; for (let d = 0; d < 3; d++) { pos[o + d] = c[d] + q[0] * w[d] + q[1] * n[d]; nor[o + d] = q[2] * w[d] + q[3] * n[d]; } }
-    const ni = (i + 1) % S, sh = ni ? 0 : M / 2;
-    for (let k = 0; k < M; k++) {
-      const k1 = (k + 1) % M, A = i * M + k, B = i * M + k1, Cc = ni * M + (k + sh) % M, D = ni * M + (k1 + sh) % M, o = (i * M + k) * 6;
-      idx[o] = A; idx[o + 1] = B; idx[o + 2] = Cc; idx[o + 3] = B; idx[o + 4] = D; idx[o + 5] = Cc;
-    }
-  }
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setIndex(new T.BufferAttribute(idx, 1));
-  g.boundingSphere = new T.Sphere(new T.Vector3(), 2);
-  return g;
-}
-/* студия отражений: комната-градиент и светящиеся панели из stages.json (env) */
-function heroEnv(T, renderer) {
-  const s = new T.Scene(), g = new T.SphereGeometry(30, 32, 16), p = g.attributes.position, col = new Float32Array(p.count * 3), c = ST.room.map(h => new T.Color(h)), tmp = new T.Color();
-  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 30; if (y < 0) tmp.copy(c[1]).lerp(c[0], -y); else tmp.copy(c[1]).lerp(c[2], y); col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b; }
-  g.setAttribute('color', new T.BufferAttribute(col, 3));
-  s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, toneMapped: false })));
-  ST.panels.forEach(q => { const m = new T.Mesh(new T.PlaneGeometry(q[2], q[3]), new T.MeshBasicMaterial({ color: new T.Color(q[0]).multiplyScalar(q[1]), side: T.DoubleSide, toneMapped: false })); m.position.set(q[4], q[5], q[6]); m.lookAt(0, 0, 0); s.add(m); });
-  const pm = new T.PMREMGenerator(renderer), tex = pm.fromScene(s, .02).texture; pm.dispose(); g.dispose(); return tex;
-}
+/* ---------- кадрування: межі предметів кожної стадії (одиниці сцени від центра стійки: ліво, право, верх, низ) ----------
+   Це ж — прямокутники постерів, тому постер стає точно на місце живої сцени на будь-якому екрані */
+const B = {
+  ph: [[-1.72, 1.72, 2.05, -.72], [-1.72, 1.72, 3.4, -.72], [-1.72, 1.72, 4.5, -.72], [-2.38, 1.76, 3.98, -.72]],
+  pc: [[-1.72, 1.72, 2.05, -.72], [-2.1, 1.72, 3.4, -.72], [-1.75, 1.75, 4.5, -.72], [-2.66, 2.34, 3, -.72]]
+}[PH ? 'ph' : 'pc'];
+const EL = [.17, .2, .14, .15]; // висота камери
+const bellX = t => (PH ? -.75 : -1) * sm3(2.15, 2.75, t);
 
-/* ---------- запасной SVG (нет WebGL / saveData / ?mode=svg): две пересекающиеся обводки ленты, без анимации ---------- */
-function heroSvg() {
-  const host = document.getElementById('svg-fallback'); if (!host || host.firstChild) return;
-  host.innerHTML = '<defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="-300" y1="-120" x2="300" y2="120"><stop offset="0" stop-color="#4b4e66"/><stop offset=".5" stop-color="#eee9db"/><stop offset="1" stop-color="#8a6a2c"/></linearGradient></defs><g fill="none" stroke="url(#hg)" opacity=".55" transform="rotate(-20)"><ellipse rx="276" ry="150" stroke-width="36"/><ellipse rx="262" ry="96" stroke-width="28" transform="rotate(-24)"/></g>';
-}
-
-/* ---------- старт ---------- */
 const $ = id => document.getElementById(id);
-const JM = ['j-on', 'j-rm', 'j-svg', 'j-m'].find(c => document.documentElement.classList.contains(c)) || 'j-m';
-const LAY = { vw: document.documentElement.clientWidth, H: innerHeight };
-const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+const stage = $('j-stage');
+const JM = ['j-on', 'j-rm', 'j-svg', 'j-m'].find(c => CL.contains(c)) || 'j-m';
+
+/* кольори — змінні для CSS фону й шапки */
+[['night', COL.nightWall], ['night-low', COL.nightWallLow], ['floor', COL.nightFloor], ['deep', COL.nightFloorDeep], ['win', COL.window], ['day', COL.dayWall], ['day-low', COL.dayWallLow], ['day-floor', COL.dayFloor], ['day-deep', COL.dayFloorDeep], ['text', COL.text], ['text2', COL.text2], ['ink', COL.ink], ['ink2', COL.ink2], ['blue', COL.blue], ['ring', COL.ring]]
+  .forEach(c => document.documentElement.style.setProperty('--j-' + c[0], c[1]));
+
+/* ---------- розміри: куди на екрані поставити предмети, щоб вони не лягали під текст ---------- */
+const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
 document.body.appendChild(probe);
-const measureLay = () => { LAY.vw = document.documentElement.clientWidth; LAY.H = probe.offsetHeight || innerHeight; };
-measureLay();
-const JT = JM === 'j-on' ? {
-  hero: $('top'), t1: $('j-t1'), t2: $('j-t2'), t3: $('j-t3'), card: $('j-card'), hint: $('j-hint'), scrim: $('j-scrim'), skip: $('j-skip'),
-  g: [0, 1, 2, 3, 4].map(k => document.querySelector('.j-bg .g' + k)), li: Array.from(document.querySelectorAll('#j-t3 p')),
-  cache: new Map()
-} : null;
-/* текст и свечения стадий: чистая функция от сглаженного js (объект и заголовок не расходятся при рывке) */
+const LAY = { W: 0, H: 0, vis: 0, box: [] };
+const offs = el => { let x = 0, y = 0, e = el; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
+function measure() {
+  if (!stage) return;
+  LAY.W = stage.clientWidth || innerWidth; LAY.H = stage.offsetHeight || innerHeight; LAY.vis = Math.min(probe.offsetHeight || innerHeight, LAY.H);
+  if (JM !== 'j-on') LAY.vis = LAY.H;
+  const els = [[document.querySelector('#top .hero-text')], [document.querySelector('#j-t1 > div')], [document.querySelector('#j-t2 > div')], [$('j-card-in')]];
+  LAY.box = els.map((e, k) => {
+    const o = e[0] && e[0].offsetParent !== null ? offs(e[0]) : null;
+    if (PH) {
+      const top = (o ? o.y + o.h : LAY.vis * .34) + 8, bot = LAY.vis - (LAY.vis < 700 ? 46 : 66);
+      return { x0: 8, x1: LAY.W - 8, y0: Math.min(top, bot - 120), y1: bot, cap: LAY.W * .3 };
+    }
+    let right = o ? o.x + o.w : LAY.W * .44;
+    if (o && e[0]) right = o.x + Math.max(...[].map.call(e[0].querySelectorAll('h1,p,.hero-actions a'), n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().width; }), 200);
+    const x0 = Math.min(right + 32, LAY.W * .56);
+    return { x0, x1: LAY.W - 24, y0: 84, y1: LAY.H - 40, cap: LAY.H * (k ? .19 : .185) };
+  });
+}
+/* кадр стадії k: s — пікселів на одиницю, ox/oy — де на екрані центр стійки */
+function frameOf(k) {
+  const b = LAY.box[k], m = B[k], w = m[1] - m[0], h = m[2] - m[3];
+  const s = Math.min((b.x1 - b.x0) / w, (b.y1 - b.y0) / h, b.cap);
+  const ox = (b.x0 + b.x1) / 2 - (m[0] + m[1]) / 2 * s;
+  const oy = PH ? b.y1 + m[3] * s : (b.y0 + b.y1) / 2 + (m[2] + m[3]) / 2 * s;
+  return { s, ox, oy };
+}
+function frameAt(t) {
+  const k = clamp(Math.floor(t), 0, 2), f = sm3(0, 1, t - k), a = frameOf(k), b = frameOf(k + 1);
+  return { s: lerp(a.s, b.s, f), ox: lerp(a.ox, b.ox, f), oy: lerp(a.oy, b.oy, f) };
+}
+
+/* ---------- HTML поверх сцени: стійка, ранок, кнопка-дзвінок, підказка, «Приклад» ---------- */
+const UI = { btn: $('j-bell'), tip: $('j-tip'), ex: $('j-ex'), day: $('j-day'), ring: $('j-ring'), cache: '' };
+/* «Приклад» — біля повідомлень і листка: [x, y, вирівнювання праворуч] в одиницях сцени */
+const EX = [[1.2, 2.14], [1.62, 4.02], PH ? [1.7, 3.88] : [2.2, 2.98]];
+function place(t, f) {
+  const bx = bellX(t), day = dayOf(t), key = [t.toFixed(3), f.s.toFixed(1), f.ox.toFixed(0), f.oy.toFixed(0), LAY.W].join();
+  if (key === UI.cache) return; UI.cache = key;
+  stage.style.setProperty('--j-fy', (f.oy - 1.02 * f.s).toFixed(1) + 'px');
+  if (UI.day) UI.day.style.opacity = day.toFixed(3);
+  if (UI.btn) { const w = Math.max(44, 3.16 * f.s), h = Math.max(44, 1.95 * f.s), s = UI.btn.style; s.width = w.toFixed(0) + 'px'; s.height = h.toFixed(0) + 'px'; s.transform = 'translate(' + (f.ox + bx * f.s - w / 2).toFixed(1) + 'px,' + (f.oy - h + .12 * f.s).toFixed(1) + 'px)'; }
+  if (UI.ring) { const s = UI.ring.style; s.width = (3.6 * f.s).toFixed(0) + 'px'; s.height = (1.1 * f.s).toFixed(0) + 'px'; s.left = (f.ox + bx * f.s - 1.8 * f.s).toFixed(1) + 'px'; s.top = (f.oy - .5 * f.s).toFixed(1) + 'px'; }
+  if (UI.tip) {
+    const o = 1 - sm3(0, .12, t); UI.tip.style.opacity = o.toFixed(3); UI.tip.style.visibility = o < .01 ? 'hidden' : 'visible';
+    UI.tip.style.transform = 'translate(' + (f.ox + bx * f.s).toFixed(1) + 'px,' + Math.min(f.oy + (PH ? .36 : .42) * f.s, LAY.vis - (PH ? 40 : 34)).toFixed(1) + 'px) translateX(-50%)';
+  }
+  if (UI.ex) {
+    const n = t < 1.5 ? 0 : t < 2.4 ? 1 : 2, o = n === 0 ? trap(t, .7, .95, 1.15, 1.4) : n === 1 ? trap(t, 1.6, 1.9, 2.1, 2.3) : sm3(2.7, 2.95, t);
+    const p = EX[n], el = UI.ex.style; el.opacity = o.toFixed(3); el.visibility = o < .01 ? 'hidden' : 'visible';
+    const w = UI.ex.offsetWidth || 70;
+    el.transform = 'translate(' + clamp(f.ox + p[0] * f.s - w, 8, LAY.W - w - 8).toFixed(1) + 'px,' + (f.oy - p[1] * f.s - 9).toFixed(1) + 'px)';
+    UI.ex.classList.toggle('day', day > .5);
+  }
+}
+
+/* ---------- тексти стадій і тема шапки ---------- */
+const JT = JM === 'j-on' ? { hero: $('top'), t1: $('j-t1'), t2: $('j-t2'), card: $('j-card'), hint: $('j-hint'), skip: $('j-skip'), cache: new Map() } : null;
 function jSet(el, o, y, keepVis) {
   const k = ((o * 500) | 0) + ':' + (y | 0); if (JT.cache.get(el) === k) return; JT.cache.set(el, k);
   el.style.opacity = o < .002 ? 0 : o.toFixed(3); if (!keepVis) el.style.visibility = o < .01 ? 'hidden' : 'visible';
   el.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : '';
 }
 function jText(j) {
-  const o0 = j <= .15 ? 1 : 1 - sm3(.15, .4, j), o1 = trap(j, .6, .85, 1.15, 1.35), o2 = trap(j, 1.5, 1.75, 2.55, 2.75), o3 = trap(j, 2.9, 3.15, 3.5, 3.7), oc = trap(j, 3.75, 4, 4.4, 4.7);
-  const yy = (o, j0, j1) => j < j0 ? 24 * (1 - o) : j > j1 ? -24 * (1 - o) : 0;
-  jSet(JT.hero, o0, yy(o0, .15, .15)); jSet(JT.t1, o1, yy(o1, .85, 1.15)); jSet(JT.t2, o2, yy(o2, 1.75, 2.55)); jSet(JT.t3, o3, yy(o3, 3.15, 3.5));
-  JT.li.forEach((li, i) => { const su = 3 + .5 * TICK_U[i * 2] / 1.03, v = sm3(su - .04, su + .06, j); li.style.opacity = v.toFixed(3); });
-  jSet(JT.card, oc, j > 4.4 ? -60 * (1 - oc) : 24 * (1 - oc), true); JT.card.classList.toggle('live', oc > .5);
-  jSet(JT.hint, Math.max(o0, oc), 0);
-  if (JT.skip) { const os = 1 - sm3(4.2, 4.6, j); jSet(JT.skip, os, 0); JT.skip.tabIndex = os < .5 ? -1 : 0; }
-  const sc = Math.max(o0, oc * .9); jSet(JT.scrim, sc, 0);
-  const g = [trap(j, -1, 0, .55, 1.0), trap(j, .5, 1.0, 1.4, 1.8), trap(j, 1.4, 1.9, 2.6, 3.0), trap(j, 2.7, 3.2, 3.6, 3.9), trap(j, 3.6, 4.0, 5, 6)];
-  g.forEach((v, k) => { const e = JT.g[k]; if (e) jSet(e, v, 0); });
+  const o0 = 1 - sm3(.12, .38, j), o1 = trap(j, .56, .8, 1.16, 1.36), o2 = trap(j, 1.56, 1.8, 2.14, 2.34), o3 = trap(j, 2.56, 2.8, 3.62, 3.9);
+  jSet(JT.hero, o0, -24 * (1 - o0)); jSet(JT.t1, o1, j < 1 ? 24 * (1 - o1) : -24 * (1 - o1)); jSet(JT.t2, o2, j < 2 ? 24 * (1 - o2) : -24 * (1 - o2));
+  jSet(JT.card, o3, j < 3.2 ? 24 * (1 - o3) : -24 * (1 - o3), true); JT.card.classList.toggle('live', o3 > .5);
+  jSet(JT.hint, o0, 0);
+  if (JT.skip) { const os = 1 - sm3(3.3, 3.62, j); jSet(JT.skip, os, 0); JT.skip.tabIndex = os < .5 ? -1 : 0; }
+  CL.toggle('j-day', dayOf(tOf(j)) > .5 && j < SCREENS - .12); // світлий ранок: шапка й «Пропустити» темним по світлому
 }
 
-let R = null; // отрисовка (після завантаження three.js або постерів)
-/* ---------- постери: кадри тієї ж сцени (знято з canvas, ?cap=1), WebP з прозорістю.
-   j-on — постер S0 видно, доки не з'явився перший кадр WebGL; j-lite — п'ять постерів S0…S4 замість WebGL ---------- */
+let R = null; // відмальовка (після завантаження three.js або постерів)
+/* ---------- постери: прозорі WebP тієї ж сцени; межі кадру = B, тому стають на місце живої сцени ---------- */
 const POST = { el: $('j-post'), imgs: [] };
-function posters(all) {
+function putPoster(k, f, o, dy) {
+  const im = POST.imgs[k], m = B[k]; if (!im) return;
+  const s = im.style; s.opacity = o < .003 ? 0 : o.toFixed(3); if (o < .003) return;
+  s.width = ((m[1] - m[0]) * f.s).toFixed(1) + 'px';
+  /* дзвінок на двох сусідніх постерах має збігатися: зсуваємо постер стадії k за його положенням дзвінка */
+  const x = f.ox + m[0] * f.s + (f.bx - bellX(k)) * f.s, y = f.oy - m[2] * f.s;
+  s.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y + (dy || 0)).toFixed(1) + 'px,0)';
+}
+function posters(n) {
   if (!POST.el || POST.imgs.length) return;
-  const kind = PH ? 'ph' : 'pc', n = all ? 5 : 1;
-  const src = k => '3d/p-' + kind + '-' + k + '.webp?v=' + V3D;
+  const kind = PH ? 'ph' : 'pc', src = k => '3d/p-' + kind + '-' + k + '.webp?v=' + V3D;
   for (let k = 0; k < n; k++) {
-    const im = new Image(); im.alt = ''; im.decoding = 'async'; im.dataset.k = k;
-    im.onload = () => { im.classList.add('ok'); if (!k) dbg.poster = 'shown'; else dbg.poster = 'all:' + POST.imgs.filter(i => i.complete).length; };
+    const im = new Image(); im.alt = ''; im.decoding = 'async';
+    im.onload = () => { im.classList.add('ok'); if (!k) dbg.poster = 'shown'; };
     POST.el.appendChild(im); POST.imgs.push(im);
   }
-  // S0 — одразу; S1…S4 — коли S0 уже на екрані і браузер вільний
   const rest = () => POST.imgs.forEach((im, k) => { if (k) im.src = src(k); });
   POST.imgs[0].addEventListener('load', () => { if (n > 1) (window.requestIdleCallback ? requestIdleCallback(rest, { timeout: 1200 }) : setTimeout(rest, 200)); }, { once: true });
   POST.imgs[0].src = src(0);
 }
+function paintPosters(t, press) {
+  const f = frameAt(t); f.bx = bellX(t);
+  const loaded = k => POST.imgs[k] && POST.imgs[k].classList.contains('ok');
+  POST.imgs.forEach((im, k) => {
+    let o = Math.abs(t - k) >= 1 ? 0 : sm3(0, 1, 1 - Math.abs(t - k));
+    /* вихідний кадр лишається непрозорим, поки наступний проявляється: металевий дзвінок не просвічує фоном */
+    if (POST.imgs.length > 1 && t > k && t < k + .5 && loaded(k + 1)) o = 1;
+    if (POST.imgs.length > 1 && t < k && t > k - .5 && loaded(k - 1)) o = sm3(0, 1, 1 - (k - t)) ;
+    putPoster(k, f, POST.imgs.length > 1 ? o : 1, press);
+  });
+  return f;
+}
 function liteBoot() {
-  posters(true); dbg.mode = 'lite'; CL.add('j-live-lite');
-  const wk = t => POST.imgs.map((im, k) => sm5(1 - Math.abs(t - k))); // вага стадії k
-  let last = -1;
+  posters(4); dbg.mode = 'lite';
+  let last = -1, lastP = 0;
   R = {
-    frame(now, dt, real, js, sy, covered) {
-      if (covered || Math.abs(js - last) < 1e-4) return; last = js;
-      const t = tOf(js), w = wk(t);
-      POST.imgs.forEach((im, k) => { const o = w[k]; im.style.opacity = o < .003 ? 0 : o.toFixed(3); im.style.transform = o < .003 ? '' : 'translate3d(-50%,calc(-50% + ' + ((k - t) * 26).toFixed(1) + 'px),0) scale(' + (1 + .03 * (1 - o)).toFixed(4) + ')'; });
-      dbg.frames++;
+    frame(now, dt, js, covered) {
+      const press = pressAt(now);
+      if (covered || (Math.abs(js - last) < 1e-4 && !press && !lastP && !dirtyLay)) return;
+      last = js; lastP = press; dirtyLay = false;
+      const t = tOf(js); place(t, paintPosters(t, press * 7)); dbg.frames++;
     }
   };
+  POST.imgs.forEach(im => im.addEventListener('load', () => { dirtyLay = true; }));
 }
-/* збій three.js / WebGL / GLB: телефон — на постери (та сама подорож), ПК — статичний SVG, як раніше */
+/* один нерухомий кадр (reduced motion на ПК, без WebGL, saveData) */
+function stillBoot(mode) {
+  dbg.mode = mode;
+  if (navigator.connection && navigator.connection.saveData) return;
+  posters(1);
+  const paint = () => { if (!POST.imgs[0]) return; measure(); const f = paintPosters(0, 0); if (mode !== 'svg' || !MOBILE) place(0, f); };
+  POST.imgs[0].addEventListener('load', paint);
+  addEventListener('resize', paint);
+  if (document.fonts) document.fonts.ready.then(paint);
+  paint();
+}
+/* збій three.js / WebGL: телефон — на постери (та сама подорож), ПК — нерухомий постер */
 function fallback() {
-  const c = $('cloud');
-  if (PH) { if (c) c.style.display = 'none'; CL.add('j-lite'); POST.imgs.forEach(i => i.remove()); POST.imgs.length = 0; liteBoot(); return; }
-  heroSvg(); CL.remove('j-on', 'j-rm', 'j-live'); CL.add('j-svg');
+  const c = $('cloud'); if (c) c.style.display = 'none';
+  CL.remove('j-live');
+  if (PH) { CL.add('j-lite'); POST.imgs.forEach(i => i.remove()); POST.imgs.length = 0; liteBoot(); return; }
+  R = null; CL.remove('j-on', 'j-rm', 'j-day'); CL.add('j-svg');
+  if (JT) [JT.hero, JT.skip].forEach(el => { if (el) { el.style.opacity = ''; el.style.visibility = ''; el.style.transform = ''; } });
+  stage.style.cssText = '';
+  stillBoot('svg');
 }
-async function boot() {
-  const canvas = $('cloud');
-  if (JM === 'j-m') { if (canvas) canvas.remove(); if (POST.el) POST.el.remove(); dbg.mode = 'none-phone'; return; }
-  if (JM === 'j-svg') { heroSvg(); dbg.mode = 'svg'; return; }
-  if (LITE) { if (canvas) canvas.remove(); liteBoot(); return; }
-  if (!RM && !CAP) posters(false); // поки вантажиться three.js — постер S0
-  const THREE = await window.IMX3D.load();
-  dbg.importMs = Math.round(performance.now() - t0);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: DPR < 2, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(DPR); renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = ST.exposure;
-  let vw = LAY.vw, H = LAY.H;
-  const cam = new THREE.PerspectiveCamera(ST.fov, vw / H, .1, 60), scene = new THREE.Scene(), root = new THREE.Group(); scene.add(root);
-  const env = heroEnv(THREE, renderer);
-  function camFit() { const vH = Math.max(2 * ST.camZ * Math.tan(ST.fov * Math.PI / 360), FW / (vw / H)); cam.fov = 2 * Math.atan(vH / 2 / ST.camZ) * 180 / Math.PI; cam.aspect = vw / H; cam.position.set(0, 0, ST.camZ); cam.updateProjectionMatrix(); }
-  function setSize() { renderer.setSize(vw, H, false); dbg.setSize++; camFit(); }
-  setSize();
 
-  /* лента: сначала по формуле (ключ loop), после загрузки GLB — из ribbon.glb; позы и свет те же, подмена незаметна */
-  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xaab0c4, metalness: 1, roughness: .14, clearcoat: .5, clearcoatRoughness: .08, envMapIntensity: .9, side: THREE.DoubleSide });
-  chrome.envMap = env;
-  const ribG = new THREE.Group(); root.add(ribG); // поза ленты (stages.json)
-  let rib = new THREE.Mesh(heroGeo(THREE), chrome); rib.frustumCulled = false; ribG.add(rib);
-  const pA = new THREE.Vector3(...ST.ribbon.A.p), pB = new THREE.Vector3(...ST.ribbon.B.p), qA = new THREE.Quaternion(...ST.ribbon.A.q), qB = new THREE.Quaternion(...ST.ribbon.B.q), qT = new THREE.Quaternion();
+/* ---------- натиск на дзвінок: кнопка вниз і пружиною назад (0…1 з перельотом) ---------- */
+let clickAt = -1e9;
+function pressAt(now) {
+  const d = now - clickAt; if (d > 900) return 0;
+  return d < 90 ? d / 90 : Math.exp(-(d - 90) / 150) * Math.cos((d - 90) / 70);
+}
+function ring() {
+  clickAt = performance.now();
+  if (LITE && UI.ring) { UI.ring.classList.remove('go'); void UI.ring.offsetWidth; UI.ring.classList.add('go'); }
+  dbg.rings = (dbg.rings || 0) + 1;
+  if (scrollY < LAY.vis * .25) setTimeout(() => scrollTo({ top: stage.offsetHeight, behavior: 'smooth' }), 260);
+}
+
+/* ---------- WebGL-сцена ---------- */
+async function glBoot(canvas) {
+  if (!CAP) posters(1); // поки вантажиться three.js — постер S0
+  if (POST.imgs[0]) POST.imgs[0].addEventListener('load', () => { if (!R) place(0, paintPosters(0, 0)); });
+  const T = await window.IMX3D.load();
+  /* шрифт потрібен для написів на повідомленнях і листку */
+  const fonts = () => Promise.all(['800', '700', '600'].map(w => document.fonts.load(w + ' 80px Manrope', 'ЗАїє₴0')));
+  if (document.fonts) await Promise.race([fonts().catch(() => {}), new Promise(r => setTimeout(r, 4000))]);
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: CAP });
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, .1, 200);
+  const pause = () => new Promise(r => setTimeout(r, 30)); // між важкими кроками віддаємо потік прокрутці
+  let level = 0;
+  const pr = () => CAP ? 1 : Math.min(level > 1 ? 1 : level > 0 ? 1.2 : DPR, Math.max(1, Math.sqrt(2.2e6 / (LAY.W * LAY.H))));
+  function setSize() { renderer.setPixelRatio(pr()); renderer.setSize(LAY.W, LAY.H, false); }
+
+  /* ----- студія відбиттів: м'які довгі смуги світла, стіни не чорні ----- */
+  const soft = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), d = g.createImageData(128, 128);
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const i = (y * 128 + x) * 4, a = sm3(0, .42, .5 - Math.abs(x / 127 - .5)) * sm3(0, .3, .5 - Math.abs(y / 127 - .5)); d.data[i] = d.data[i + 1] = d.data[i + 2] = a * 255; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0); return new T.CanvasTexture(c);
+  })();
+  function envMap(room, panels) {
+    const s = new T.Scene(), g = new T.SphereGeometry(30, 32, 24), p = g.attributes.position, col = new Float32Array(p.count * 3), c = room.map(h => new T.Color(h)), tmp = new T.Color();
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 30; if (y < 0) tmp.copy(c[1]).lerp(c[0], Math.min(1, -y * 2.4)); else tmp.copy(c[1]).lerp(c[2], y); col.set([tmp.r, tmp.g, tmp.b], i * 3); }
+    g.setAttribute('color', new T.BufferAttribute(col, 3));
+    s.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, toneMapped: false })));
+    panels.forEach(q => { const m = new T.Mesh(new T.PlaneGeometry(q[2], q[3]), new T.MeshBasicMaterial({ color: new T.Color(q[0]).multiplyScalar(q[1]), map: soft, blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.position.set(q[4], q[5], q[6]); m.lookAt(0, 0, 0); s.add(m); });
+    const pm = new T.PMREMGenerator(renderer), tex = pm.fromScene(s, .012).texture; pm.dispose(); g.dispose(); return tex;
+  }
+  /* ніч: графітова кімната, холодні білі смуги й одна синя */
+  const envN = envMap(['#050608', '#1d1f25', '#565a66'], [
+    ['#f6f8ff', 5, 5, 30, -13, 7, 11], ['#4c86ff', 5, 3.6, 26, 16, 4, 6], ['#ffffff', 3.2, 26, 13, -2, 17, 7],
+    ['#e6ebf5', 2.2, 2.2, 20, 7, 4, 18], ['#aeb4c2', 1.1, 34, 3.4, 0, 1, 20], ['#2563f5', 2.2, 16, 2.6, 3, -3, 17], ['#cfd5e3', 2.4, 3, 22, -18, 3, -5]]);
+  await pause();
+  /* ранок: світла нейтральна кімната й один м'який теплий блік сонця */
+  const envD = envMap(['#101115', '#5d6270', '#f4f6fa'], [
+    ['#ffffff', 3.6, 5, 30, -13, 7, 11], ['#ffbe78', 2.4, 13, 15, 10, 8, 12], ['#ffffff', 2, 28, 14, -2, 17, 7],
+    ['#ffffff', 1.3, 3, 20, 7, 4, 18], ['#4c86ff', 1.2, 2.4, 20, 18, 3, 2]]);
+  await pause();
+
+  /* ----- дзвінок: тіло обертання за гладкими профілями ----- */
+  const std = o => new T.MeshStandardMaterial(o);
+  const curve = (pts, n) => new T.SplineCurve(pts.map(p => new T.Vector2(p[0], p[1]))).getPoints(n).map(v => { v.x = Math.max(0, v.x); return v; });
+  const lathe = (pts, seg) => new T.LatheGeometry(pts, seg || 96);
+  const V = (x, y) => new T.Vector2(x, y);
+  const domePts = []; for (let i = 0; i <= 44; i++) { const a = i / 44 * Math.PI / 2; domePts.push(V(i === 44 ? 0 : 1.3 * Math.pow(Math.cos(a), .86), .42 + .98 * Math.sin(a))); }
+  const GEO = {
+    base: [V(0, 0), V(1.46, 0)].concat(curve([[1.46, 0], [1.55, .025], [1.585, .09], [1.55, .16], [1.42, .2]], 20), curve([[1.42, .2], [.9, .232], [.4, .245], [0, .247]], 10)),
+    dome: curve([[1.25, .355], [1.33, .345], [1.385, .375], [1.375, .42], [1.3, .425]], 16).concat(domePts),
+    stem: curve([[.001, 1.37], [.2, 1.375], [.23, 1.41], [.19, 1.45], [.11, 1.475], [.085, 1.52], [.082, 1.6], [.09, 1.64]], 40),
+    button: curve([[.001, 1.62], [.16, 1.615], [.235, 1.632], [.262, 1.672], [.245, 1.722], [.19, 1.766], [.1, 1.794], [.001, 1.802]], 40)
+  };
+  for (const k in GEO) GEO[k] = lathe(GEO[k]);
+  const fadeMirror = m => { // відбиття в стійці: тане донизу
+    m.transparent = true;
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWY;').replace('#include <project_vertex>', '#include <project_vertex>\nvWY=(modelMatrix*vec4(transformed,1.0)).y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWY;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a*=.3*smoothstep(-.68,0.0,vWY);');
+    };
+    m.customProgramCacheKey = () => 'mirror';
+    return m;
+  };
+  function bell(day, mirror) {
+    const env = day ? envD : envN;
+    const M = {
+      base: { color: day ? COL.baseDay : COL.base, metalness: .9, roughness: .26 }, dome: { color: day ? COL.domeDay : COL.dome, metalness: 1, roughness: .085 },
+      stem: { color: day ? COL.chromeDay : COL.chrome, metalness: 1, roughness: .14 }, button: { color: COL.button, metalness: .35, roughness: .22, emissive: 0x0b2a80, emissiveIntensity: .45, toneMapped: false }
+    };
+    const g = new T.Group(), head = new T.Group(), mats = [], parts = {};
+    for (const k in GEO) {
+      const m = std(Object.assign({ envMap: env, envMapIntensity: day && k === 'dome' ? .95 : 1, side: T.DoubleSide }, M[k]));
+      if (mirror) fadeMirror(m);
+      if (day) { m.transparent = true; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; m.depthFunc = T.LessEqualDepth; }
+      const o = new T.Mesh(GEO[k], m); o.renderOrder = day ? 2 : 1; mats.push(m); parts[k] = o;
+      (k === 'base' ? g : head).add(o);
+    }
+    g.add(head); if (mirror) { g.scale.y = -1; g.position.y = -.004; }
+    scene.add(g);
+    return { g, head, mats, button: parts.button, mirror };
+  }
+  const bells = [bell(false, false), bell(true, false), bell(false, true), bell(true, true)];
+
+  /* ----- тінь під дзвінком і кільця на стійці ----- */
+  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.userData = { c, draw }; return t; };
+  const shadow = new T.Mesh(new T.PlaneGeometry(4.4, 4.4), new T.MeshBasicMaterial({ map: tex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 34, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -.006; shadow.renderOrder = 0; scene.add(shadow);
+  const ringG = new T.TorusGeometry(1, .0075, 8, 160);
+  const rings = [0, 1, 2, 3, 4, 5, 6].map(() => { const m = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: COL.ring, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); m.rotation.x = Math.PI / 2; m.position.y = .02; m.renderOrder = 3; m.visible = false; scene.add(m); return m; });
+  const setRing = (m, x, r, o) => { m.visible = o > .004; m.material.opacity = o; m.position.x = x; m.scale.set(r, r, Math.min(2.6, r)); };
+
+  /* ----- повідомлення й листок: плашки з металевим торцем, напис — полотно ----- */
+  const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2, P = Math.PI; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -P / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, P / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, P / 2, P); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, P, 1.5 * P); return s; };
+  const texts = [];
+  function plate(w, h, r, d, map, rim) {
+    const g = new T.Group(), k = .034;
+    const b = new T.Mesh(new T.ExtrudeGeometry(rr(w - .05, h - .05, r - .02), { depth: d, bevelEnabled: true, bevelSize: .025, bevelThickness: .025, bevelSegments: 4, curveSegments: 20 }), rim); b.position.z = -d / 2; g.add(b);
+    const f = new T.ShapeGeometry(rr(w - k * 2, h - k * 2, Math.max(.01, r - k)), 20), p = f.attributes.position, u = f.attributes.uv;
+    for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / (w - k * 2) + .5, p.getY(i) / (h - k * 2) + .5);
+    const m = new T.Mesh(f, new T.MeshBasicMaterial({ map, toneMapped: false })); m.position.z = d / 2 + .028; g.add(m);
+    g.userData.m = [b.material, m.material]; g.visible = false; texts.push(map); scene.add(g); return g;
+  }
+  const fade = (g, o) => { g.visible = o > .004; g.userData.m.forEach(m => { const tr = o < .995; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = o; }); };
+  const wrap = (g, txt, max) => { const o = []; let l = ''; for (const w of txt.split(' ')) { const n = l ? l + ' ' + w : w; if (g.measureText(n).width > max && l) { o.push(l); l = w; } else l = n; } o.push(l); return o; };
+  function bubble(txt, bot) {
+    const fs = 76, W0 = 1000, c = document.createElement('canvas').getContext('2d'); c.font = `700 ${fs}px Manrope,sans-serif`;
+    const n = wrap(c, txt, W0 - 140).length, h0 = Math.round(n * fs * 1.24 + 165);
+    const map = tex(W0, h0, (g, a, b) => {
+      g.fillStyle = bot ? COL.blue : COL.client; g.fillRect(0, 0, a, b);
+      g.fillStyle = bot ? COL.white : COL.text; g.font = `700 ${fs}px Manrope,sans-serif`;
+      wrap(g, txt, a - 140).forEach((l, i) => g.fillText(l, 70, 112 + i * fs * 1.24));
+      g.font = '600 56px Manrope,sans-serif'; g.globalAlpha = .78; g.textAlign = 'right'; g.fillText('22:15', a - 58, b - 40); g.globalAlpha = 1; g.textAlign = 'left';
+    });
+    const g = plate(2.5, 2.5 * h0 / W0, .24, .1, map, std({ color: bot ? COL.rimBot : COL.rimClient, metalness: 1, roughness: .28, envMap: envN })); g.userData.h = h0 / W0; return g;
+  }
+  const q1 = bubble('Скільки коштує манікюр з покриттям?', false);
+  const q2 = bubble('650\u00a0₴, близько пів другої години. Завтра вільно о\u00a012:00. Записати?', true);
+  const paper = tex(1000, 1240, (g, w, h) => {
+    g.fillStyle = COL.white; g.fillRect(0, 0, w, h); g.fillStyle = COL.ink;
+    g.font = '700 82px Manrope,sans-serif'; g.fillText('Нова заявка', 78, 146);
+    g.font = '800 196px Manrope,sans-serif'; g.fillText('Олена', 70, 364);
+    g.fillStyle = COL.blue; g.fillRect(78, 436, 844, 9); g.fillStyle = COL.ink;
+    g.font = '700 92px Manrope,sans-serif'; ['Манікюр', 'з покриттям', 'завтра о 12:00'].forEach((l, i) => g.fillText(l, 78, 576 + i * 118));
+    g.font = '600 76px Manrope,sans-serif'; g.globalAlpha = .8; g.fillText('Прийшла о 22:15,', 78, 1030); g.fillText('поки ви спали', 78, 1128); g.globalAlpha = 1;
+  });
+  const card = plate(2.1, 2.6, .08, .02, paper, std({ color: 0xffffff, roughness: .9, envMap: envD }));
+  const stick = new T.Mesh(new T.CylinderGeometry(.04, .04, 1.3, 20), std({ color: COL.chromeDay, metalness: 1, roughness: .2, envMap: envD, transparent: true })); stick.visible = false; scene.add(stick);
+  const redraw = () => texts.forEach(t => { const c = t.userData.c; t.userData.draw(c.getContext('2d'), c.width, c.height); t.needsUpdate = true; });
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { redraw(); dirty = true; });
+
+  /* ----- один кадр: усе — чиста функція t (стадія) + натиск і курсор ----- */
+  const mouse = { tx: 0, ty: 0, x: 0, y: 0 };
+  let it = 0, dirty = true;
+  function apply(t, f, W, H, now) {
+    const day = dayOf(t), bx = bellX(t), press = now ? pressAt(now) : 0, since = now ? now - clickAt : 1e9;
+    const auto = .085 * trap(t, .06, .26, .46, .72) + .045 * trap(t, .46, .72, 2, 2.4); // кнопка сама йде вниз на S1
+    const wob = since < 900 ? Math.exp(-since / 230) * Math.sin(since / 38) * .028 : 0;
+    bells.forEach((b, i) => {
+      const isDay = i % 2 === 1;
+      b.g.visible = isDay ? day > .004 : day < .996;
+      b.g.position.x = bx; b.head.rotation.z = wob; b.head.position.x = wob * 1.2;
+      b.button.position.y = -Math.max(auto, .11 * press);
+      if (isDay) b.mats.forEach(m => { m.opacity = day; });
+    });
+    shadow.position.x = bx;
+    for (let i = 0; i < 5; i++) {
+      const a = .24 + .06 * i, r = lerp(1.6, 2 + i * .6, sm3(a, a + .62, t));
+      setRing(rings[i], bx, r, (.8 - .15 * i) * sm3(a, a + .2, t) * (1 - sm3(1.15, 1.75, t)));
+    }
+    for (let i = 0; i < 2; i++) { const u = clamp((since - 80 - i * 160) / 900, 0, 1); setRing(rings[5 + i], bx, lerp(1.6, 4, 1 - (1 - u) * (1 - u)), u > 0 && u < 1 ? .85 * (1 - u) : 0); }
+    /* клієнт: вилітає від дзвінка, на S2 піднімається */
+    const in1 = sm3(.34, .92, t), up = sm3(1.14, 1.76, t), out = 1 - sm3(2.14, 2.42, t);
+    const e1 = 1 - (1 - in1) * (1 - in1) * (1 - in1);
+    q1.position.set(lerp(lerp(.3, -.15, e1), -.4, up), lerp(lerp(2.25, 2.75, e1), 4, up), lerp(.1, -.3, up));
+    q1.rotation.set(-.04, lerp(.12, .1, up), lerp(.02, .012, up)); q1.scale.setScalar(lerp(lerp(.3, 1.12, e1), .86, up));
+    fade(q1, sm3(.34, .62, t) * out);
+    const in2 = sm3(1.42, 1.94, t), e2 = 1 - (1 - in2) * (1 - in2) * (1 - in2);
+    q2.position.set(lerp(.1, .2, e2), lerp(2.3, 2.65, e2), .45); q2.rotation.set(-.03, -.09, -.008); q2.scale.setScalar(lerp(.4, 1.05, e2));
+    fade(q2, sm3(1.42, 1.7, t) * out);
+    /* ранковий листок «Нова заявка» */
+    const c = sm3(2.44, 2.94, t), ec = 1 - (1 - c) * (1 - c);
+    const cx = PH ? .66 : 1.12, cy = PH ? 2.5 : 1.45;
+    card.position.set(cx + (1 - ec) * .7, cy - (1 - ec) * .25, -1.3); card.rotation.set(-.1, -.14, .035 + (1 - ec) * .05);
+    fade(card, c);
+    stick.visible = PH && c > .004; stick.material.opacity = c; stick.position.set(cx + .15, .65, -1.36);
+    /* камера: центр стійки стає точно в (ox, oy) екрана */
+    const k = clamp(Math.floor(t), 0, 2), el = lerp(EL[k], EL[k + 1], sm3(0, 1, t - k)) + mouse.y * .035;
+    const az = mouse.x * .11 + (CAP ? 0 : .045 * Math.sin(it / 1700));
+    const tan = Math.tan(cam.fov * Math.PI / 360), d = H / (2 * f.s * tan), ty = 1.2;
+    cam.aspect = W / H;
+    cam.position.set(d * Math.sin(az) * Math.cos(el), ty + d * Math.sin(el), d * Math.cos(az) * Math.cos(el)); cam.lookAt(0, ty, 0);
+    cam.setViewOffset(W, H, W / 2 - f.ox, H / 2 - (f.oy - ty * f.s * Math.cos(el)), W, H);
+  }
+
+  measure(); setSize();
+  /* прогрів: шейдери всіх предметів і текстури — одразу, інакше перша поява смикає прокрутку */
+  apply(2.4, frameAt(2.4), LAY.W, LAY.H, 0);
+  const hid = []; scene.traverse(n => { if (!n.visible) { hid.push(n); n.visible = true; } });
+  [q1, q2, card].forEach(g => g.userData.m.forEach(m => { m.transparent = true; }));
   try { await renderer.compileAsync(scene, cam); } catch (e) { renderer.compile(scene, cam); }
-  renderer.render(scene, cam); dbg.warm = true;
+  texts.forEach(t => renderer.initTexture(t));
+  await pause();
+  const rt = new T.WebGLRenderTarget(8, 8); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); rt.dispose();
+  hid.forEach(n => { n.visible = false; });
 
-  /* ---------- курсор (только мышь) ---------- */
-  const mouse = { tx: 0, ty: 0, x: 0, y: 0, inside: false, px: 0, py: 0, last: 0 };
-  dbg.mouse = mouse;
+  if (CAP) {
+    dbg.capture = (k, ppu) => {
+      const m = B[k], W = Math.round((m[1] - m[0]) * ppu), H = Math.round((m[2] - m[3]) * ppu);
+      renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+      apply(k, { s: ppu, ox: -m[0] * ppu, oy: m[2] * ppu }, W, H, 0);
+      renderer.render(scene, cam);
+      return canvas.toDataURL('image/png');
+    };
+    dbg.mode = 'cap'; return;
+  }
+
   if (HOVER) {
-    addEventListener('pointermove', e => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      mouse.tx = clamp((e.clientX - vw / 2) / (vw / 2), -1, 1); mouse.ty = clamp((H / 2 - e.clientY) / (H / 2), -1, 1); mouse.inside = true; mouse.last = performance.now();
-    }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', () => { mouse.inside = false; });
-    addEventListener('blur', () => { mouse.inside = false; });
+    addEventListener('pointermove', e => { if (e.pointerType && e.pointerType !== 'mouse') return; mouse.tx = clamp((e.clientX - LAY.W / 2) / (LAY.W / 2), -1, 1); mouse.ty = clamp((LAY.H / 2 - e.clientY) / (LAY.H / 2), -1, 1); lastAct = performance.now(); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { mouse.tx = mouse.ty = 0; });
   }
-
-  /* ---------- состояние ---------- */
-  let dirty = true, level = 0, acc = 0, cnt = 0, slowN = 0, fastN = 0, blackout = 0, lastJ = -9, born = performance.now(), it = 0, skip = 0, lastAct = performance.now();
-  const state = dbg.state = { t: 0, js: 0, sy: 0 };
-  const DEG = Math.PI / 180;
-
-  /* форма ленты: ключи loop (основа) → stem → path → frame → loop; в GLB влияния [loop, stem, path, frame], loop = основа без смещения */
-  function shapeW(t) {
-    if (t <= 1) return [sm5(t), 0, 0];
-    if (t <= 2) { const e = sm5(t - 1); return [1 - e, e, 0]; }
-    if (t <= 3) { const e = sm5(t - 2); return [0, 1 - e, e]; }
-    return [0, 0, 1 - sm5(t - 3)];
-  }
-  function applyScene(js, t, rest) {
-    // поза ленты: S0…S3 — A, к S4 плавно в B
-    const e = rest ? 0 : sm5(t - 3);
-    ribG.position.lerpVectors(pA, pB, e); qT.copy(qA).slerp(qB, e); ribG.quaternion.copy(qT); ribG.scale.setScalar(lerp(1, ST.ribbon.B.s, e));
-    if (rib.morphTargetInfluences) { const w = rest ? [0, 0, 0] : shapeW(t); rib.morphTargetInfluences[0] = 0; rib.morphTargetInfluences[1] = w[0]; rib.morphTargetInfluences[2] = w[1]; rib.morphTargetInfluences[3] = w[2]; }
-    // дрейф и курсор: наклон всей сцены
-    if (PH) { // телефон: предмет стадії — по центру внизу кадру
-      const k = clamp(Math.floor(t), 0, 3), f = sm5(t - k), K = PHK;
-      root.position.set(lerp(K.x[k], K.x[k + 1], f) * lerp(K.s[k], K.s[k + 1], f), lerp(K.y[k], K.y[k + 1], f), 0); root.scale.setScalar(lerp(K.s[k], K.s[k + 1], f));
-    }
-    const drift = rest || level >= 4 || CAP ? 0 : 1, cx = rest ? 0 : mouse.px, cy = rest ? 0 : mouse.py;
-    root.rotation.set(-.09 * cy + drift * .012 * Math.sin(TAU * it / 11000), .12 * cx + drift * (.05 * Math.sin(1.9 * js) + .02 * Math.sin(TAU * it / 14000)), 0);
-    const br = rest || level >= 4 ? 0 : 1; // лёгкое «дыхание» камеры: ~1,4% высоты кадра
-    cam.position.set(br * .05 * Math.sin(TAU * it / 9000), br * .035 * Math.sin(TAU * it / 7000 + 1), ST.camZ); cam.lookAt(0, 0, 0);
-    if (props.ready) applyProps(js, t, rest);
-    state.t = +t.toFixed(4); state.js = +js.toFixed(4);
-  }
-  /* ---------- предметы (phone / bubbles / capsule / window из GLB): появляются и уходят масштабом ---------- */
-  const OBJ = { // stages.json: objects (pos, rot° Euler XYZ, scale)
-    S1: { p: [1.4972, .3889, 0], r: [3, -17, -8], s: .92 }, A: { p: [-1.7811, -.63, 0], r: [2, 22, 9], s: .82 },
-    B: { p: [1.7811, -.5367, 0], r: [2, -22, -9], s: .82 }, W: { p: [1.2522, .1867, 0], r: [4, -18, 0], s: 1 }
-  };
-  const props = { ready: false, slots: {}, pops: {}, bub: {}, seal: null, cap: null, glow: null, path: null };
-  const mats = [chrome];
-  const VX = new THREE.Vector3(1, 0, 0), qC = new THREE.Quaternion();
-  const pop = (g, w) => { g.visible = w > .003; g.scale.setScalar(Math.max(w, .001)); };
-  function slot(k) { // слот: сдвиг и поворот из stages.json, внутри — группа масштаба появления
-    const o = OBJ[k], sl = new THREE.Group(), pg = new THREE.Group();
-    sl.position.set(...o.p); sl.rotation.set(o.r[0] * DEG, o.r[1] * DEG, o.r[2] * DEG); sl.userData.y = o.p[1]; sl.add(pg); pg.visible = false;
-    root.add(sl); props.slots[k] = sl; props.pops[k] = pg; return pg;
-  }
-  function applyProps(js, t, rest) {
-    const sway = level < 4 && !rest ? 1 : 0, S = props.slots, P = props.pops;
-    const w1 = rest ? 0 : sm3(0, 1, trap(t, .4, .95, 1.05, 1.5)), w2 = rest ? 0 : sm3(0, 1, trap(t, 1.45, 1.95, 2.05, 2.55)), w3 = rest ? 0 : sm3(0, 1, trap(t, 2.4, 2.95, 3.05, 3.5));
-    const bob = (k, ph) => { if (S[k]) S[k].position.y = S[k].userData.y + sway * .025 * Math.sin(TAU * it / 5200 + ph); };
-    if (P.S1) { pop(P.S1, w1 * OBJ.S1.s); bob('S1', 0); }
-    if (P.A) { pop(P.A, w2 * OBJ.A.s); bob('A', 2); }
-    if (P.B) { pop(P.B, w2 * OBJ.B.s); bob('B', 4); }
-    if (P.W) { pop(P.W, w3 * OBJ.W.s); bob('W', 1); }
-    // сообщения всплывают по очереди внутри телефона (на S1 три, на S2: слева два тёмных, справа янтарное)
-    const bw = (w, i) => sm3(.3 + .15 * i, .55 + .15 * i, w);
-    if (props.bub.S1) props.bub.S1.forEach((b, i) => pop(b, bw(w1, i)));
-    if (props.bub.A) props.bub.A.forEach((b, i) => pop(b, bw(w2, i + 1)));
-    if (props.bub.B) props.bub.B.forEach(b => pop(b, bw(w2, 2)));
-    if (props.seal) pop(props.seal, w3 > 0 ? sm3(3.3, 3.6, js) : 0);
-    // капсула едет по ленте от первого телефона ко второму, пока идёт текст стадии 2
-    if (props.cap && props.path) {
-      const u = sm3(1.78, 2.5, js), p = props.path, c = props.cap, k = lerp(.1, .85, u) * p.len;
-      let i = 0; while (i < p.cum.length - 2 && p.cum[i + 1] < k) i++;
-      const f = clamp((k - p.cum[i]) / Math.max(p.cum[i + 1] - p.cum[i], 1e-6), 0, 1), a = p.pts[i], b = p.pts[i + 1];
-      c.position.set(lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f));
-      c.quaternion.copy(qC.setFromUnitVectors(VX, p.tan[i])); c.rotateX(js * 3);
-      pop(c, sm3(0, .5, w2)); props.glow.material.opacity = .55 * w2;
-    }
-  }
-  function setLevel(l) {
-    const old = level; level = dbg.level = l;
-    if ((l >= 1) !== (old >= 1) || (l >= 3) !== (old >= 3)) { const pr = l >= 3 ? 1 : l >= 1 ? Math.min(DPR, 1.25) : DPR; renderer.setPixelRatio(pr); renderer.setSize(vw, H, false); dbg.setPR++; }
-    mats.forEach(m => { if (m.isMeshPhysicalMaterial) m.clearcoat = l >= 2 ? 0 : (m.userData.cc == null ? .5 : m.userData.cc); });
-    if (l >= 5) { mouse.px = mouse.py = 0; }
-    dirty = true;
-  }
-  dbg.setLevel = setLevel;
-  function relayout() { measureLay(); vw = LAY.vw; H = LAY.H; setSize(); dirty = true; if (RM) rmFrame(); }
-  let rzP = false;
-  addEventListener('resize', () => { if (rzP) return; rzP = true; requestAnimationFrame(() => { rzP = false; relayout(); }); });
-
-  /* ---------- prefers-reduced-motion / ?rm=1: один статичный кадр ленты (по формуле, без GLB) ---------- */
-  function rmFrame() { applyScene(0, 0, true); renderer.render(scene, cam); }
-  if (RM) { dbg.mode = 'rm-static'; canvas.style.opacity = 1; dbg.renderer = renderer; dbg.canvas = canvas; dbg.renderNow = rmFrame; rmFrame(); return; }
-
-  /* ---------- GLB: после первой отрисовки и простоя; пока не пришли (или не пришли вовсе) — лента по формуле ---------- */
-  async function loadGLB() {
-    try {
-      /* GLB стиснуті meshopt + квантування (22.12: 903 → 253 КБ); декодер — 20 КБ з того ж CDN, що й three.js */
-      const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
-        import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
-        import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js')]);
-      const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), get = n => ld.loadAsync('3d/' + n + '.glb?v=' + V3D);
-      const g = await get('ribbon');
-      const m = g.scene.getObjectByName('ribbon') || g.scene.children[0];
-      /* квантування ховає масштаб і зсув у вузлі стрічки: переносимо їх разом із мешем у ribG */
-      m.updateMatrix(); const mM = m.matrix.clone();
-      m.material = chrome; m.frustumCulled = false; ribG.remove(rib); rib.geometry.dispose(); rib = m; ribG.add(rib); ribG.visible = true;
-      dbg.glb = 'ribbon'; dirty = true;
-      /* осевая линия ленты на ключе path (кольца 0…360 по 12 вершин): по ней едет капсула */
-      const pos = m.geometry.attributes.position, d = m.geometry.morphAttributes.position[2], RN = 361, pts = [], tan = [], cum = [0];
-      const cen = [], zl = new THREE.Vector3(0, 0, 1).applyQuaternion(qA.clone().invert()); // +z мира в осях ленты (поза S0…S3)
-      for (let r = 0; r < RN; r++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 12; k++) { const i = r * 12 + k; x += pos.getX(i) + d.getX(i); y += pos.getY(i) + d.getY(i); z += pos.getZ(i) + d.getZ(i); } cen.push(new THREE.Vector3(x / 12, y / 12, z / 12).applyMatrix4(mM)); }
-      if (cen[0].clone().applyQuaternion(qA).x > cen[RN - 1].clone().applyQuaternion(qA).x) cen.reverse(); // слева направо
-      for (let r = 0; r < RN; r++) {
-        const a = cen[Math.max(r - 3, 0)], b = cen[Math.min(r + 3, RN - 1)]; tan.push(b.clone().sub(a).normalize());
-        // капсулу поднимаем над лентой к зрителю: +z мира без составляющей вдоль ленты
-        const up = zl.clone().addScaledVector(tan[r], -zl.dot(tan[r])).normalize();
-        pts.push([cen[r].x + up.x * .13, cen[r].y + up.y * .13, cen[r].z + up.z * .13]);
-        if (r) cum.push(cum[r - 1] + Math.hypot(pts[r][0] - pts[r - 1][0], pts[r][1] - pts[r - 1][1], pts[r][2] - pts[r - 1][2]));
-      }
-      props.path = { pts, tan, cum, len: cum[RN - 1] };
-      const [ph, bu, ca, wi] = await Promise.all([get('phone'), get('bubbles'), get('capsule'), get('window')]);
-      const envAll = o => o.traverse(n => { if (n.isMesh) { const ms = Array.isArray(n.material) ? n.material : [n.material]; ms.forEach(q => { q.envMap = env; q.envMapIntensity = q.name === 'chrome' ? .9 : 1; if (q.isMeshPhysicalMaterial) { q.userData.cc = q.clearcoat; mats.push(q); } }); } });
-      [ph.scene, bu.scene, ca.scene, wi.scene].forEach(envAll);
-      const bubble = n => bu.scene.getObjectByName(n).clone(true);
-      const phoneIn = (k, names) => { const pg = slot(k), p = k === 'S1' ? ph.scene : ph.scene.clone(true); pg.add(p); props.bub[k] = names.map(n => { const b = bubble(n), g2 = new THREE.Group(); b.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(b).getCenter(new THREE.Vector3()); g2.add(b); g2.position.copy(c); b.position.sub(c); g2.visible = false; p.add(g2); return g2; }); }; // центр появи — центр рамки (після квантування вузол зміщений)
-      phoneIn('S1', ['bubble_1', 'bubble_2_amber', 'bubble_3']); phoneIn('A', ['bubble_1', 'bubble_3']); phoneIn('B', ['bubble_2_amber']);
-      const wg = slot('W'); wg.add(wi.scene); const seal = wi.scene.getObjectByName('seal'), sP = seal.parent;
-      wi.scene.updateMatrixWorld(true); const sp = sP.worldToLocal(new THREE.Box3().setFromObject(seal).getCenter(new THREE.Vector3()));
-      const sg = new THREE.Group(); sg.position.copy(sp); seal.position.sub(sp); sP.add(sg); sg.add(seal); props.seal = sg;
-      ca.scene.visible = false; ribG.add(ca.scene); props.cap = ca.scene;
-      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gr.addColorStop(0, 'rgba(255,200,110,.9)'); gr.addColorStop(.4, 'rgba(242,169,60,.28)'); gr.addColorStop(1, 'rgba(242,169,60,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
-      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); glow.scale.setScalar(1.3); ca.scene.add(glow); props.glow = glow;
-      /* шейдеры всех предметов собираем сразу (невидимые не компилируются), иначе первое появление даёт подвисание */
-      const hid = []; scene.traverse(n => { if (!n.visible) { hid.push(n); n.visible = true; } });
-      try { await renderer.compileAsync(scene, cam); } catch (e) { renderer.compile(scene, cam); }
-      const rt = new THREE.WebGLRenderTarget(8, 8); renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); rt.dispose(); // загрузка геометрии в видеопамять вне экрана
-      hid.forEach(n => { n.visible = false; });
-      props.ready = true; dbg.glb = 'all'; dirty = true;
-    } catch (e) {
-      /* без предметов путешествие бессмысленно (формульная петля под текстами S1–S3): уходим в статичный режим, как при падении three.js */
-      dbg.glb = 'failed'; console.warn('intro glb failed', e);
-      R = null; fallback(); scrollTo({ top: 0, behavior: 'instant' });
-    }
-  }
-
-  /* ---------- кадр ---------- */
-  canvas.style.opacity = 1; dbg.mode = 'webgl'; dbg.renderer = renderer; dbg.canvas = canvas; born = performance.now();
-  const noDeg = Q.get('fixed') === '1' || CAP;
-  /* перший кадр WebGL на екрані — постер S0 тане (той самий кадр, підміна непомітна) */
-  requestAnimationFrame(() => { CL.add('j-live'); dbg.poster = dbg.poster === 'shown' ? 'replaced' : 'skipped'; });
-  /* зйомка постера: кадр стадії (js, t) без руху, PNG з прозорістю */
-  if (CAP) dbg.capture = (js, t) => { applyScene(js, t, false); renderer.render(scene, cam); return canvas.toDataURL('image/png'); };
+  let lastJ = -9, lastAct = performance.now(), born = lastAct, skip = 0, acc = 0, cnt = 0, slow = 0;
+  relayoutGL = () => { setSize(); dirty = true; };
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); R = null; fallback(); });
+  canvas.style.opacity = 1; dbg.mode = 'webgl'; dbg.renderer = renderer;
+  dbg.stats = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pr: renderer.getPixelRatio() });
+  let first = true;
   R = {
-    frame(now, dt, real, js, sy, covered, jumped) {
-      if (jumped) { blackout = now + 1500; acc = 0; cnt = 0; }
-      if (real && real < 250 && now - born > 3000 && now > blackout && !noDeg && !covered) {
-        acc += real; cnt++;
-        if (cnt === 30) {
-          const avg = acc / 30; dbg.avgFrameMs = +avg.toFixed(1); acc = 0; cnt = 0;
-          if (avg > 40 && level < 5) { fastN = 0; if (++slowN >= 3) { setLevel(level + 1); slowN = 0; } }
-          else if (avg < 20) { slowN = 0; if (++fastN >= 2 && level > 0) { setLevel(level - 1); fastN = 0; } }
-          else { slowN = 0; fastN = 0; }
-        }
-      }
-      // под листом хаба и под окнами рендер стоит
-      if (covered || document.documentElement.classList.contains('modal-lock')) { dbg.offFrames = (dbg.offFrames || 0) + 1; dirty = true; return; }
+    frame(now, dt, js, covered, jumped) {
+      if (covered || CL.contains('modal-lock')) { dirty = true; return; }
+      if (dirtyLay) { dirtyLay = false; dirty = true; }
       let moving = Math.abs(js - lastJ) > 1e-4; lastJ = js;
-      /* покачування — лише 6 с після останньої прокрутки або руху миші (правила v1, п. 14: автодвиження > 5 с зупиняється) */
-      if (moving && (now - born) > 900) lastAct = now;
-      if (mouse.last > lastAct) lastAct = mouse.last;
-      const sway = level < 4 && !CAP && now - lastAct < 6000;
+      if (moving && now - born > 900) lastAct = now;
+      const k = 1 - Math.exp(-dt / 400), ox = mouse.x, oy = mouse.y;
+      mouse.x += (mouse.tx - mouse.x) * k; mouse.y += (mouse.ty - mouse.y) * k;
+      if (Math.abs(mouse.x - ox) > 2e-4 || Math.abs(mouse.y - oy) > 2e-4) moving = true;
+      if (now - clickAt < 1400) { moving = true; lastAct = now; }
+      const sway = level < 2 && now - lastAct < 6000; // легке похитування: стихає через 6 с без дій
       if (sway) it += dt;
-      if (HOVER) {
-        const inside = mouse.inside && level < 5, k4 = 1 - Math.exp(-dt / 450), tx = inside ? mouse.tx : 0, ty = inside ? mouse.ty : 0, ox = mouse.px, oy = mouse.py;
-        mouse.px += (tx - mouse.px) * k4; mouse.py += (ty - mouse.py) * k4;
-        if (Math.abs(mouse.px - ox) > 1e-4 || Math.abs(mouse.py - oy) > 1e-4) moving = true;
-      }
-      if ((now - born) < 900) moving = true;
-      // в покое сцена только покачивается: рисуем через кадр
-      const idleSway = !moving && !dirty && sway && ++skip % 2 === 0;
-      if (!(moving || dirty || idleSway)) return;
+      const idle = !moving && !dirty && sway && ++skip % 2 === 0;
+      if (!(moving || dirty || idle)) return;
       dirty = false;
-      applyScene(js, tOf(js), false);
-      state.sy = Math.round(sy);
-      renderer.render(scene, cam); dbg.frames++;
+      const t = tOf(js), f = frameAt(t);
+      apply(t, f, LAY.W, LAY.H, now); place(t, f);
+      renderer.render(scene, cam); dbg.frames++; dbg.t = +t.toFixed(3);
+      if (first) { first = false; requestAnimationFrame(() => { CL.add('j-live'); dbg.poster = 'replaced'; }); }
+      /* повільний пристрій: менша щільність пікселів */
+      if (moving && !jumped && now - born > 3000 && dt < 50) { acc += dt; if (++cnt === 30) { slow = acc / 30 > 36 ? slow + 1 : 0; acc = cnt = 0; if (slow >= 3 && level < 2) { level++; slow = 0; dbg.level = level; setSize(); dirty = true; } } }
     }
   };
-  dbg.renderNow = () => { applyScene(J.js, tOf(J.js), false); renderer.render(scene, cam); };
-  requestAnimationFrame(() => (window.requestIdleCallback ? requestIdleCallback(loadGLB, { timeout: 1500 }) : setTimeout(loadGLB, 300)));
+  /* перевірка перетинів (для тестів): чи входить плашка в дзвінок або в іншу плашку на стадії t */
+  dbg.probe = t => {
+    apply(t, frameAt(t), LAY.W, LAY.H, 0); scene.updateMatrixWorld(true);
+    const radius = y => y < 0 || y > 1.8 ? 0 : y < .25 ? 1.585 : y < .42 ? 1.385 : y < 1.4 ? 1.3 * Math.pow(Math.cos(Math.asin((y - .42) / .98)), .86) : .26;
+    let depth = 0; const boxes = [], v = new T.Vector3(), bx = bellX(t);
+    [[q1, 2.5, 2.5 * q1.userData.h], [q2, 2.5, 2.5 * q2.userData.h], [card, 2.1, 2.6]].forEach(([g, w, h]) => {
+      if (!g.visible) { boxes.push(null); return; }
+      const box = new T.Box3();
+      for (let i = 0; i <= 30; i++) for (let j = 0; j <= 30; j++) for (const z of [-.08, .08]) { v.set((i / 30 - .5) * w, (j / 30 - .5) * h, z).applyMatrix4(g.matrixWorld); box.expandByPoint(v); depth = Math.max(depth, radius(v.y) - Math.hypot(v.x - bx, v.z)); }
+      boxes.push(box);
+    });
+    let pairs = 0;
+    for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) if (boxes[a] && boxes[b] && boxes[a].intersectsBox(boxes[b])) pairs++;
+    return { depth, pairs };
+  };
+  dbg.renderNow = () => { const t = tOf(J.js), f = frameAt(t); apply(t, f, LAY.W, LAY.H, 0); renderer.render(scene, cam); };
 }
 
-/* ---------- общий цикл: сглаженная координата путешествия js (τ 160 мс, шаг ≤ 0,08 за кадр), тексты и свечения от неё же ---------- */
+/* ---------- спільний цикл: згладжена координата подорожі js, тексти від неї ж ---------- */
 const J = { js: 0 };
-let lastT = 0, perfSy = 0;
+let lastT = 0, perfSy = 0, dirtyLay = true, relayoutGL = null;
 function loop(now) {
   requestAnimationFrame(loop);
   if (document.hidden) { lastT = 0; return; }
-  const dt = lastT ? Math.min(now - lastT, 50) : 16.7, real = lastT ? now - lastT : 0; lastT = now;
-  const sy = scrollY, H = LAY.H, hubTop = 5 * H, tgt = clamp(sy / H, 0, 5);
+  const dt = lastT ? Math.min(now - lastT, 50) : 16.7; lastT = now;
+  const sy = scrollY, H = stageH, hubTop = SCREENS * H, tgt = clamp(sy / H, 0, SCREENS);
   const jumped = Math.abs(sy - perfSy) > 400; perfSy = sy;
-  const covered = sy >= hubTop - 1; // хаб закрыл вьюпорт
-  let d = (tgt - J.js) * (1 - Math.exp(-dt / 160));
-  if (covered || Math.abs(tgt - J.js) > 1.2) J.js = tgt; // скачок якорем / под листом: без «пролёта через формы»
-  else J.js += clamp(d, -.08, .08);
-  if (JT) jText(J.js);
-  if (R) R.frame(now, dt, real, J.js, sy, covered, jumped);
+  const covered = sy >= hubTop - 1; // хаб закрив вікно
+  if (covered || Math.abs(tgt - J.js) > 1.2) J.js = tgt; // стрибок якорем: без «прольоту» крізь стадії
+  else J.js += clamp((tgt - J.js) * (1 - Math.exp(-dt / 160)), -.08, .08);
+  if (Math.abs(tgt - J.js) < 2e-4) J.js = tgt;
+  jText(J.js);
+  if (UI.btn) { const off = covered || J.js > 3.5; if (UI.btn.hidden !== off) UI.btn.hidden = off; }
+  if (R) R.frame(now, dt, J.js, covered, jumped);
+}
+let stageH = 1, rzP = false;
+function relayout() {
+  measure(); stageH = stage.offsetHeight || innerHeight; UI.cache = ''; dirtyLay = true;
+  if (relayoutGL) relayoutGL(); else if (POST.imgs.length && !LITE && JM === 'j-on' && !CL.contains('j-live')) place(0, paintPosters(0, 0));
+}
+const onResize = () => { if (rzP) return; rzP = true; requestAnimationFrame(() => { rzP = false; relayout(); }); };
+
+async function boot() {
+  const canvas = $('cloud');
+  if (JM === 'j-m') { if (canvas) canvas.remove(); if (POST.el) POST.el.remove(); dbg.mode = 'none-phone'; return; }
+  if (JM === 'j-svg' || JM === 'j-rm') { if (canvas) canvas.remove(); stillBoot(JM === 'j-rm' ? 'rm-static' : 'svg'); return; }
+  relayout();
+  addEventListener('resize', onResize);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(onResize); [stage, document.querySelector('#top .hero-text'), document.querySelector('#j-t1 > div'), document.querySelector('#j-t2 > div'), $('j-card-in')].forEach(e => e && ro.observe(e)); }
+  if (UI.btn) UI.btn.addEventListener('click', ring);
+  if (LITE) { if (canvas) canvas.remove(); liteBoot(); return; }
+  await glBoot(canvas);
 }
 
-// LCP — текст: three.js грузится после первой отрисовки, снятия заставки и простоя (через общий IMX3D.load), GLB — после первого кадра сцены
-const t0 = performance.now();
-if (JT && PH && JT.hint) JT.hint.textContent = 'Гортайте далі';
-if (JT) { requestAnimationFrame(loop); JT.card.addEventListener('focusin', () => { if (scrollY < LAY.H * 3.9) scrollTo({ top: LAY.H * 4.05, behavior: 'instant' }); }); }
-/* порог MOBILE (≤900) пересечён в любую сторону: режим считается один раз, поэтому один перезапуск страницы (с защитой от цикла) */
+if (JT) {
+  if (PH && JT.hint) JT.hint.textContent = 'Гортайте далі';
+  stageH = stage.offsetHeight || innerHeight;
+  requestAnimationFrame(loop);
+  JT.card.addEventListener('focusin', () => { if (scrollY < stageH * 2.8) scrollTo({ top: stageH * 3.05, behavior: 'instant' }); });
+}
+/* поріг MOBILE (≤900) перетнуто: режим рахується один раз, тому один перезапуск сторінки (із захистом від циклу) */
 const reMode = () => { try { if (Date.now() - (+sessionStorage.getItem('imxRl') || 0) < 5000) return; sessionStorage.setItem('imxRl', Date.now()); } catch (e) {} location.reload(); };
 matchMedia('(max-width:900px)').addEventListener('change', reMode);
-/* телефон повернули: портрет — подорож, альбом — без неї. Саме поворот екрана, не media orientation: клавіатура чату теж робить вікно «альбомним» */
+/* телефон повернули: портрет — подорож, альбом — без неї. Саме поворот екрана: клавіатура чату теж робить вікно «альбомним» */
 if (MOBILE && screen.orientation) screen.orientation.addEventListener('change', reMode);
 requestAnimationFrame(() => requestAnimationFrame(() => {
   boot().catch(e => { console.error('cloud boot failed', e); fallback(); });
