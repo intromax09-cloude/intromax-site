@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Intromax — боти, сайти та автоматизація для малого бізнесу</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Боти для Instagram Direct і Telegram, AI-агенти, сайти й автоматизація на n8n для малого бізнесу. Відповідь клієнту за секунду, запуск від 2 днів.">
@@ -1821,9 +1821,81 @@ d.className+=(d.className?' ':'')+c})();</script>
   html.j-ph .j-hint{bottom:max(28px,calc(env(safe-area-inset-bottom) + 12px));}
   html.j-ph #hub{border-radius:22px 22px 0 0;}
 </style>
+<style id="s1">
+  /* ===========================================================================
+     МАКЕТ A «Бот заговорив першим» (22.12.2026): перші екрани #top і #hub-h0, шапка, док, «Пропустити».
+     Значення з design-spec; підключено останнім, тому перекриває давніші правила.
+     =========================================================================== */
+  :root{--line-btn:rgba(238,233,219,.45);--hh:calc(57px + env(safe-area-inset-top,0px));}
+  @media (min-width:901px){ :root{--hh:73px;} }
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  .btn,.burger,.lang a,.skip-link,.brand-link,.h0-links a,.dock-where,.dock-cta,#hero-chat button,#hero-chat .kb a{-webkit-tap-highlight-color:transparent;}
+  .lang a:active,.burger:active,.h0-links a:active,.hero .btn-ghost:active,.nav-cta:active,.dock-where:active,#hero-chat .kb button:active,#hero-chat .kb a:active,#hero-chat .chat-menu:active{background:rgba(242,169,60,.12);border-color:var(--amber);transition-duration:.12s;}
+  .dock-cta:active,#hero-chat .chat-send:active{transform:scale(.96);}
+
+  /* «До змісту»: видно лише з фокусом */
+  .skip-link{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top,0px));z-index:120;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--ink-2);color:var(--text);font-weight:700;font-size:15px;transform:translateY(-200%);}
+  .skip-link:focus{transform:none;}
+
+  /* 1. шапка */
+  header{padding-top:env(safe-area-inset-top,0px);}
+  header > nav{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));}
+  .brand-link{display:inline-flex;align-items:center;min-height:44px;color:inherit;}
+  .lang{gap:8px;font-size:13px;}
+  .lang a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;}
+  .lang a::after{content:none;}
+  .burger{width:44px;height:44px;min-width:44px;min-height:44px;}
+  .nav-right{gap:12px;}
+  .nav-cta{display:inline-flex;align-items:center;min-height:44px;background:transparent;color:var(--text);border:1px solid var(--line-btn);}
+  .nav-cta:hover{background:transparent;}
+  @media (hover:hover){ .nav-cta:hover{border-color:var(--amber);} }
+  @media (max-width:900px){ .nav-right .nav-cta{display:none;} }
+  .mobile-menu{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));max-height:calc(100svh - var(--hh));overflow-y:auto;}
+  .hub-bar{top:var(--hh);}
+
+  /* 2. #top */
+  .hero .btn-ghost{width:auto;min-height:44px;padding:0 12px;border:0;background:none;font-size:15px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;}
+  @media (hover:hover){ .hero .btn-ghost:hover{color:var(--amber);background:none;} }
+  @media (min-width:901px){
+    .hero .micro li{border-right:0;}
+    html:not(.j-on):not(.j-rm) .micro li{padding-right:0;margin-right:24px;}
+  }
+  @media (max-width:900px){
+    html:not(.j-on):not(.j-rm) .hero-grid{padding-top:22px;padding-bottom:24px;}
+    html:not(.j-on):not(.j-rm) .hero p.lead{font-size:17px;line-height:1.5;margin:14px 0 20px;}
+    html:not(.j-on):not(.j-rm) .hero .btn-primary{width:100%;height:52px;font-size:16px;}
+    html:not(.j-on):not(.j-rm) .hero .btn-ghost{height:44px;width:auto;align-self:center;}
+    html:not(.j-on):not(.j-rm) .hero-actions{margin-bottom:8px;}
+    html:not(.j-on):not(.j-rm) .micro{display:block;font-size:13px;line-height:20px;margin:0;}
+    html:not(.j-on):not(.j-rm) .micro li{font-size:13px;border:0;padding:0;margin:0;white-space:normal;}
+  }
+  @media (min-width:701px) and (max-width:900px){
+    html:not(.j-on):not(.j-rm) .hero .btn-primary{width:auto;min-width:240px;max-width:360px;}
+    html:not(.j-on):not(.j-rm) .hero .btn-ghost{height:52px;align-self:center;}
+    html:not(.j-on):not(.j-rm) .micro{display:flex;flex-wrap:wrap;gap:4px 24px;}
+  }
+
+  /* 3. рядок, що біжить: один прохід і стоп на «AI-агент» (--mq-end і --mq-dur ставить js/ui-extras.js) */
+  .mq-track{animation:mq var(--mq-dur,20s) cubic-bezier(.4,0,.2,1) 1 forwards;animation-play-state:paused;}
+  .mq-track.go{animation-play-state:running;}
+  .mq-track.done{animation:none;transform:translateX(var(--mq-end));}
+  @keyframes mq{from{transform:translateX(0);}to{transform:translateX(var(--mq-end,0px));}}
+  .mq:not(.static){-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);}
+  .mq.static{height:auto;padding:14px 0;}
+  .mq.static .mq-track{animation:none;transform:none;flex-wrap:wrap;justify-content:center;white-space:normal;width:min(1240px,100% - 48px);margin:0 auto;row-gap:6px;}
+  .mq.static .dup{display:none;}
+  .mq.static .mq-track span{font-size:clamp(28px,5vw,44px);padding:0 16px;}
+  @media (max-width:700px){ .mq:not(.static){height:56px;} }
+  @media (prefers-reduced-motion:reduce){
+    .mq:not(.static){-webkit-mask-image:none;mask-image:none;}
+    .mq-track{animation:none;}
+  }
+
+</style>
 <noscript><style>.hub-panel[hidden]{display:block!important;content-visibility:visible!important}#intro{display:none}.bloom,.navlinks a,.nav-cta{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
+<a class="skip-link" href="#hub-h0">До змісту</a>
 <a class="skip-anim" href="#hub-h0">Пропустити анімацію</a>
 <div class="grain"></div>
 
@@ -1846,7 +1918,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   /* решта скриптів сторінки (js/*.js) — після надрукованого слова, без заставки — одразу; порядок виконання = порядок списку (async=false).
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
-  var V = '202612222300';
+  var V = '202612222310';
   var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'calculator', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras'];
   var domDone = false, lazyWanted = false, lazySent = false;
   function loadLazy(){
@@ -2000,7 +2072,7 @@ d.className+=(d.className?' ':'')+c})();</script>
 
 <header>
   <nav>
-    <div class="logo" id="brand-logo"><span class="logo-dot"></span><span class="logo-word" role="img" aria-label="Intromax"><i>I</i><i>n</i><i>t</i><i>r</i><i>o</i><i>m</i><i>a</i><i>x</i></span></div>
+    <a class="brand-link" href="#top" aria-label="Intromax"><div class="logo" id="brand-logo"><span class="logo-dot"></span><span class="logo-word" role="img" aria-label="Intromax"><i>I</i><i>n</i><i>t</i><i>r</i><i>o</i><i>m</i><i>a</i><i>x</i></span></div></a>
     <div class="navlinks">
       <a href="#services" data-nav>Послуги й ціни</a>
       <a href="#cases" data-nav>Кейси</a>
@@ -2036,7 +2108,7 @@ d.className+=(d.className?' ':'')+c})();</script>
       <div class="wrap hero-grid">
     <div class="hero-text bloom" data-hero>
       <h1>Поки ви спите,<br>бізнес<br><em>відповідає сам</em></h1>
-      <p class="lead"><span class="d">Бот у Direct і Telegram, сайт та автоматизація. Заявка клієнта одразу приходить вам у Telegram.</span><span class="m">Бот, сайт та автоматизація. Заявка клієнта одразу приходить вам у Telegram.</span><span class="j">Студія Intromax для салонів, клінік, СТО та інших місцевих сервісів</span></p>
+      <p class="lead"><span class="d">Боти, сайти та автоматизація для малого бізнесу в Україні. Заявка клієнта одразу приходить вам у Telegram.</span><span class="m">Боти, сайти та автоматизація для малого бізнесу в Україні. Заявка клієнта одразу приходить вам у Telegram.</span><span class="j">Студія Intromax для салонів, клінік, СТО та інших місцевих сервісів</span></p>
       <div class="hero-actions">
         <a href="#order" class="btn btn-primary">Порахувати ціну<span class="arr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span></a>
         <a href="#cases" class="btn btn-ghost">Подивитись кейси</a>
@@ -3072,7 +3144,7 @@ d.className+=(d.className?' ':'')+c})();</script>
 }
 </script>
 
-<script defer src="/lab/site/js/studio3d.js?v=202612222300"></script>
+<script defer src="/lab/site/js/studio3d.js?v=202612222310"></script>
 
 
 <nav class="rail" id="rail" aria-label="Розділи сторінки"></nav>
@@ -3087,6 +3159,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   <a href="#order" class="dock-cta">Заявка</a>
 </div>
 
-<script type="module" src="/lab/site/js/journey3d.js?v=202612222300"></script>
+<script type="module" src="/lab/site/js/journey3d.js?v=202612222310"></script>
 </body>
 </html>

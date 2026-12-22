@@ -75,7 +75,7 @@
     var id = a.getAttribute('href').slice(1); if(!KNOWN.test(id)) return;
     e.preventDefault();
     if(/^case-/.test(id)){ if(location.hash === '#' + id) go(id); else location.hash = id; return; } /* окно кейса открывает его же слушатель hashchange */
-    if(a.classList.contains('skip-anim') || a.classList.contains('j-skip')){ go(id, {instant:true}); var h0 = document.getElementById('hub-h0'); if(h0) h0.focus({preventScroll:true}); return; }
+    if(a.classList.contains('skip-anim') || a.classList.contains('j-skip') || a.classList.contains('skip-link')){ go(id, {instant:true}); var h0 = document.getElementById('hub-h0'); if(h0) h0.focus({preventScroll:true}); return; }
     go(id);
     if(MAP[id] && history.replaceState) try{ history.replaceState(null, '', '#' + MAP[id]); }catch(_){}
   });
