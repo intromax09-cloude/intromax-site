@@ -364,6 +364,7 @@
       }
       btn.disabled = true;
       btn.textContent = 'Надсилаю…';
+      btn.setAttribute('aria-busy', 'true');
       setStatus('', false);
 
       fetch('/api/lead', {
@@ -378,6 +379,7 @@
       })
       .then(function(res){
         if(!res.ok) throw new Error('HTTP ' + res.status);
+        btn.removeAttribute('aria-busy');
         pane.hidden = true;
         done.hidden = false;
         document.getElementById('lead-done-close').focus();
@@ -385,7 +387,8 @@
       })
       .catch(function(){
         btn.disabled = false;
-        btn.textContent = 'Надіслати заявку →';
+        btn.removeAttribute('aria-busy');
+        btn.textContent = 'Спробувати ще раз';
         setStatus('Не вдалось надіслати — схоже, зв\u2019язок відпав.', true, true);
       });
     });
