@@ -118,11 +118,18 @@ function dropUkOnly(html){
   return html.replace(/[ \t]*<!--uk-only-->[\s\S]*?<!--\/uk-only-->(\r?\n)?/g, '');
 }
 
-module.exports = {segments, runsOf, collect, dropUkOnly};
+// Скрипти головної лежать у js/*.js (23.12.2026): їхні рядки теж перекладаються
+const JS = path.join(__dirname, '..', 'js');
+function scripts(){
+  return fs.readdirSync(JS).filter(f => f.endsWith('.js')).map(f => ({file:f, text:fs.readFileSync(path.join(JS, f), 'utf8')}));
+}
+
+module.exports = {segments, runsOf, collect, dropUkOnly, scripts};
 
 if(require.main === module){
   const html = fs.readFileSync(process.argv[2] ? path.resolve(process.argv[2]) : SRC, 'utf8');
   const map = collect(dropUkOnly(html));
+  if(!process.argv[2]) scripts().forEach(s => { for(const r of runsOf({type:'script', text:s.text})) if(!map.has(r.text)) map.set(r.text, r.kind); });
   const obj = {};
   for(const [k] of map) obj[k] = '';
   process.stdout.write(JSON.stringify(obj, null, 1));

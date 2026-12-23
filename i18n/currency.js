@@ -1,6 +1,6 @@
 // Валюта за мовою: українська версія показує гривню, en/ — долари.
-// Єдине джерело цін — долари (ITEMS конструктора в index.html); гривня з них рахується за курсом
-// window.IMX_RATE з index.html з округленням донизу: до 1 000 грн — до 50 грн, далі — до 100 грн.
+// Єдине джерело цін — долари (ITEMS конструктора в js/kit.js); гривня з них рахується за курсом
+// window.IMX_RATE з js/money.js з округленням донизу: до 1 000 грн — до 50 грн, далі — до 100 грн.
 // Тут те саме правило для збирання мов (build.js) і бази AI-агента (ai/build-kb.js):
 // гривневі суми в перекладах перетворюються назад на долари. Сума без доларового відповідника — помилка:
 // значить, ціну в українській версії вписали не за правилом (порахувати через usdToUah або дати переклад вручну).
@@ -8,9 +8,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'js', 'money.js'), 'utf8');
 const m = /window\.IMX_RATE\s*=\s*([\d.]+)/.exec(SRC);
-if(!m) throw new Error('currency.js: у index.html немає window.IMX_RATE');
+if(!m) throw new Error('currency.js: у js/money.js немає window.IMX_RATE');
 const RATE = +m[1];
 const NB = ' ';
 

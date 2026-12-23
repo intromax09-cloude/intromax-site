@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const from = html.indexOf('<section id="services"');
 const to = html.indexOf('<section id="reviews"');
 if(from < 0 || to < 0) throw new Error('Не знайшов розділи services / reviews в index.html');
@@ -50,8 +50,11 @@ function withUsd(t){
   });
 }
 
-const site = withUsd(text(html.slice(from, to)));
-const about = fs.readFileSync(path.join(__dirname, 'about.md'), 'utf8')
+// партнерство стоїть після відгуків, тому беремо його окремо
+const p0 = html.indexOf('<section id="partners"'), p1 = html.indexOf('</section>', p0);
+if(p0 < 0) throw new Error('Не знайшов розділ partners в index.html');
+const site = withUsd(text(html.slice(from, to)) + '\n\n' + text(html.slice(p0, p1)));
+const about = fs.readFileSync(path.join(__dirname, 'about.md'), 'utf8').replace(/\r\n/g, '\n')
   .replace(/^# .*\n+[\s\S]*?\n(?=## )/, ''); // без заголовка й службового пояснення
 
 const kb = '# Сайт intromax.com.ua (текст сторінки)\n\n' + site + '\n\n# Додаткові факти про Intromax\n\n' + about.trim() + '\n';

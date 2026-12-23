@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const {segments, runsOf, collect, dropUkOnly} = require('./extract.js');
+const {segments, runsOf, collect, dropUkOnly, scripts} = require('./extract.js');
 const currency = require('./currency.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -27,9 +27,9 @@ function escapeFor(run, val){
   return val; // текст HTML: у перекладах допускаються теги як у джерелі
 }
 
-function translate(html, dict, lang){
+function translate(html, dict, lang, segs){
   const missing = new Set(), used = new Set();
-  const out = segments(html).map(seg => {
+  const out = (segs || segments(html)).map(seg => {
     const runs = [...runsOf(seg)];
     if(!runs.length) return seg.text;
     let text = seg.text;
@@ -41,7 +41,7 @@ function translate(html, dict, lang){
     }
     return text;
   }).join('');
-  return {out, missing:[...missing], unused:Object.keys(dict).filter(k => !used.has(k))};
+  return {out, used, missing:[...missing], unused:Object.keys(dict).filter(k => !used.has(k))};
 }
 
 function localizeIndex(html, lang){
@@ -69,10 +69,18 @@ function localizeIndex(html, lang){
   // JSON-LD: адреса сторінки
   rep(`"url":"${SITE}/",`, `"url":"${SITE}/${L.dir}/",`);
   // посилання на політику конфіденційності (футер і згоди у формах та чаті) — на мовну версію
-  rep('href="/privacy"', `href="/${L.dir}/privacy"`, 4);
+  rep('href="/privacy"', `href="/${L.dir}/privacy"`, 2); // ще дві згоди (заявка й чат) — у js/, їх міняє localizeScript
+  // скрипти з текстами — мовні копії /en/js/
+  rep(`'/js/' + name`, `'/${L.dir}/js/' + name`);
+  rep('src="/js/', `src="/${L.dir}/js/`, 2);
   // ціни: українська версія в гривні, en/ і ru/ — у доларах (правило й курс — i18n/currency.js)
   s = currency.offersToUsd(currency.toUsd(s, lang));
   return s;
+}
+
+// js/*.js → en/js/*.js: рядки зі словника, посилання на мовну політику, ціни в доларах
+function localizeScript(text, lang){
+  return currency.toUsd(text.split('href="/privacy"').join(`href="/${LANGS[lang].dir}/privacy"`), lang);
 }
 
 // Політика конфіденційності: canonical + hreflang-пара, посилання на головну ведуть на мовну головну.
@@ -116,7 +124,15 @@ function main(){
     for(const lang of Object.keys(LANGS)){
       const dictFile = page.dict(lang);
       const dict = JSON.parse(fs.readFileSync(path.join(__dirname, dictFile), 'utf8'));
-      const {out, missing, unused} = translate(html, dict, lang);
+      const {out, missing, used} = translate(html, dict, lang);
+      const js = [];
+      if(page.checkImages) for(const s of scripts()){
+        const t = translate(null, dict, lang, [{type:'script', text:s.text}]);
+        t.missing.forEach(m => { if(!missing.includes(m)) missing.push(m); });
+        t.used.forEach(k => used.add(k));
+        js.push([s.file, t.out]);
+      }
+      const unused = Object.keys(dict).filter(k => !used.has(k));
       if(missing.length){
         failed = true;
         console.error(`\n[${lang}] ${page.src}: без перекладу: ${missing.length}`);
@@ -128,6 +144,7 @@ function main(){
       }
       if(lang === 'en'){
         const left = [...collect(out).keys()];
+        js.forEach(([f, t]) => { for(const r of runsOf({type:'script', text:t})) left.push(f + ': ' + r.text); });
         if(left.length){
           failed = true;
           console.error(`\n[en] ${page.src}: кирилиця лишилась у результаті: ${left.length}`);
@@ -138,6 +155,8 @@ function main(){
       const dir = path.join(ROOT, LANGS[lang].dir);
       fs.mkdirSync(dir, {recursive:true});
       fs.writeFileSync(path.join(dir, page.file), page.localize(out, lang));
+      if(js.length) fs.mkdirSync(path.join(dir, 'js'), {recursive:true});
+      js.forEach(([f, t]) => fs.writeFileSync(path.join(dir, 'js', f), localizeScript(t, lang)));
       console.log(`${lang}/${page.file} зібрано, рядків перекладено: ${Object.keys(dict).length - unused.length}`);
     }
   }
