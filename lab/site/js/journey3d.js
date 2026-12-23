@@ -22,6 +22,7 @@ const CL = document.documentElement.classList;
 const MOBILE = matchMedia('(max-width:900px)').matches;
 const PH = CL.contains('j-ph'), LITE = CL.contains('j-lite'); // телефон у портреті; слабкий телефон — постери замість WebGL
 const CAP = Q.get('cap') === '1'; // зйомка постерів
+const COMPACT = PH && (innerWidth < 380 || innerHeight < 700); // вузький або низький телефон: листок без другорядного рядка, кегль більший
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('rm') === '1';
 const HOVER = matchMedia('(hover:hover)').matches && !MOBILE && !RM;
 const DPR = CAP ? 1 : Math.min(devicePixelRatio || 1, 1.5);
@@ -35,18 +36,22 @@ const trap = (j, a, b, c, d) => j <= a ? 0 : j < b ? sm3(a, b, j) : j <= c ? 1 :
 
 /* ---------- стадії: прокрутка j (екранів, 0…4) -> t (0…3: S0…S3) ---------- */
 const SCREENS = 4;
-const TK = [[0, 0], [.1, 0], [.86, 1], [1.14, 1], [1.88, 2], [2.12, 2], [2.84, 3], [SCREENS, 3]];
+const TK = [[0, 0], [.1, 0], [.86, 1], [1.14, 1], [1.88, 2], [SCREENS, 2]];
+/* S2 -> S3 (ранок) — не від прокрутки, а коротка анімація за часом після порога: де б не зупинились, видно або ніч, або ранок */
+const DAWN_ON = 2.28, DAWN_OFF = 2.2, DAWN_MS = 800;
 const tOf = j => { if (j <= 0) return 0; for (let i = 1; i < TK.length; i++) if (j <= TK[i][0]) { const a = TK[i - 1], b = TK[i]; return a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0]); } return 3; };
-const dayOf = t => sm3(2.18, 2.6, t);
+const dayOf = t => sm3(2.3, 2.62, t);
 
 /* ---------- кадрування: межі предметів кожної стадії (одиниці сцени від центра стійки: ліво, право, верх, низ) ----------
    Це ж — прямокутники постерів, тому постер стає точно на місце живої сцени на будь-якому екрані */
+/* листок «Нова заявка»: ширина, висота, центр */
+const CARD = !PH ? { w: 2.1, h: 2.6, x: 1.34, y: 1.45 } : COMPACT ? { w: 2.8, h: 2.49, x: .95, y: 2.845 } : { w: 2.5, h: 2.95, x: .75, y: 2.975 };
 const B = {
-  ph: [[-1.72, 1.72, 2.05, -.9], [-1.72, 1.72, 3.4, -.9], [-1.72, 1.72, 4.5, -.9], [-2.52, 1.86, 3.98, -.9]],
+  ph: [[-1.72, 1.72, 2.05, -.9], [-1.72, 1.72, 3.4, -.9], [-1.72, 1.72, 4.85, -.9], COMPACT ? [-2.52, 2.4, 4.36, -.9] : [-2.52, 2.05, 4.66, -.9]],
   pc: [[-1.72, 1.72, 2.05, -.9], [-2.1, 1.72, 3.4, -.9], [-1.75, 1.75, 4.5, -.9], [-2.66, 2.56, 3, -.9]]
 }[PH ? 'ph' : 'pc'];
 const EL = [.17, .2, .14, .15]; // висота камери
-const bellX = t => (PH ? -.75 : -1) * sm3(2.15, 2.75, t);
+const bellX = t => (PH ? -.85 : -1) * sm3(2.3, 2.8, t);
 
 const $ = id => document.getElementById(id);
 const stage = $('j-stage');
@@ -65,6 +70,8 @@ function measure() {
   if (!stage) return;
   LAY.W = stage.clientWidth || innerWidth; LAY.H = stage.offsetHeight || innerHeight; LAY.vis = Math.min(probe.offsetHeight || innerHeight, LAY.H);
   if (JM !== 'j-on') LAY.vis = LAY.H;
+  const sk = $('j-skip'); LAY.skip = sk && sk.offsetParent ? offs(sk) : null;
+  const hd = document.querySelector('header'); LAY.head = hd ? hd.offsetHeight : 73;
   const els = [[document.querySelector('#top .hero-text')], [document.querySelector('#j-t1 > div')], [document.querySelector('#j-t2 > div')], [$('j-card-in')]];
   LAY.box = els.map((e, k) => {
     const o = e[0] && e[0].offsetParent !== null ? offs(e[0]) : null;
@@ -75,7 +82,7 @@ function measure() {
     let right = o ? o.x + o.w : LAY.W * .44;
     if (o && e[0]) right = o.x + Math.max(...[].map.call(e[0].querySelectorAll('h1,p,.hero-actions a'), n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().width; }), 200);
     const x0 = Math.min(right + 32, LAY.W * .56);
-    return { x0, x1: LAY.W - 24, y0: 84, y1: LAY.H - 40, cap: LAY.H * (k ? .19 : .185) };
+    return { x0, x1: LAY.W - 24, y0: LAY.head + (k ? 30 : 11), y1: LAY.H - 40, cap: LAY.H * (k ? .19 : .185) };
   });
 }
 /* кадр стадії k: s — пікселів на одиницю, ox/oy — де на екрані центр стійки */
@@ -87,16 +94,17 @@ function frameOf(k) {
   return { s, ox, oy };
 }
 function frameAt(t) {
-  const k = clamp(Math.floor(t), 0, 2), f = sm3(0, 1, t - k), a = frameOf(k), b = frameOf(k + 1);
+  const k = clamp(Math.floor(t), 0, 2), f = sm3(0, k === 2 ? .5 : 1, t - k), a = frameOf(k), b = frameOf(k + 1); // кадр S3 стає на місце раніше, ніж з'являються листок і кнопка
   return { s: lerp(a.s, b.s, f), ox: lerp(a.ox, b.ox, f), oy: lerp(a.oy, b.oy, f) };
 }
 
 /* ---------- HTML поверх сцени: стійка, ранок, кнопка-дзвінок, підказка, «Приклад» ---------- */
 const UI = { btn: $('j-bell'), tip: $('j-tip'), ex: $('j-ex'), day: $('j-day'), ring: $('j-ring'), cache: '' };
 /* «Приклад» — біля повідомлень і листка: [x, y, вирівнювання праворуч] в одиницях сцени */
-const EX = [[1.2, 2.14], [1.62, 4.02], PH ? [1.7, 4.02] : [2.42, 2.98]];
-function place(t, f) {
-  const bx = bellX(t), day = dayOf(t), key = [t.toFixed(3), f.s.toFixed(1), f.ox.toFixed(0), f.oy.toFixed(0), LAY.W].join();
+const EX = PH ? [[1.3, 1.86], [1.6, 1.74], [CARD.x + CARD.w / 2, CARD.y - CARD.h / 2 - .24]] : [[1.2, 1.99], [1.5, 1.74], [2.42, 2.98]];
+/* shown — номер постера на екрані (у режимі постерів); «Приклад» видно лише разом із предметом */
+function place(t, f, shown) {
+  const bx = bellX(t), day = dayOf(t), key = [t.toFixed(3), f.s.toFixed(1), f.ox.toFixed(0), f.oy.toFixed(0), LAY.W, shown].join();
   if (key === UI.cache) return; UI.cache = key;
   stage.style.setProperty('--j-fy', (f.oy - 1.02 * f.s).toFixed(1) + 'px');
   if (UI.day) UI.day.style.opacity = day.toFixed(3);
@@ -104,14 +112,18 @@ function place(t, f) {
   if (UI.ring) { const s = UI.ring.style; s.width = (3.6 * f.s).toFixed(0) + 'px'; s.height = (1.1 * f.s).toFixed(0) + 'px'; s.left = (f.ox + bx * f.s - 1.8 * f.s).toFixed(1) + 'px'; s.top = (f.oy - .5 * f.s).toFixed(1) + 'px'; }
   if (UI.tip) {
     const o = 1 - sm3(0, .12, t); UI.tip.style.opacity = o.toFixed(3); UI.tip.style.visibility = o < .01 ? 'hidden' : 'visible';
-    UI.tip.style.transform = 'translate(' + (f.ox + bx * f.s).toFixed(1) + 'px,' + Math.min(f.oy + (PH ? .36 : .42) * f.s, LAY.vis - (PH ? 40 : 34)).toFixed(1) + 'px) translateX(-50%)';
+    const tw = UI.tip.offsetWidth || 130, sk = LAY.skip;
+    let x = f.ox + bx * f.s, y = Math.min(f.oy + (PH ? .36 : .42) * f.s, LAY.vis - (PH ? 40 : 34));
+    if (sk && x + tw / 2 > sk.x - 8 && y + 20 > sk.y - 8) { x = Math.max(8 + tw / 2, x - .34 * f.s - 8 - tw / 2); y = f.oy - 1.86 * f.s - 10; } // низький екран: підказка ліворуч від кнопки дзвінка, а не під «Пропустити»
+    UI.tip.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translateX(-50%)';
   }
   if (UI.ex) {
-    const n = t < 1.5 ? 0 : t < 2.4 ? 1 : 2, o = n === 0 ? trap(t, .7, .95, 1.15, 1.4) : n === 1 ? trap(t, 1.6, 1.9, 2.1, 2.3) : sm3(2.7, 2.95, t);
+    let n = t < 1.5 ? 0 : t < 2.4 ? 1 : 2, o = n === 0 ? trap(t, .7, .95, 1.15, 1.4) : n === 1 ? trap(t, 1.6, 1.9, 2.04, 2.2) : sm3(2.75, 2.95, t);
+    if (shown !== undefined) { n = Math.max(0, shown - 1); o = shown ? 1 : 0; }
     const p = EX[n], el = UI.ex.style; el.opacity = o.toFixed(3); el.visibility = o < .01 ? 'hidden' : 'visible';
     const w = UI.ex.offsetWidth || 70;
     el.transform = 'translate(' + clamp(f.ox + p[0] * f.s - w, 8, LAY.W - w - 8).toFixed(1) + 'px,' + (f.oy - p[1] * f.s - 9).toFixed(1) + 'px)';
-    UI.ex.classList.toggle('day', day > .5);
+    UI.ex.classList.toggle('day', day > .35);
   }
 }
 
@@ -122,13 +134,14 @@ function jSet(el, o, y, keepVis) {
   el.style.opacity = o < .002 ? 0 : o.toFixed(3); if (!keepVis) el.style.visibility = o < .01 ? 'hidden' : 'visible';
   el.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : '';
 }
-function jText(j) {
-  const o0 = 1 - sm3(.12, .38, j), o1 = trap(j, .56, .8, 1.16, 1.36), o2 = trap(j, 1.56, 1.8, 2.14, 2.34), o3 = trap(j, 2.56, 2.8, 3.62, 3.9);
+function jText(j, t, under) {
+  const o0 = 1 - sm3(.12, .38, j), o1 = trap(j, .56, .8, 1.16, 1.36), o2 = sm3(1.56, 1.8, j) * (1 - sm3(2.24, 2.42, t)), o3 = sm3(2.5, 2.75, t) * (1 - sm3(3.62, 3.9, j));
   jSet(JT.hero, o0, -24 * (1 - o0)); jSet(JT.t1, o1, j < 1 ? 24 * (1 - o1) : -24 * (1 - o1)); jSet(JT.t2, o2, j < 2 ? 24 * (1 - o2) : -24 * (1 - o2));
-  jSet(JT.card, o3, j < 3.2 ? 24 * (1 - o3) : -24 * (1 - o3), true); JT.card.classList.toggle('live', o3 > .5);
+  jSet(JT.card, o3, j < 3.2 ? 0 : -24 * (1 - o3), true); JT.card.classList.toggle('live', o3 > .5); // без в'їзду знизу: кнопка не наїжджає на листок
   jSet(JT.hint, o0, 0);
   if (JT.skip) { const os = 1 - sm3(3.3, 3.62, j); jSet(JT.skip, os, 0); JT.skip.tabIndex = os < .5 ? -1 : 0; }
-  CL.toggle('j-day', dayOf(tOf(j)) > .5 && j < SCREENS - .12); // світлий ранок: шапка й «Пропустити» темним по світлому
+  CL.toggle('j-day', dayOf(t) > .35 && !under); // світлий ранок: шапка й «Пропустити» темним по світлому
+  CL.toggle('j-under', under); // аркуш під шапкою: за його заокругленими кутами темно, а не ранок
 }
 
 let R = null; // відмальовка (після завантаження three.js або постерів)
@@ -144,7 +157,7 @@ function putPoster(k, f, o, dy) {
 }
 function posters(n, onScroll) {
   if (!POST.el || POST.imgs.length) return;
-  const kind = PH ? 'ph' : 'pc', src = k => '3d/p-' + kind + '-' + k + '.webp?v=' + V3D;
+  const kind = PH ? 'ph' : 'pc', src = k => '3d/p-' + kind + '-' + k + (COMPACT && k === 3 ? 'c' : '') + '.webp?v=' + V3D;
   for (let k = 0; k < n; k++) {
     const im = new Image(); im.alt = ''; im.decoding = 'async';
     im.onload = () => { im.classList.add('ok'); dirtyLay = true; if (!k) dbg.poster = 'shown'; };
@@ -152,7 +165,7 @@ function posters(n, onScroll) {
   }
   const rest = () => POST.imgs.forEach((im, k) => { if (k && !im.src) im.src = src(k); });
   if (n > 1) {
-    if (onScroll) addEventListener('scroll', rest, { once: true, passive: true }); // решта кадрів — лише якщо гортають, поки 3D ще вантажиться
+    if (onScroll) { if (scrollY > 4) setTimeout(rest, 0); else addEventListener('scroll', rest, { once: true, passive: true }); } // решта кадрів — лише якщо гортають, поки 3D ще вантажиться
     else POST.imgs[0].addEventListener('load', () => (window.requestIdleCallback ? requestIdleCallback(rest, { timeout: 1200 }) : setTimeout(rest, 200)), { once: true });
   }
   POST.imgs[0].src = src(0);
@@ -160,19 +173,20 @@ function posters(n, onScroll) {
 /* кадр найближчої стадії (зміна — коротке перетікання в CSS): два повідомлення ніколи не двояться під час прокрутки */
 function paintPosters(t, press) {
   const f = frameAt(t); f.bx = bellX(t);
-  let on = Math.round(t);
+  let on = t > 2.28 ? 3 : t >= 2 ? 2 : Math.round(t);
   if (!(POST.imgs[on] && POST.imgs[on].classList.contains('ok'))) on = 0;
   POST.imgs.forEach((im, k) => putPoster(k, f, k === on ? 1 : 0, press));
+  f.shown = on;
   return f;
 }
 function posterRender() {
   let last = -1, lastP = 0;
   return {
-    frame(now, dt, js, covered) {
+    frame(now, dt, t, covered) {
       const press = pressAt(now);
-      if (covered || (Math.abs(js - last) < 1e-4 && !press && !lastP && !dirtyLay)) return;
-      last = js; lastP = press; dirtyLay = false;
-      const t = tOf(js); place(t, paintPosters(t, press * 7)); dbg.frames++;
+      if (covered || (Math.abs(t - last) < 1e-4 && !press && !lastP && !dirtyLay)) return;
+      last = t; lastP = press; dirtyLay = false;
+      const f = paintPosters(t, press * 7); place(t, f, f.shown); dbg.frames++;
     }
   };
 }
@@ -185,7 +199,7 @@ function stillBoot(mode) {
   dbg.mode = mode;
   if (navigator.connection && navigator.connection.saveData) return;
   posters(1);
-  const paint = () => { if (!POST.imgs[0]) return; measure(); const f = paintPosters(0, 0); if (mode !== 'svg' || !MOBILE) place(0, f); };
+  const paint = () => { if (!POST.imgs[0]) return; measure(); const f = paintPosters(0, 0); if (mode !== 'svg' || !MOBILE) place(0, f, 0); };
   POST.imgs[0].addEventListener('load', paint);
   addEventListener('resize', paint);
   if (document.fonts) document.fonts.ready.then(paint);
@@ -217,7 +231,7 @@ function ring() {
 
 /* ---------- WebGL-сцена ---------- */
 async function glBoot(canvas) {
-  if (!CAP) { posters(PH ? 4 : 1, true); R = posterRender(); } // поки вантажиться three.js — ті самі постери, що й у слабкому режимі
+  if (!CAP) { posters(4, true); R = posterRender(); } // поки вантажиться three.js — ті самі постери, що й у слабкому режимі
   const T = await window.IMX3D.load();
   /* шрифт потрібен для написів на повідомленнях і листку */
   const fonts = () => Promise.all(['800', '700', '600'].map(w => document.fonts.load(w + ' 80px Manrope', 'ЗАїє₴0')));
@@ -331,29 +345,31 @@ async function glBoot(canvas) {
   const fade = (g, o) => { g.visible = o > .004; g.userData.m.forEach(m => { const tr = o < .995; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = o; }); };
   const wrap = (g, txt, max) => { const o = []; let l = ''; for (const w of txt.split(' ')) { const n = l ? l + ' ' + w : w; if (g.measureText(n).width > max && l) { o.push(l); l = w; } else l = n; } o.push(l); return o; };
   function bubble(txt, bot) {
-    const fs = 76, W0 = 1000, c = document.createElement('canvas').getContext('2d'); c.font = `700 ${fs}px Manrope,sans-serif`;
-    const n = wrap(c, txt, W0 - 140).length, h0 = Math.round(n * fs * 1.24 + 165);
+    const W0 = 1000, fs = PH ? (bot ? 78 : 80) : 76, wd = PH ? (bot ? 3.2 : 3) : 2.5, side = PH ? 120 : 140;
+    const c = document.createElement('canvas').getContext('2d'); c.font = `700 ${fs}px Manrope,sans-serif`;
+    const n = wrap(c, txt, W0 - side).length, h0 = Math.round(n * fs * 1.24 + (PH ? 100 : 165));
     const map = tex(W0, h0, (g, a, b) => {
       g.fillStyle = bot ? COL.blue : COL.client; g.fillRect(0, 0, a, b);
       g.fillStyle = bot ? COL.white : COL.text; g.font = `700 ${fs}px Manrope,sans-serif`;
-      wrap(g, txt, a - 140).forEach((l, i) => g.fillText(l, 70, 112 + i * fs * 1.24));
-      g.font = '600 56px Manrope,sans-serif'; g.globalAlpha = bot ? .94 : .78; g.textAlign = 'right'; g.fillText('22:15', a - 58, b - 40); g.globalAlpha = 1; g.textAlign = 'left';
+      wrap(g, txt, a - side).forEach((l, i) => g.fillText(l, side / 2, (PH ? 48 + fs * .93 : 112) + i * fs * 1.24));
+      if (!PH) { g.font = '600 56px Manrope,sans-serif'; g.globalAlpha = bot ? .94 : .78; g.textAlign = 'right'; g.fillText('22:15', a - 58, b - 40); g.globalAlpha = 1; g.textAlign = 'left'; }
     });
-    const g = plate(2.5, 2.5 * h0 / W0, .24, .1, map, std({ color: bot ? COL.rimBot : COL.rimClient, metalness: 1, roughness: .28, envMap: envN })); g.userData.h = h0 / W0; return g;
+    const g = plate(wd, wd * h0 / W0, .24, .1, map, std({ color: bot ? COL.rimBot : COL.rimClient, metalness: 1, roughness: .28, envMap: envN })); g.userData.w = wd; g.userData.h = wd * h0 / W0; return g;
   }
   const q1 = bubble('Скільки коштує манікюр з покриттям?', false);
   await pause();
-  const q2 = bubble('650\u00a0₴, близько пів другої години. Завтра вільно о\u00a012:00. Записати?', true);
+  const q2 = bubble('650\u00a0₴, близько півтори години. Завтра вільно о\u00a012:00. Записати?', true);
   await pause();
-  const paper = tex(1000, 1240, (g, w, h) => {
+  const paper = tex(1000, !PH ? 1240 : COMPACT ? 890 : 1180, (g, w, h) => {
     g.fillStyle = COL.white; g.fillRect(0, 0, w, h); g.fillStyle = COL.ink;
-    g.font = '700 82px Manrope,sans-serif'; g.fillText('Нова заявка', 78, 146);
-    g.font = '800 196px Manrope,sans-serif'; g.fillText('Олена', 70, 364);
-    g.fillStyle = COL.blue; g.fillRect(78, 436, 844, 9); g.fillStyle = COL.ink;
-    g.font = '700 92px Manrope,sans-serif'; ['Манікюр', 'з покриттям', 'завтра о 12:00'].forEach((l, i) => g.fillText(l, 78, 576 + i * 118));
-    g.font = '600 76px Manrope,sans-serif'; g.globalAlpha = .8; g.fillText('Прийшла о 22:15,', 78, 1030); g.fillText('поки ви спали', 78, 1128); g.globalAlpha = 1;
+    const P = !PH ? { t: [82, 146], n: [196, 364], line: 436, l: [92, 576, 118], f: [76, 1030, 1128] } : COMPACT ? { t: [104, 140], n: [210, 368], line: 438, l: [112, 578, 130] } : { t: [96, 150], n: [200, 372], line: 440, l: [104, 580, 128], f: [92, 990, 1102] };
+    g.font = `700 ${P.t[0]}px Manrope,sans-serif`; g.fillText('Нова заявка', 78, P.t[1]);
+    g.font = `800 ${P.n[0]}px Manrope,sans-serif`; g.fillText('Олена', 70, P.n[1]);
+    g.fillStyle = COL.blue; g.fillRect(78, P.line, 844, 9); g.fillStyle = COL.ink;
+    g.font = `700 ${P.l[0]}px Manrope,sans-serif`; ['Манікюр', 'з покриттям', 'завтра о 12:00'].forEach((l, i) => g.fillText(l, 78, P.l[1] + i * P.l[2]));
+    if (P.f) { g.font = `600 ${P.f[0]}px Manrope,sans-serif`; g.globalAlpha = .82; g.fillText('Прийшла о 22:15,', 78, P.f[1]); g.fillText('поки ви спали', 78, P.f[2]); g.globalAlpha = 1; }
   });
-  const card = plate(2.1, 2.6, .08, .02, paper, std({ color: 0xffffff, roughness: .9, envMap: envD }));
+  const card = plate(CARD.w, CARD.h, .08, .02, paper, std({ color: 0xffffff, roughness: .9, envMap: envD })); card.userData.w = CARD.w; card.userData.h = CARD.h;
   const stick = new T.Mesh(new T.CylinderGeometry(.04, .04, 1.3, 20), std({ color: COL.chromeDay, metalness: 1, roughness: .2, envMap: envD, transparent: true })); stick.visible = false; scene.add(stick);
   const redraw = () => texts.forEach(t => { const c = t.userData.c; t.userData.draw(c.getContext('2d'), c.width, c.height); t.needsUpdate = true; });
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => { redraw(); dirty = true; });
@@ -379,20 +395,20 @@ async function glBoot(canvas) {
     }
     for (let i = 0; i < 2; i++) { const u = clamp((since - 80 - i * 160) / 900, 0, 1); setRing(rings[5 + i], bx, lerp(1.6, 4, 1 - (1 - u) * (1 - u)), u > 0 && u < 1 ? .85 * (1 - u) : 0); }
     /* клієнт: вилітає від дзвінка, на S2 піднімається */
-    const in1 = sm3(.34, .92, t), up = sm3(1.14, 1.76, t), out = 1 - sm3(2.14, 2.42, t);
+    const in1 = sm3(.34, .92, t), up = sm3(1.14, 1.76, t), out = 1 - sm3(2.02, 2.3, t); // пузирі зникають ще вночі
     const e1 = 1 - (1 - in1) * (1 - in1) * (1 - in1);
-    q1.position.set(lerp(lerp(.3, -.15, e1), -.4, up), lerp(lerp(2.25, 2.75, e1), 4, up), lerp(.1, -.3, up));
-    q1.rotation.set(-.04, lerp(.12, .1, up), lerp(.02, .012, up)); q1.scale.setScalar(lerp(lerp(.3, 1.12, e1), .86, up));
+    q1.position.set(lerp(lerp(.3, PH ? -.05 : -.15, e1), PH ? -.1 : -.4, up), lerp(lerp(2.25, 2.75, e1), PH ? 4.14 : 4, up), lerp(.1, -.3, up));
+    q1.rotation.set(-.04, lerp(.12, .1, up), lerp(.02, .012, up)); q1.scale.setScalar(lerp(lerp(.3, PH ? 1 : 1.12, e1), PH ? 1 : .86, up));
     fade(q1, sm3(.34, .62, t) * out);
     const in2 = sm3(1.42, 1.94, t), e2 = 1 - (1 - in2) * (1 - in2) * (1 - in2);
-    q2.position.set(lerp(.1, .2, e2), lerp(2.3, 2.65, e2), .45); q2.rotation.set(-.03, -.09, -.008); q2.scale.setScalar(lerp(.4, 1.05, e2));
+    q2.position.set(PH ? 0 : lerp(.1, .2, e2), PH ? lerp(2.3, 2.76, e2) : lerp(2.3, 2.65, e2), .45); q2.rotation.set(-.03, PH ? -.05 : -.09, PH ? -.004 : -.008); q2.scale.setScalar(lerp(.4, PH ? 1 : 1.05, e2));
     fade(q2, sm3(1.42, 1.7, t) * out);
     /* ранковий листок «Нова заявка» */
-    const c = sm3(2.44, 2.94, t), ec = 1 - (1 - c) * (1 - c);
-    const cx = PH ? .66 : 1.34, cy = PH ? 2.5 : 1.45;
-    card.position.set(cx + (1 - ec) * .7, cy - (1 - ec) * .25, -1.3); card.rotation.set(-.1, -.14, .035 + (1 - ec) * .05);
+    const c = sm3(2.55, 2.95, t), ec = 1 - (1 - c) * (1 - c);
+    card.position.set(CARD.x + (1 - ec) * .5, CARD.y - (1 - ec) * .25, -1.3); card.rotation.set(-.1, -.14, .035 + (1 - ec) * .05);
     fade(card, c);
-    stick.visible = PH && c > .004; stick.material.opacity = c; stick.position.set(cx + .15, .65, -1.36);
+    const sh = CARD.y - CARD.h / 2 + .15;
+    stick.visible = PH && c > .004; stick.material.opacity = c; stick.scale.y = sh / 1.3; stick.position.set(CARD.x + .15, sh / 2, -1.36);
     /* камера: центр стійки стає точно в (ox, oy) екрана */
     const k = clamp(Math.floor(t), 0, 2), el = lerp(EL[k], EL[k + 1], sm3(0, 1, t - k)) + mouse.y * .035;
     const az = mouse.x * .11 + (CAP ? 0 : .045 * Math.sin(it / 1700));
@@ -444,10 +460,10 @@ async function glBoot(canvas) {
   dbg.stats = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pr: renderer.getPixelRatio() });
   let first = true;
   R = {
-    frame(now, dt, js, covered, jumped) {
+    frame(now, dt, t, covered, jumped) {
       if (covered || CL.contains('modal-lock')) { dirty = true; return; }
       if (dirtyLay) { dirtyLay = false; dirty = true; }
-      let moving = Math.abs(js - lastJ) > 1e-4; lastJ = js;
+      let moving = Math.abs(t - lastJ) > 1e-4; lastJ = t;
       if (moving && now - born > 900) lastAct = now;
       const k = 1 - Math.exp(-dt / 400), ox = mouse.x, oy = mouse.y;
       mouse.x += (mouse.tx - mouse.x) * k; mouse.y += (mouse.ty - mouse.y) * k;
@@ -458,9 +474,9 @@ async function glBoot(canvas) {
       const idle = !moving && !dirty && sway && ++skip % 2 === 0;
       if (!(moving || dirty || idle)) return;
       dirty = false;
-      const t = tOf(js), f = frameAt(t);
+      const f = frameAt(t);
       apply(t, f, LAY.W, LAY.H, now); place(t, f);
-      renderer.render(scene, cam); dbg.frames++; dbg.t = +t.toFixed(3);
+      renderer.render(scene, cam); dbg.frames++;
       if (first) { first = false; requestAnimationFrame(() => { CL.add('j-live'); dbg.poster = 'replaced'; }); }
       /* повільний пристрій: менша щільність пікселів */
       if (moving && !jumped && now - born > 3000 && dt < 50) { acc += dt; if (++cnt === 30) { slow = acc / 30 > 36 ? slow + 1 : 0; acc = cnt = 0; if (slow >= 3 && level < 2) { level++; slow = 0; dbg.level = level; setSize(); dirty = true; } } }
@@ -471,7 +487,8 @@ async function glBoot(canvas) {
     apply(t, frameAt(t), LAY.W, LAY.H, 0); scene.updateMatrixWorld(true);
     const radius = y => y < 0 || y > 1.8 ? 0 : y < .25 ? 1.585 : y < .42 ? 1.385 : y < 1.4 ? 1.3 * Math.pow(Math.cos(Math.asin((y - .42) / .98)), .86) : .26;
     let depth = 0; const boxes = [], v = new T.Vector3(), bx = bellX(t);
-    [[q1, 2.5, 2.5 * q1.userData.h], [q2, 2.5, 2.5 * q2.userData.h], [card, 2.1, 2.6]].forEach(([g, w, h]) => {
+    [q1, q2, card].forEach(g => {
+      const w = g.userData.w, h = g.userData.h;
       if (!g.visible) { boxes.push(null); return; }
       const box = new T.Box3();
       for (let i = 0; i <= 30; i++) for (let j = 0; j <= 30; j++) for (const z of [-.08, .08]) { v.set((i / 30 - .5) * w, (j / 30 - .5) * h, z).applyMatrix4(g.matrixWorld); box.expandByPoint(v); depth = Math.max(depth, radius(v.y) - Math.hypot(v.x - bx, v.z)); }
@@ -481,11 +498,27 @@ async function glBoot(canvas) {
     for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) if (boxes[a] && boxes[b] && boxes[a].intersectsBox(boxes[b])) pairs++;
     return { depth, pairs };
   };
-  dbg.renderNow = () => { const t = tOf(J.js), f = frameAt(t); apply(t, f, LAY.W, LAY.H, 0); renderer.render(scene, cam); };
+  /* прямокутники предметів і контур дзвінка на екрані (для перевірки, що текст на них не лягає); px за одиницю — для кеглю */
+  dbg.screen = () => {
+    const v = new T.Vector3(), W = LAY.W, H = LAY.H;
+    scene.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+    const pr = () => { v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+    const plateRect = g => {
+      if (!g.visible || g.userData.m[1].opacity < .1) return null;
+      const xs = [], ys = [], w = g.userData.w / 2, h = g.userData.h / 2;
+      [[-w, -h], [w, -h], [w, h], [-w, h]].forEach(c => { v.set(c[0], c[1], .08).applyMatrix4(g.matrixWorld); const p = pr(); xs.push(p[0]); ys.push(p[1]); });
+      const pxw = (Math.max(...xs) - Math.min(...xs)) / g.userData.w;
+      return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), pxPerCanvas: pxw * g.userData.w / 1000 };
+    };
+    const pts = [];
+    bells[0].g.parent && [bells[0], bells[1]].forEach((b, i) => { if (i && b.g.visible === false) return; b.g.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k += 7) { v.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld); pts.push(pr()); } }); });
+    return { q1: plateRect(q1), q2: plateRect(q2), card: plateRect(card), bell: pts };
+  };
+  dbg.renderNow = () => { const t = J.t, f = frameAt(t); apply(t, f, LAY.W, LAY.H, 0); renderer.render(scene, cam); };
 }
 
 /* ---------- спільний цикл: згладжена координата подорожі js, тексти від неї ж ---------- */
-const J = { js: 0 };
+const J = { js: 0, t: 0, u: 0, up: false };
 let lastT = 0, perfSy = 0, dirtyLay = true, relayoutGL = null;
 function loop(now) {
   requestAnimationFrame(loop);
@@ -497,9 +530,12 @@ function loop(now) {
   if (covered || Math.abs(tgt - J.js) > 1.2) J.js = tgt; // стрибок якорем: без «прольоту» крізь стадії
   else J.js += clamp((tgt - J.js) * (1 - Math.exp(-dt / 160)), -.08, .08);
   if (Math.abs(tgt - J.js) < 2e-4) J.js = tgt;
-  jText(J.js);
+  if (J.js > DAWN_ON) J.up = true; else if (J.js < DAWN_OFF) J.up = false;
+  if (jumped || covered) J.u = J.up ? 1 : 0; else J.u = clamp(J.u + (J.up ? dt : -dt * 1.6) / DAWN_MS, 0, 1);
+  J.t = J.u > 0 ? 2 + J.u : tOf(J.js); dbg.t = +J.t.toFixed(3);
+  jText(J.js, J.t, sy > hubTop - (LAY.head || 73) - 34);
   if (UI.btn) { const off = covered || J.js > 3.5; if (UI.btn.hidden !== off) UI.btn.hidden = off; }
-  if (R) R.frame(now, dt, J.js, covered, jumped);
+  if (R) R.frame(now, dt, J.t, covered, jumped);
 }
 let stageH = 1, rzP = false;
 function relayout() {
@@ -532,7 +568,6 @@ async function boot() {
 }
 
 if (JT) {
-  if (PH && JT.hint) JT.hint.textContent = 'Гортайте далі';
   stageH = stage.offsetHeight || innerHeight;
   requestAnimationFrame(loop);
   JT.card.addEventListener('focusin', () => { if (scrollY < stageH * 2.8) scrollTo({ top: stageH * 3.05, behavior: 'instant' }); });

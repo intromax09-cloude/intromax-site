@@ -1656,6 +1656,11 @@ d.className+=(d.className?' ':'')+c})();</script>
   html.j-day header .nav-cta,html.j-day header .burger{border-color:rgba(22,24,36,.4);}
   html.j-day header .burger span{background:var(--j-ink,#161824);}
   html.j-day header a:focus-visible,html.j-day header button:focus-visible,html.j-day .j-bell:focus-visible{outline-color:var(--j-ink,#161824);}
+  /* вранці активна мова — темна капсула */
+  html.j-day header .lang a[aria-current]{background:var(--j-ink,#131418);color:#fff;}
+  @media (min-width:901px) and (max-height:620px){ html.j-on .j-hint{display:none;} } /* низьке вікно: підказка лягала б на кнопки */
+  html.j-under .j-stage{background:#131418;}
+  html.j-under .j-stage > *{visibility:hidden !important;}
   html.j-on.j-day .j-skip{background:rgba(19,20,24,.88);border-color:transparent;}
 
   /* хаб: один непрозрачный лист; поднимается снизу и закрывает путешествие */
@@ -2471,7 +2476,7 @@ d.className+=(d.className?' ':'')+c})();</script>
         <a href="#hub-h0" class="btn btn-primary">Спробуйте бота просто тут</a>
       </div>
     </div>
-    <div class="j-hint" id="j-hint" aria-hidden="true">Крутіть далі</div>
+    <div class="j-hint" id="j-hint" aria-hidden="true">Гортайте далі</div>
     <a class="j-skip" id="j-skip" href="#hub-h0">Пропустити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></a>
   </div>
 </div>
