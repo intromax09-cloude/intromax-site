@@ -2092,16 +2092,17 @@ d.className+=(d.className?' ':'')+c})();</script>
   #services .svc-foot{margin:0;border-top:0;order:3;gap:8px;} .svc-foot .btn{flex:none;padding:0 16px;min-height:44px;}
   .svc-cost{min-width:0;} .svc-cost > b.pr{white-space:nowrap;font-weight:700;letter-spacing:-.02em;} .svc-cost > b.pr s{letter-spacing:0;} .svc-cost .svc-term{color:var(--text-dim);}
   .svc-more{margin:0;border:0;order:5;} .svc-more summary{font-size:14px;color:var(--link);} .svc-more summary::after,.support-more summary::after{border-color:currentColor;}
+  .svc > ul,.svc > .svc-vars{order:4;margin:8px 0;min-width:0;}
   .svc-more ul{margin:4px 0 0;} .svc-more .svc-vars{margin:12px 0 0;padding:14px 0 4px;border-top:1px solid var(--line);} .svc-vars p{font-size:13px;}
   @media (min-width:901px){
     #services .svc{grid-template-columns:44px 250px minmax(0,1fr) auto;gap:0 22px;padding:20px 26px 10px;}
-    .svc h3{padding-top:10px;} .svc p{padding-top:9px;} .svc-more{grid-column:3 / -1;}
-    #services .svc-foot{padding:0;gap:26px;align-items:center;} .svc-cost{text-align:right;min-width:170px;} .svc-cost > b.pr{font-size:24px;}
+    .svc h3{padding-top:10px;} .svc p{padding-top:9px;} #services .svc{grid-template-rows:auto 1fr;} .svc-more,.svc > ul{grid-column:3;grid-row:2;} .svc > .svc-vars{grid-column:3;grid-row:3;}
+    #services .svc-foot{grid-column:4;grid-row:1 / span 2;padding:0 0 10px;gap:26px;align-items:center;} .svc-cost{text-align:right;min-width:170px;} .svc-cost > b.pr{font-size:24px;}
   }
   @media (max-width:900px){
     .svc-set{margin:0 0 26px;} .svc-set > p{margin-left:16px;} .svc-set > div{border-radius:22px;}
     #services .svc{grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:18px 16px;align-items:center;}
-    .svc p,.svc-more{grid-column:2;} .svc-more{margin-bottom:-8px;}
+    .svc p,.svc-more,.svc > ul,.svc > .svc-vars{grid-column:2;} .svc-more{margin-bottom:-8px;}
     #services .svc-foot{grid-column:2;padding:10px 0 0;align-items:center;} .svc-cost > b.pr{font-size:25px;}
   }
   @media (hover:hover){
@@ -2157,7 +2158,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   #cta .cta{background:var(--sig-fill);border:0;border-radius:56px 56px 14px 56px;padding:72px 64px;text-align:left;box-shadow:0 0 160px 0 rgba(37,99,245,.35);max-width:none;}
   #cta .cta h2{font-size:clamp(44px,6vw,88px);line-height:.98;letter-spacing:-.045em;max-width:12ch;margin:0 0 22px;color:#fff;}
   #cta .cta p{color:#fff;font-size:19px;margin:0 0 34px;max-width:46ch;}
-  #cta .cta-actions{justify-content:flex-start;margin-left:0;}
+  #cta .cta-actions{justify-content:flex-start;align-items:center;margin-left:0;}
   #cta .cta-actions .btn{background:rgba(9,22,74,.34) !important;color:#fff !important;border-color:transparent !important;}
   #cta .cta-actions .btn.cta-primary{background:#fff !important;color:var(--sig-lo) !important;}
   #cta .cta-primary .arr{background:rgba(23,69,220,.14);} #cta .cta-primary svg{stroke:var(--sig-lo);}
@@ -2191,7 +2192,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   .j-bg .g0{background:radial-gradient(70% 80% at 74% 52%,rgba(37,99,245,.34),transparent 72%);}
   @media (prefers-reduced-motion:reduce){ .j-stage::before{animation:none;} }
 </style>
-<noscript><style>.sg b{transform:none;opacity:1}.hub-panel[hidden]{display:block!important;content-visibility:visible!important}#intro{display:none}.bloom,.navlinks a,.nav-cta{opacity:1;transform:none}</style></noscript>
+<noscript><style>.sg b{transform:none;opacity:1}.proc-text p,.pt-n,.price-note,.price-note b,.proc-list span{color:#fff}.pp-cap{color:#fff}.hub-panel[hidden]{display:block!important;content-visibility:visible!important}#intro{display:none}.bloom,.navlinks a,.nav-cta{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#hub-h0">До змісту</a>
