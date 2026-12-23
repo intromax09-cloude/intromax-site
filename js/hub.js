@@ -45,6 +45,7 @@
   /* перехід до якоря. Інший розділ — одразу до його початку (він проявляється), той самий — плавно */
   function go(id, o){
     o = o || {};
+    if(window.IMX_LENIS) window.IMX_LENIS.reset(); /* інерція колеса (js/motion.js) не перебиває перехід */
     if(id === 'top'){ window.scrollTo({top:0, behavior:'instant'}); return; }
     var n = MAP[id] || (/^case-/.test(id) ? 'cases' : null), changed = n ? show(n) : false;
     var el = id === 'hero-chat' || id === 'hub-h0' ? document.getElementById('hub-h0') : (/^case-/.test(id) ? document.getElementById('cases') : document.getElementById(id));
