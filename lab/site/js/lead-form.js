@@ -437,6 +437,14 @@
   document.getElementById('lead-done-close').addEventListener('click', close);
   overlay.addEventListener('mousedown', function(e){ if(e.target === overlay) close(); });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && overlay.classList.contains('open')) close();
+    if(!overlay.classList.contains('open')) return;
+    if(e.key === 'Escape'){ close(); return; }
+    if(e.key !== 'Tab') return;
+    /* Tab не виходить за вікно */
+    var list = [].filter.call(box.querySelectorAll('a[href],button,input,textarea,select'), function(x){ return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length; });
+    if(!list.length) return;
+    var first = list[0], last = list[list.length - 1], at = document.activeElement;
+    if(!box.contains(at) || (e.shiftKey && (at === first || at === box))){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if(!e.shiftKey && at === last){ e.preventDefault(); first.focus(); }
   });
 })();

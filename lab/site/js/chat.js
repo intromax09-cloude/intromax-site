@@ -422,9 +422,11 @@
   /* ---------- калькулятор набору: формула та сама, що в конструкторі ---------- */
   function kit(){ return window.IMX_KIT || null; }
   function quote(keys){ var K = kit(); return K && keys.length ? K.quote(keys) : null; }
+  /* назви на випадок, коли конструктор ще не завантажився (вітання повторного візиту йде раніше) */
+  var SVC = {'ig-bot':'Бот у Direct', 'tg-bot':'Telegram-бот', 'ai-agent':'AI-агент', site:'Сайт-візитка', 'site-pro':'Розширений сайт / магазин', automation:'Автоматизація процесів', tma:'Telegram Mini App'};
   function names(keys){
     var K = kit(), all = K ? K.items() : [];
-    return keys.map(function(k){ var n = k; all.forEach(function(it){ if(it.k === k) n = it.n; }); return n; });
+    return keys.map(function(k){ var n = SVC[k] || k; all.forEach(function(it){ if(it.k === k) n = it.n; }); return n; });
   }
   function priceNote(r){
     if(window.IMX_PROMO) return r.pack ? fmt(' Це ціна пакета «{pack}» до 31 грудня.', r)
@@ -598,7 +600,7 @@
       var had = st.demo.cart[i];
       return {t:'＋ ' + it[0] + ' · ' + it[1] + (had ? '  ×' + had : ''), on:!!had, wide:true, toggle:function(el){
         st.demo.cart[i] = (st.demo.cart[i] || 0) + 1;
-        el.classList.add('on');
+        el.classList.add('on'); el.setAttribute('aria-pressed', 'true');
         el.textContent = '＋ ' + it[0] + ' · ' + it[1] + '  ×' + st.demo.cart[i];
         var c = cartSum(), done = el.parentNode.querySelector('[data-sum]');
         done.textContent = fmt('Оформити · {sum}', {sum:money(c.sum)});

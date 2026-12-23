@@ -2029,6 +2029,8 @@ d.className+=(d.className?' ':'')+c})();</script>
   .sg i{position:absolute;display:block;left:var(--x);top:var(--y);width:var(--w);height:var(--h);--r:min(120px,calc(var(--h) * .36));}
   .sg b{position:absolute;inset:0;display:block;border-radius:var(--r);transform:scale(.12);opacity:0;}
   .sg .q b{background:#30343d;border-bottom-left-radius:14px;transform-origin:0 100%;}
+  /* сіра бульбашка — «друкує…»: три крапки, щоб не читалась як порожня кнопка */
+  .sg .q b::after{content:'';position:absolute;left:50%;top:50%;width:72px;height:12px;margin:-6px 0 0 -36px;background:radial-gradient(circle 6px,#7d8494 96%,transparent) 0 0/24px 12px repeat-x;}
   .sg .a b{background:var(--sig-fill);border-bottom-right-radius:18px;transform-origin:100% 100%;box-shadow:0 0 140px 10px rgba(37,99,245,.38);}
   .sg .a.l b{border-bottom-right-radius:var(--r);border-bottom-left-radius:18px;transform-origin:0 100%;}
   .sg.on b{animation:sgPop .85s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--d,0s);}
@@ -2044,13 +2046,13 @@ d.className+=(d.className?' ':'')+c})();</script>
   #order .q{--x:50%;--y:26px;} #order .a{--x:61%;--y:60px;--w:46%;--h:420px;}
   #routine .a{--x:-10%;--y:90px;--w:44%;--h:430px;}
   #cases .q{--x:52%;--y:34px;} #cases .a{--x:64%;--y:40px;--w:46%;--h:520px;} #cases .a.l{--x:-8%;--y:760px;--w:36%;--h:420px;}
-  #process .q{--x:45%;--y:470px;} #process .a{--x:62%;--y:310px;--w:48%;--h:390px;}
+  #process .q{display:none;} #process .a{--x:62%;--y:310px;--w:48%;--h:390px;}
   #terms .a{--x:-7%;--y:150px;--w:46%;--h:330px;}
   #faq .q{--x:11%;--y:330px;} #faq .a{--x:-6%;--y:440px;--w:36%;--h:360px;--d:.24s;}
   #fit .a{--x:56%;--y:40px;--w:52%;--h:330px;--d:.1s;}
   #reviews .q{--x:54%;--y:30px;} #reviews .a{--x:65%;--y:50px;--w:44%;--h:420px;}
   @media (max-width:900px){
-    .sg .q{display:none;} .sg .a{--d:.1s;} .sg u{display:none;} .sg .a b{box-shadow:0 0 90px 6px rgba(37,99,245,.34);}
+    .sg .q{display:none;} .sg .q b::after{content:none;} .sg .a{--d:.1s;} .sg u{display:none;} .sg .a b{box-shadow:0 0 90px 6px rgba(37,99,245,.34);}
     #hub-h0 .q{display:block;--x:-14%;--y:150px;--w:58%;--h:120px;} #hub-h0 .a{--x:22%;--y:26px;--w:96%;--h:330px;}
     #services .q{display:block;--x:-20%;--y:900px;--w:60%;--h:180px;} #services .a{--x:46%;--y:-60px;--w:76%;--h:270px;} #services .a.l{--x:-30%;--y:1500px;--w:90%;--h:420px;}
     #order .a{--x:30%;--y:70px;--w:92%;--h:360px;}
@@ -2088,7 +2090,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   .svc::before{content:'';position:absolute;z-index:-1;inset:0;background:var(--sig-fill);border-radius:0 90px 20px 0;transform:translateX(-101%);transition:transform .42s cubic-bezier(.2,.8,.2,1);}
   .svc > *,.svc-cost span,.svc-cost s,.svc-more summary,.svc li,.svc-ico{transition:color .2s ease,background .2s ease;}
   .svc h3{margin:0;font-family:'Manrope',sans-serif;font-size:19px;font-weight:700;line-height:1.3;letter-spacing:-.02em;}
-  .svc p{margin:0;font-size:15px;} .svc li{font-size:15px;} .svc li::before{background:var(--text-dim);}
+  .svc p{margin:0;font-size:16px;line-height:1.5;} .svc li{font-size:16px;} .svc li::before{background:var(--text-dim);}
   #services .svc-foot{margin:0;border-top:0;order:3;gap:8px;} .svc-foot .btn{flex:none;padding:0 16px;min-height:44px;}
   .svc-cost{min-width:0;} .svc-cost > b.pr{white-space:nowrap;font-weight:700;letter-spacing:-.02em;} .svc-cost > b.pr s{letter-spacing:0;} .svc-cost .svc-term{color:var(--text-dim);}
   .svc-more{margin:0;border:0;order:5;} .svc-more summary{font-size:14px;color:var(--link);} .svc-more summary::after,.support-more summary::after{border-color:currentColor;}
@@ -2117,8 +2119,8 @@ d.className+=(d.className?' ':'')+c})();</script>
   /* --- пакети --- */
   .pack{display:flex;flex-direction:column;padding:28px;}
   .pack .save{align-self:flex-start;border:0;border-radius:100px;background:var(--card-2);padding:6px 12px;font-size:13px;color:var(--soft);}
-  .pack h3{font-size:24px;} .pack p,.pack .rows div{font-size:15px;} .pack .was{font-size:13px;}
-  .pack .cost{margin-top:auto;padding-top:10px;} .pack .cost,.pack .cost .pr{font-size:30px;font-weight:800;letter-spacing:-.025em;}
+  .pack h3{font-size:24px;} .pack p,.pack .rows div{font-size:16px;} .pack .was{font-size:13px;}
+  .pack .cost{margin-top:auto;padding-top:10px;} .pack .cost .pr{white-space:nowrap;} .pack .cost,.pack .cost .pr{font-size:clamp(25px,8vw,30px);font-weight:800;letter-spacing:-.025em;}
   .pack .btn{width:100%;justify-content:center;min-height:50px;font-size:15px;}
   .pack .rows > div::before{content:'✓';color:var(--link);font-size:13px;top:1px;}
 
@@ -2132,7 +2134,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   #routine .calc-out :not(.btn-primary,.btn-primary *){color:#fff;border-color:rgba(255,255,255,.22);} .calc-big{font-weight:800;}
   .calc-out .calc-bar{background:rgba(255,255,255,.24);} .calc-out .calc-bar i{background:#fff;}
   .calc-out .btn-primary{background:#fff;color:var(--sig-lo);} .calc-out .btn-primary .arr{background:rgba(23,69,220,.14);} .calc-out .btn-primary svg{stroke:var(--sig-lo);}
-  .calc-out .btn-ghost{background:rgba(9,22,74,.34);}
+  .calc-out .btn-ghost{background:rgba(9,22,74,.34);} .calc-out :focus-visible{outline-color:#fff;}
 
   /* --- кейси: перший і сьомий широкі, щоб у сітці не було дірки --- */
   .case{overflow:hidden;} .case-num b{font-size:40px;} .case .btn{width:100%;min-height:48px;}
@@ -2144,6 +2146,13 @@ d.className+=(d.className?' ':'')+c})();</script>
     .cases:not(:has(.is-off)) .case:is(:nth-child(1),:nth-child(7)) .case-body p{display:block;}
     .cases:not(:has(.is-off)) .case:nth-child(1) .case-shot img{object-position:100% 0;}
   }
+
+  /* фільтр: чотири власні розробки — по дві в ряд, три клієнтські — в один ряд */
+  @media (min-width:1001px){ .cases:has(.case[data-kind="client"].is-off){grid-template-columns:repeat(2,1fr);} }
+
+  /* --- основний текст від 16 px, пояснення від 14 px: чек-лист п.6 --- */
+  #hub .term p,#hub .faq details p,#hub .case-body > p,#hub .review-card p,#hub .notfit li{font-size:16px;line-height:1.5;}
+  #hub .sup li,#hub .sup p,#hub .support > p{font-size:14px;line-height:1.5;}
 
   /* --- питання: один список --- */
   #faq .faq{background:var(--card);border:0;border-radius:24px;padding:4px 26px;} #faq .faq details:last-child{border-bottom:0;}
@@ -2162,8 +2171,8 @@ d.className+=(d.className?' ':'')+c})();</script>
   #cta .cta-actions .btn{background:rgba(9,22,74,.34) !important;color:#fff !important;border-color:transparent !important;}
   #cta .cta-actions .btn.cta-primary{background:#fff !important;color:var(--sig-lo) !important;}
   #cta .cta-primary .arr{background:rgba(23,69,220,.14);} #cta .cta-primary svg{stroke:var(--sig-lo);}
-  #cta .cta-actions .btn:is(:hover,:focus-visible,.tap-active){transform:translateY(-2px);} #cta .cta-actions .btn:focus-visible{outline-color:#fff;}
-  @media (hover:hover){ #cta .cta-actions .btn-ghost:hover{background:rgba(9,22,74,.55) !important;} }
+  #cta .cta-actions .btn:is(:focus-visible,.tap-active){transform:translateY(-2px);} #cta .cta-actions .btn:focus-visible{outline-color:#fff;}
+  @media (hover:hover){ #cta .cta-actions .btn:hover{transform:translateY(-2px);} #cta .cta-actions .btn-ghost:hover{background:rgba(9,22,74,.55) !important;} }
   #cta .cta-vows{justify-content:flex-start;color:#fff;font-size:15px;margin-top:34px;} #cta .cta-vows li::before{background:#fff;}
   @media (max-width:900px){
     #cta .cta{border-radius:38px 38px 10px 38px;padding:40px 24px;} #cta .cta h2{font-size:clamp(40px,12vw,52px);} #cta .cta p{font-size:17px;}
@@ -2178,6 +2187,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   #kit-list li button{min-width:44px;min-height:44px;margin:-10px 0;}
 
   /* --- вікна й форми --- */
+  #lead-form .field.invalid :is(input[type=text],textarea){border-color:#f08c8c;}
   .opts label{display:inline-flex;align-items:center;min-height:44px;font-size:14px;background:var(--card-2);border-color:transparent;color:var(--soft);}
   .opts input:checked + label{background:var(--sig);border-color:var(--sig);color:#fff;}
   .field .err{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:#ff9d9d;} .field .err[hidden]{display:none;}
