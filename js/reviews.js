@@ -373,8 +373,8 @@
     dBody.innerHTML = detailsHtml(rv);
     dOverlay.classList.add('open');
     document.documentElement.classList.add('modal-lock');
-    dOverlay.scrollTop = 0;
-    dBox.focus({preventScroll:true});
+    dBody.scrollTop = 0;
+    dBody.tabIndex = -1; dBody.focus({preventScroll:true}); /* крутиться вміст: фокус на ньому, щоб працювали клавіші */
   }
   function closeDetails(){
     if(!dOverlay.classList.contains('open')) return;
@@ -641,9 +641,10 @@
     unseenDone = false;
     overlay.classList.add('open');
     document.documentElement.classList.add('modal-lock');
-    box.setAttribute('tabindex','-1');
-    box.focus({preventScroll:true}); // читалка озвучує заголовок діалогу, а не кнопку «закрити»
-    overlay.scrollTop = 0;
+    var pane = formPane.hidden ? donePane : formPane;
+    pane.tabIndex = -1;
+    pane.focus({preventScroll:true}); // читалка озвучує заголовок діалогу, а не кнопку «закрити»; крутиться саме ця частина
+    pane.scrollTop = 0;
     if(statusEl.classList.contains('err')) statusEl.scrollIntoView({block:'nearest'});
   }
   function closeModal(){

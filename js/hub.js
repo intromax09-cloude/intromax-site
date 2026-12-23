@@ -65,7 +65,7 @@
     if(MAP[id] && history.replaceState) try{ history.replaceState(null, '', '#' + id); }catch(_){}
   });
   window.addEventListener('hashchange', function(e){ if(/#case-[a-z]+$/.test(e.oldURL || '') && !/#case-/.test(location.hash)) return; /* закрили кейс: лишаємось на тому ж місці */ var id = location.hash.slice(1); if(id && id !== 'top' && KNOWN.test(id)){ go(id, {instant:true}); caseFocus(id); } });
-  function caseFocus(id){ if(!/^case-/.test(id)) return; setTimeout(function(){ var ov = document.getElementById('case-overlay'), x = document.getElementById('case-x'); if(ov && x && ov.classList.contains('open')) x.focus({preventScroll:true}); }, 80); }
+  function caseFocus(id){ if(!/^case-/.test(id)) return; setTimeout(function(){ var ov = document.getElementById('case-overlay'), x = document.getElementById('case-modal-in'); if(ov && x && ov.classList.contains('open')) x.focus({preventScroll:true}); }, 80); }
   function ready(cb){ if(!root.classList.contains('intro-lock')) return cb(); setTimeout(function(){ ready(cb); }, 200); }
   var h0 = location.hash.slice(1);
   if(h0 && KNOWN.test(h0) && h0 !== 'top') ready(function(){ requestAnimationFrame(function(){

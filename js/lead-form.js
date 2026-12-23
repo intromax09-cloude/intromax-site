@@ -416,9 +416,8 @@
     render(key, preset);
     overlay.classList.add('open');
     document.documentElement.classList.add('modal-lock');
-    box.setAttribute('tabindex','-1');
-    box.focus({preventScroll:true});
-    overlay.scrollTop = 0;
+    pane.tabIndex = -1; pane.focus({preventScroll:true}); /* крутиться сама форма: фокус на ній, щоб працювали клавіші */
+    pane.scrollTop = 0;
   }
   function close(){
     overlay.classList.remove('open');
@@ -445,7 +444,7 @@
     var list = [].filter.call(box.querySelectorAll('a[href],button,input,textarea,select'), function(x){ return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length; });
     if(!list.length) return;
     var first = list[0], last = list[list.length - 1], at = document.activeElement;
-    if(!box.contains(at) || (e.shiftKey && (at === first || at === box))){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    if(!box.contains(at) || (e.shiftKey && (at === first || at === pane))){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
     else if(!e.shiftKey && at === last){ e.preventDefault(); first.focus(); }
   });
 

@@ -16,9 +16,9 @@
     var t = box.querySelector('.cm-title');
     if(t) t.id = 'case-modal-title';
     ov.classList.add('open');
-    ov.scrollTop = 0;
+    box.scrollTop = 0;
     document.documentElement.classList.add('modal-lock');
-    x.focus({preventScroll:true});
+    box.tabIndex = -1; box.focus({preventScroll:true}); /* крутиться вміст: фокус на ньому, щоб працювали клавіші */
     /* «Назад» закриває вікно, а не сторінку */
     if(mark !== false && history.pushState){ history.pushState(null, '', '#' + card.id); pushed = true; }
   }
