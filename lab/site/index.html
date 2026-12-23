@@ -1632,6 +1632,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   .j-card .btn-primary:focus-visible{outline:2px solid var(--j-ink,#131418);outline-offset:3px;}
   html.j-day .j-card .j-h{color:var(--j-ink,#131418);}
   html.j-day .j-card .j-line{color:var(--j-ink2,#3a3d45);}
+  html.j-day .rail a i{background:rgba(19,20,24,.38);} html.j-day .rail a.on i{background:var(--j-ink,#131418);} html.j-day .rail a{color:var(--j-ink,#131418);}
   .j-hint{position:absolute;z-index:5;left:max(24px,calc((100vw - 1240px)/2 + 24px));right:auto;bottom:26px;text-align:left;pointer-events:none;opacity:1;font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--j-text2,#a6a9b3);}
   .j-hint::after{content:'';display:block;width:1px;height:22px;margin:8px 0 0 .6em;background:linear-gradient(var(--j-ring,#4c86ff),transparent);}
 
@@ -2243,7 +2244,7 @@ d.className+=(d.className?' ':'')+c})();</script>
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
   var V = '202612240100';
-  var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'calculator', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras'];
+  var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'calculator', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras', 'signal'];
   var domDone = false, lazyWanted = false, lazySent = false, lazyFailed = false;
   /* файл не дійшов двічі (22.12.2026): відкрити всі вкладки, як без JS, і дати шлях до заявки — Telegram */
   function lazyFallback(){

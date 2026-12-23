@@ -43,7 +43,7 @@ const dayOf = t => sm3(2.18, 2.6, t);
    Це ж — прямокутники постерів, тому постер стає точно на місце живої сцени на будь-якому екрані */
 const B = {
   ph: [[-1.72, 1.72, 2.05, -.9], [-1.72, 1.72, 3.4, -.9], [-1.72, 1.72, 4.5, -.9], [-2.52, 1.86, 3.98, -.9]],
-  pc: [[-1.72, 1.72, 2.05, -.9], [-2.1, 1.72, 3.4, -.9], [-1.75, 1.75, 4.5, -.9], [-2.66, 2.34, 3, -.9]]
+  pc: [[-1.72, 1.72, 2.05, -.9], [-2.1, 1.72, 3.4, -.9], [-1.75, 1.75, 4.5, -.9], [-2.66, 2.56, 3, -.9]]
 }[PH ? 'ph' : 'pc'];
 const EL = [.17, .2, .14, .15]; // висота камери
 const bellX = t => (PH ? -.75 : -1) * sm3(2.15, 2.75, t);
@@ -94,7 +94,7 @@ function frameAt(t) {
 /* ---------- HTML поверх сцени: стійка, ранок, кнопка-дзвінок, підказка, «Приклад» ---------- */
 const UI = { btn: $('j-bell'), tip: $('j-tip'), ex: $('j-ex'), day: $('j-day'), ring: $('j-ring'), cache: '' };
 /* «Приклад» — біля повідомлень і листка: [x, y, вирівнювання праворуч] в одиницях сцени */
-const EX = [[1.2, 2.14], [1.62, 4.02], PH ? [1.7, 3.88] : [2.2, 2.98]];
+const EX = [[1.2, 2.14], [1.62, 4.02], PH ? [1.7, 4.02] : [2.42, 2.98]];
 function place(t, f) {
   const bx = bellX(t), day = dayOf(t), key = [t.toFixed(3), f.s.toFixed(1), f.ox.toFixed(0), f.oy.toFixed(0), LAY.W].join();
   if (key === UI.cache) return; UI.cache = key;
@@ -389,7 +389,7 @@ async function glBoot(canvas) {
     fade(q2, sm3(1.42, 1.7, t) * out);
     /* ранковий листок «Нова заявка» */
     const c = sm3(2.44, 2.94, t), ec = 1 - (1 - c) * (1 - c);
-    const cx = PH ? .66 : 1.12, cy = PH ? 2.5 : 1.45;
+    const cx = PH ? .66 : 1.34, cy = PH ? 2.5 : 1.45;
     card.position.set(cx + (1 - ec) * .7, cy - (1 - ec) * .25, -1.3); card.rotation.set(-.1, -.14, .035 + (1 - ec) * .05);
     fade(card, c);
     stick.visible = PH && c > .004; stick.material.opacity = c; stick.position.set(cx + .15, .65, -1.36);
@@ -506,6 +506,15 @@ function relayout() {
   measure(); stageH = stage.offsetHeight || innerHeight; UI.cache = ''; dirtyLay = true;
   if (relayoutGL) relayoutGL();
 }
+/* змінилась лише висота вікна (клавіатура чату, панель браузера): подорож міряється у lvh, тому тримаємо хаб на місці */
+const hubEl = $('hub'), KEEP = { w: innerWidth, top: 0, y: 0 };
+const hubTop = () => hubEl ? hubEl.getBoundingClientRect().top + scrollY : 0;
+function keepHub() {
+  if (!hubEl) return;
+  const was = KEEP.top - KEEP.y, same = innerWidth === KEEP.w, inHub = KEEP.top > 0 && KEEP.y >= KEEP.top - 1, d = hubEl.getBoundingClientRect().top - was;
+  if (same && inHub && Math.abs(d) > 2) scrollBy({ top: d, behavior: 'instant' });
+  KEEP.w = innerWidth; KEEP.top = hubTop(); KEEP.y = scrollY;
+}
 const onResize = () => { if (rzP) return; rzP = true; requestAnimationFrame(() => { rzP = false; relayout(); }); };
 
 async function boot() {
@@ -513,7 +522,9 @@ async function boot() {
   if (JM === 'j-m') { if (canvas) canvas.remove(); if (POST.el) POST.el.remove(); dbg.mode = 'none-phone'; return; }
   if (JM === 'j-svg' || JM === 'j-rm') { if (canvas) canvas.remove(); stillBoot(JM === 'j-rm' ? 'rm-static' : 'svg'); return; }
   relayout();
-  addEventListener('resize', onResize);
+  KEEP.top = hubTop(); KEEP.y = scrollY;
+  addEventListener('resize', () => { keepHub(); onResize(); });
+  addEventListener('scroll', () => { if (innerWidth === KEEP.w) KEEP.y = scrollY; }, { passive: true });
   if (window.ResizeObserver) { const ro = new ResizeObserver(onResize); [stage, document.querySelector('#top .hero-text'), document.querySelector('#j-t1 > div'), document.querySelector('#j-t2 > div'), $('j-card-in')].forEach(e => e && ro.observe(e)); }
   if (UI.btn) UI.btn.addEventListener('click', ring);
   if (LITE) { if (canvas) canvas.remove(); liteBoot(); return; }
