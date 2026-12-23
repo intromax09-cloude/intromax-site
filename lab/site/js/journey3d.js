@@ -27,7 +27,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.get('rm')
 const HOVER = matchMedia('(hover:hover)').matches && !MOBILE && !RM;
 const DPR = CAP ? 1 : Math.min(devicePixelRatio || 1, 1.5);
 const dbg = window.__imx = { MOBILE, PH, LITE, RM, level: 0, frames: 0, mode: 'none', poster: 'none' };
-const V3D = '202612232300'; // версія постерів у 3d/
+const V3D = '202612240300'; // версія постерів у 3d/
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
