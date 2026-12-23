@@ -27,8 +27,8 @@
 <meta name="twitter:image" content="https://intromax.com.ua/og-image.png">
 <meta name="twitter:image:alt" content="Intromax — боти, сайти та автоматизація для малого бізнесу">
 <script>/* режим інтро (22.12.2026). WebGL-контекст тут не створюємо: на телефоні це 0,2–0,6 с до першого кадру; збій WebGL ловить boot().
-   ПК: j-on | j-rm (reduced motion) | j-svg (нема WebGL, saveData, ?mode=svg).
-   Телефон у портреті: j-on j-ph — 3D з GLB; j-on j-ph j-lite — слабкий (deviceMemory < 4, < 4 ядер, нема WebGL, ?lite=1): ті самі кадри постерами;
+   ПК: j-on | j-rm (reduced motion, нерухомий постер) | j-svg (нема WebGL, saveData, ?mode=svg — теж постер).
+   Телефон у портреті: j-on j-ph — 3D з коду; j-on j-ph j-lite — слабкий (deviceMemory < 4, < 4 ядер, нема WebGL, ?lite=1): ті самі кадри постерами;
    j-m — saveData, reduced motion, альбомна орієнтація, ?p3d=0 (колишній вигляд без 3D). */
 (function(){var d=document.documentElement,q=location.search,m=matchMedia,n=navigator,
 w=m('(max-width:900px)').matches,mob=w||m('(pointer:coarse)').matches,
@@ -1580,7 +1580,7 @@ d.className+=(d.className?' ':'')+c})();</script>
 
   #journey{position:relative;}
   html.j-on #journey,html.j-rm #journey{margin-top:-73px;}
-  html.j-on #journey{height:600lvh;}
+  html.j-on #journey{height:500lvh;}
   .j-stage{position:relative;}
   html.j-on .j-stage{position:sticky;top:0;height:100lvh;overflow:hidden;}
   html.j-rm .j-stage{height:100lvh;overflow:hidden;}
@@ -1588,17 +1588,14 @@ d.className+=(d.className?' ':'')+c})();</script>
   html.j-on #cloud,html.j-rm #cloud{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;}
   html.j-svg #cloud,html.j-m #cloud{display:none;}
 
-  /* свечения фона: меняется только opacity */
-  .j-bg{position:absolute;inset:0;z-index:0;pointer-events:none;}
-  .j-bg i{position:absolute;inset:0;opacity:0;}
-  .j-bg .g0{opacity:1;background:radial-gradient(60% 70% at 66% 52%,rgba(63,74,122,.38),transparent 72%);}
-  .j-bg .g1{background:radial-gradient(60% 70% at 66% 50%,rgba(46,64,104,.34),transparent 72%);}
-  .j-bg .g2{background:radial-gradient(80% 40% at 50% 72%,rgba(36,70,120,.34),transparent 74%);}
-  .j-bg .g3{background:radial-gradient(60% 70% at 66% 50%,rgba(110,80,36,.28),transparent 72%);}
-  .j-bg .g4{background:radial-gradient(60% 70% at 70% 50%,rgba(76,134,255,.18),transparent 72%);}
-  html.j-m .j-bg{display:none;}
-  .j-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(19,20,24,.85) 0 44%,transparent 56%);}
-  html:not(.j-on):not(.j-rm) .j-scrim{display:none;}
+  /* фон «Дзвінок на стійці»: рівна ніч, ледь помітне світло вікна, стійка з м'яким краєм; ранок — шар зверху (прозорість ставить journey3d.js).
+     Кольори — змінні --j-* з journey3d.js, тут лише запасні значення */
+  .j-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,var(--j-night,#0c0d10) 0,var(--j-night-low,#131418) 100%);}
+  .j-bg i{position:absolute;display:block;}
+  .j-bg .floor{left:0;right:0;top:0;height:100%;transform:translateY(var(--j-fy,64%));background:linear-gradient(180deg,transparent 0,var(--j-floor,#1f2126) 64px,var(--j-deep,#131418) calc(100% - var(--j-fy,64%) - 8px));}
+  .j-bg .day{inset:0;opacity:0;overflow:hidden;background:linear-gradient(180deg,var(--j-day,#e8ebf1) 0,var(--j-day,#e8ebf1) 30%,var(--j-day-low,#dde1ea) 100%);}
+  .j-bg .day .floor{background:linear-gradient(180deg,transparent 0,var(--j-day-floor,#dfe3ec) 56px,var(--j-day-deep,#cfd5e0) 80%);}
+  html:not(.j-on):not(.j-rm):not(.j-svg) .j-bg{display:none;}
 
   /* стадия 0: первый экран */
   html.j-on .hero,html.j-rm .hero{position:absolute;inset:0;z-index:4;padding:73px 0 0;display:flex;align-items:center;pointer-events:none;}
@@ -1608,39 +1605,63 @@ d.className+=(d.className?' ':'')+c})();</script>
   html.j-on .hero p.lead,html.j-rm .hero p.lead{font-size:clamp(16px,1.25vw,18px);}
   html.j-svg .hero{position:relative;width:100%;}
   html.j-svg .hero-grid{padding-top:0;padding-bottom:0;}
-  html.j-svg #svg-fallback{position:absolute;left:auto;right:max(24px,calc(50% - 780px));top:50%;width:min(52vw,780px);height:auto;aspect-ratio:1;transform:translateY(-50%);display:block;z-index:0;}
-  html.j-on #svg-fallback,html.j-rm #svg-fallback{display:none;}
   html.j-on .mq{display:none;}
 
   /* стадии 1–3: короткие декоративные заголовки (aria-hidden), по одному на экран */
   .j-t,.j-card{position:absolute;z-index:4;left:max(24px,calc((100vw - 1240px)/2 + 24px));top:73px;bottom:0;display:flex;align-items:center;pointer-events:none;opacity:0;visibility:hidden;}
   html:not(.j-on) .j-t,html:not(.j-on) .j-card,html:not(.j-on) .j-hint{display:none;}
-  .j-t > *{display:inline-block;margin:0;font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.04;color:var(--text);}
+  .j-t > *{display:inline-block;margin:0;font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.04;color:var(--j-text,#f5f5f7);}
   .j-t1{max-width:min(600px,42vw);}
   .j-t1 > div > p:first-child{font-size:clamp(40px,4.5vw,68px);}
-  .j-t2{bottom:46%;max-width:min(760px,56vw);}
-  .j-t2 > div > p:first-child{font-size:clamp(26px,3vw,46px);line-height:1.12;}
+  .j-t2{max-width:min(600px,42vw);}
+  .j-t2 > div > p:first-child{font-size:clamp(40px,4.5vw,68px);}
   .j-t > div{display:block;}
   .j-t > div > p{margin:0;}
-  .j-t .j-sub{margin-top:.9em;font-family:'Manrope',sans-serif;font-weight:500;letter-spacing:0;font-size:clamp(16px,1.5vw,22px);line-height:1.4;color:var(--text);max-width:26ch;text-wrap:balance;}
-  .j-t3{max-width:min(560px,42vw);}
-  .j-t3 > div > p:first-child{font-size:clamp(40px,4.5vw,68px);}
-  .j-t3 .j-sub{opacity:0;}
+  .j-t .j-sub{margin-top:.9em;font-family:'Manrope',sans-serif;font-weight:500;letter-spacing:0;font-size:clamp(16px,1.5vw,22px);line-height:1.4;color:var(--j-text2,#a6a9b3);max-width:26ch;text-wrap:balance;}
   html.j-on .hero p.lead .d,html.j-on .hero p.lead .m,html.j-rm .hero p.lead .d,html.j-rm .hero p.lead .m,html.j-on .micro,html.j-rm .micro{display:none;}
   .hero p.lead .j{display:none;}
   html.j-on .hero p.lead .j,html.j-rm .hero p.lead .j{display:inline;}
-  /* визитка: знак, имя, суть */
-  .j-card{flex-direction:column;align-items:flex-start;justify-content:center;max-width:min(760px,56vw);}
-  .j-brand{display:flex;align-items:center;gap:.12em;font-size:clamp(64px,8.6vw,132px);}
-  .j-dot{width:.15em;height:.15em;border-radius:50%;background:var(--amber);box-shadow:0 0 .35em rgba(76,134,255,.6);flex:none;margin-top:.06em;}
-  .j-name{margin:0;font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.045em;line-height:1;color:var(--text);}
-  .j-line{margin:.7em 0 1.6em;font-size:clamp(18px,1.7vw,26px);line-height:1.35;color:var(--text);max-width:24ch;}
-  .j-card{visibility:visible;}
-  .j-card .btn{pointer-events:none;}
+  /* S3: ранок і заявка */
+  .j-card{max-width:min(600px,42vw);visibility:visible;}
+  .j-card-in > *{margin:0;}
+  .j-card .j-h{font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.06;font-size:clamp(34px,3.8vw,58px);color:var(--j-text,#f5f5f7);text-wrap:balance;}
+  .j-card .j-line{margin:.9em 0 1.6em;font-size:clamp(17px,1.5vw,22px);line-height:1.4;color:var(--j-text2,#a6a9b3);max-width:28ch;}
+  .j-card .btn{pointer-events:none;height:56px;padding:0 28px;justify-content:center;font-size:16px;}
   .j-card.live .btn{pointer-events:auto;}
-  .j-card .btn{height:56px;padding:0 28px;justify-content:center;font-size:16px;}
-  .j-hint{position:absolute;z-index:5;left:max(24px,calc((100vw - 1240px)/2 + 24px));right:auto;bottom:26px;text-align:left;pointer-events:none;opacity:1;font-family:'Manrope',sans-serif;font-size:13px;letter-spacing:.06em;color:var(--text-dim);}
-  .j-hint::after{content:'';display:block;width:1px;height:22px;margin:8px 0 0 .6em;background:linear-gradient(var(--amber),transparent);}
+  .j-card .btn-primary,.j-card .btn-primary:hover{background:var(--j-blue,#2563f5);color:#fff;box-shadow:none;}
+  .j-card .btn-primary:focus-visible{outline:2px solid var(--j-ink,#131418);outline-offset:3px;}
+  html.j-day .j-card .j-h{color:var(--j-ink,#131418);}
+  html.j-day .j-card .j-line{color:var(--j-ink2,#3a3d45);}
+  html.j-day .rail a i{background:rgba(19,20,24,.38);} html.j-day .rail a.on i{background:var(--j-ink,#131418);} html.j-day .rail a{color:var(--j-ink,#131418);}
+  .j-hint{position:absolute;z-index:5;left:max(24px,calc((100vw - 1240px)/2 + 24px));right:auto;bottom:26px;text-align:left;pointer-events:none;opacity:1;font-family:'Manrope',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;color:var(--j-text2,#a6a9b3);}
+  .j-hint::after{content:'';display:block;width:1px;height:22px;margin:8px 0 0 .6em;background:linear-gradient(var(--j-ring,#4c86ff),transparent);}
+
+  /* невидима кнопка поверх дзвінка, підказка, «Приклад» біля умовних повідомлень */
+  .j-bell,.j-tip,.j-ex,.j-ring{display:none;}
+  html.j-on .j-bell{display:block;position:absolute;left:0;top:0;width:44px;height:44px;z-index:3;margin:0;padding:0;border:0;background:none;cursor:pointer;border-radius:50% 50% 18% 18%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;}
+  html.j-on .j-bell[hidden]{display:none;}
+  html.j-on .j-bell:focus-visible{outline:2px solid var(--j-ring,#4c86ff);outline-offset:4px;}
+  html.j-on .j-tip{display:block;position:absolute;left:0;top:0;z-index:5;margin:0;pointer-events:none;white-space:nowrap;font-family:'Manrope',sans-serif;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.01em;color:var(--j-text,#f5f5f7);opacity:0;}
+  html.j-on .j-ex{display:block;position:absolute;left:0;top:0;z-index:3;margin:0;pointer-events:none;font-family:'Manrope',sans-serif;font-size:12px;line-height:18px;font-weight:600;color:var(--j-text2,#a6a9b3);opacity:0;visibility:hidden;}
+  html.j-on .j-ex.day{color:var(--j-ink2,#3a3d45);}
+  html.j-on.j-lite .j-ring{display:block;position:absolute;z-index:0;border-radius:50%;border:2px solid var(--j-ring,#4c86ff);opacity:0;pointer-events:none;}
+  html.j-lite .j-ring.go{animation:jring .9s ease-out 1;}
+  @keyframes jring{0%{opacity:.9;transform:scale(.8);}100%{opacity:0;transform:scale(1.6);}}
+
+  /* світлий ранок під шапкою: темний текст (клас ставить і знімає сцена) */
+  header,header .logo,header .nav-right a,header .navlinks a,header .burger span{transition:color .25s ease,background-color .25s ease,border-color .25s ease;}
+  html.j-day header,html.j-day header.stuck{background:var(--j-day,#e8ebf1);border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html.j-day header .logo,html.j-day header .brand-link,html.j-day header .navlinks a,html.j-day header .lang a,html.j-day header .lang span,html.j-day header .nav-cta{color:var(--j-ink,#161824);}
+  html.j-day header .lang a.on,html.j-day header .lang a[aria-current]{color:var(--j-ink,#161824);}
+  html.j-day header .nav-cta,html.j-day header .burger{border-color:rgba(22,24,36,.4);}
+  html.j-day header .burger span{background:var(--j-ink,#161824);}
+  html.j-day header a:focus-visible,html.j-day header button:focus-visible,html.j-day .j-bell:focus-visible{outline-color:var(--j-ink,#161824);}
+  /* вранці активна мова — темна капсула */
+  html.j-day header .lang a[aria-current]{background:var(--j-ink,#131418);color:#fff;}
+  @media (min-width:901px) and (max-height:620px){ html.j-on .j-hint{display:none;} } /* низьке вікно: підказка лягала б на кнопки */
+  html.j-under .j-stage{background:#131418;}
+  html.j-under .j-stage > *{visibility:hidden !important;}
+  html.j-on.j-day .j-skip{background:rgba(19,20,24,.88);border-color:transparent;}
 
   /* хаб: один непрозрачный лист; поднимается снизу и закрывает путешествие */
   #hub{position:relative;z-index:3;background:#131418;}
@@ -1741,29 +1762,29 @@ d.className+=(d.className?' ':'')+c})();</script>
   }
   @media (prefers-reduced-motion:reduce){ .hub-panel:not([hidden]),.proc-scroll.live .proc-text.on{animation:none;} }
 
-  /* ---------- постери сцени (22.12.2026): кадр S0 до першого кадру WebGL; у j-lite — п'ять кадрів замість WebGL ---------- */
+  /* ---------- постери сцени: прозорі кадри предметів; розмір і місце ставить journey3d.js ---------- */
   .j-post{display:none;}
-  html.j-on .j-post{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;transition:opacity .5s ease;}
+  html.j-on .j-post,html.j-rm .j-post,html.j-svg .j-post{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+  html.j-on .j-post{transition:opacity .25s ease;}
   html.j-on.j-live .j-post{opacity:0;}
   html.j-lite .j-post{opacity:1 !important;}
-  /* камера тримає ширину кадру: на ПК при вікні вужчому за 1,6:1 — ширину, ширшому — висоту (як camFit) */
-  .j-post img{position:absolute;left:50%;top:50%;width:max(100%,160lvh);height:auto;transform:translate(-50%,-50%);opacity:0;transition:opacity .35s ease;}
-  .j-post img.ok{opacity:1;}
-  html.j-ph .j-post img{width:100%;}
-  html.j-lite .j-post img{transition:none;will-change:opacity,transform;}
-  html.j-lite .j-post img:not(.ok){visibility:hidden;}
+  .j-post img{position:absolute;left:0;top:0;max-width:none;height:auto;visibility:hidden;}
+  .j-post img.ok{visibility:visible;}
+  html.j-on .j-post img{transition:opacity .22s linear;}
+  html.j-lite .j-post img{will-change:opacity,transform;}
+  html.j-svg .hero{z-index:2;}
+  @media (max-width:900px),(pointer:coarse){ html.j-svg .j-post{display:none;} }
   /* «Пропустити» — видима кнопка на всю подорож */
   .j-skip{display:none;}
-  html.j-on .j-skip{display:inline-flex;align-items:center;gap:8px;position:absolute;z-index:6;right:max(24px,calc((100vw - 1240px)/2 + 24px));bottom:20px;height:44px;padding:0 16px 0 18px;border-radius:100px;border:1px solid rgba(255,255,255,.22);background:rgba(19,20,24,.55);color:var(--text);font-size:14px;font-weight:600;letter-spacing:.01em;}
+  html.j-on .j-skip{display:inline-flex;align-items:center;gap:8px;position:absolute;z-index:6;right:max(24px,calc((100vw - 1240px)/2 + 24px));bottom:20px;height:44px;padding:0 16px 0 18px;border-radius:100px;border:1px solid rgba(245,245,247,.22);background:rgba(19,20,24,.6);color:var(--j-text,#f5f5f7);font-family:'Manrope',sans-serif;font-size:14px;font-weight:600;letter-spacing:.01em;}
   html.j-on .j-skip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  @media (hover:hover){ html.j-on .j-skip:hover{border-color:var(--amber);color:var(--amber);} }
+  @media (hover:hover){ html.j-on .j-skip:hover{border-color:var(--j-ring,#4c86ff);color:#fff;} }
   html.j-on .j-skip{-webkit-tap-highlight-color:transparent;transition:background-color .12s ease,border-color .12s ease;}
-  html.j-on .j-skip:active{background:rgba(76,134,255,.18);border-color:var(--amber);}
-  html.j-on .j-skip:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  html.j-on .j-skip:active{background:rgba(76,134,255,.24);border-color:var(--j-ring,#4c86ff);}
+  html.j-on .j-skip:focus-visible{outline:2px solid var(--j-ring,#4c86ff);outline-offset:3px;}
 
   /* ---------- телефон у портреті (j-ph): текст стадії зверху, предмет — по центру внизу ---------- */
   html.j-ph #journey{margin-top:-57px;}
-  html.j-ph .j-scrim{background:linear-gradient(180deg,rgba(19,20,24,.92) 0,rgba(19,20,24,.82) 38%,transparent 60%);}
   html.j-ph .hero{align-items:flex-start;padding:calc(57px + 4.5svh) 0 0;}
   html.j-ph .hero-text{max-width:none;}
   html.j-ph .hero h1{font-size:clamp(32px,9.4vw,40px);line-height:1.04;}
@@ -1771,16 +1792,24 @@ d.className+=(d.className?' ':'')+c})();</script>
   html.j-ph .hero-actions{margin-top:20px;gap:10px;}
   html.j-ph .hero-actions .btn{height:48px;padding:0 18px;font-size:15px;}
   html.j-ph .j-t,html.j-ph .j-card{left:24px;right:24px;top:calc(57px + 4.5svh);bottom:auto;max-width:none;align-items:flex-start;}
-  html.j-ph .j-t1 > div > p:first-child,html.j-ph .j-t3 > div > p:first-child{font-size:clamp(32px,9.4vw,40px);}
-  html.j-ph .j-t2 > div > p:first-child{font-size:clamp(28px,8.2vw,34px);}
+  html.j-ph .j-t > div > p:first-child,html.j-ph .j-card .j-h{font-size:clamp(28px,8.2vw,34px);line-height:1.1;}
   html.j-ph .j-t .j-sub{font-size:16px;margin-top:.7em;}
-  html.j-ph .j-brand{font-size:clamp(56px,17vw,72px);}
-  html.j-ph .j-line{font-size:18px;margin:.6em 0 1.2em;}
+  html.j-ph .j-card .j-line{font-size:16px;margin:.7em 0 1.1em;}
   html.j-ph .j-card .btn{height:50px;padding:0 22px;font-size:15px;}
   html.j-ph .j-hint{left:24px;bottom:28px;font-size:12px;}
   html.j-ph .j-skip{right:16px;bottom:max(16px,env(safe-area-inset-bottom));height:44px;font-size:14px;padding:0 16px 0 18px;}
   html.j-ph .j-hint{bottom:max(28px,calc(env(safe-area-inset-bottom) + 12px));}
   html.j-ph #hub{border-radius:22px 22px 0 0;}
+  html.j-ph .j-bg .win{right:2%;top:27%;width:48%;height:26%;}
+  /* низький телефон: тісніше зверху, щоб дзвінку лишилось місце */
+  @media (max-height:700px){
+    html.j-ph .hero{padding-top:calc(57px + 10px);}
+    html.j-ph .hero h1{font-size:clamp(28px,8.4vw,36px);}
+    html.j-ph .hero p.lead{margin-top:8px;font-size:15px;line-height:1.4;}
+    html.j-ph .hero-actions{margin-top:12px;gap:4px;}
+    html.j-ph .j-t,html.j-ph .j-card{top:calc(57px + 10px);}
+    html.j-ph .j-hint{display:none;}
+  }
 </style>
 <style id="s1">
   /* ===========================================================================
@@ -2193,15 +2222,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   .field .err{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:#ff9d9d;} .field .err[hidden]{display:none;}
   .lead-when{margin:14px 0 0;text-align:center;font-size:14px;color:var(--soft);}
 </style>
-<style id="sys-j">
-  /* Синя бульбашка за нинішньою 3D-стрічкою. Окремий блок навмисно: з новою сценою інтро його прибрати цілком. */
-  .j-stage{overflow-x:clip;}
-  .j-stage::before{content:'';position:absolute;z-index:0;pointer-events:none;right:-5vw;top:15%;width:47vw;height:70%;border-radius:min(16vw,220px);border-bottom-right-radius:26px;background:var(--sig-fill);box-shadow:0 0 180px 20px rgba(37,99,245,.4);transform-origin:100% 100%;animation:sgPop 1s cubic-bezier(.3,1.45,.5,1) .25s both;}
-  html.j-ph .j-stage::before{right:-16vw;top:57%;width:92vw;height:30%;border-radius:110px;border-bottom-right-radius:20px;}
-  @media (max-width:900px){ html:not(.j-on):not(.j-rm) .j-stage::before{display:none;} }
-  .j-bg .g0{background:radial-gradient(70% 80% at 74% 52%,rgba(37,99,245,.34),transparent 72%);}
-  @media (prefers-reduced-motion:reduce){ .j-stage::before{animation:none;} }
-</style>
 <noscript><style>.sg b{transform:none;opacity:1}.proc-text p,.pt-n,.price-note,.price-note b,.proc-list span{color:#fff}.pp-cap{color:#fff}.hub-panel[hidden]{display:block!important;content-visibility:visible!important}#intro{display:none}.bloom,.navlinks a,.nav-cta{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
@@ -2228,7 +2248,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   /* решта скриптів сторінки (js/*.js) — після надрукованого слова, без заставки — одразу; порядок виконання = порядок списку (async=false).
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
-  var V = '202612230216';
+  var V = '202612240300';
   var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'calculator', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras', 'signal'];
   var domDone = false, lazyWanted = false, lazySent = false, lazyFailed = false;
   /* файл не дійшов двічі (22.12.2026): відкрити всі вкладки, як без JS, і дати шлях до заявки — Telegram */
@@ -2427,10 +2447,10 @@ d.className+=(d.className?' ':'')+c})();</script>
 
 <div id="journey">
   <div class="j-stage" id="j-stage">
-    <div class="j-bg" aria-hidden="true"><i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div>
+    <div class="j-bg" aria-hidden="true"><i class="floor"></i><i class="day" id="j-day"><i class="floor"></i></i></div>
+    <i class="j-ring" id="j-ring" aria-hidden="true"></i>
     <div class="j-post" id="j-post" aria-hidden="true"></div>
     <canvas id="cloud" aria-hidden="true"></canvas>
-    <div class="j-scrim" id="j-scrim" aria-hidden="true"></div>
     <section class="hero" id="top">
       <div class="wrap hero-grid">
     <div class="hero-text bloom" data-hero>
@@ -2444,16 +2464,19 @@ d.className+=(d.className?' ':'')+c})();</script>
     </div>
       </div>
     </section>
-    <svg id="svg-fallback" viewBox="-320 -320 640 640" aria-hidden="true"></svg>
-    <div class="j-t j-t1" id="j-t1" aria-hidden="true"><div><p>Боти, сайти та автоматизація</p><p class="j-sub">Від першого повідомлення клієнта до вашої заявки</p></div></div>
-    <div class="j-t j-t2" id="j-t2" aria-hidden="true"><div><p>Відповідь клієнту, заявка вам</p><p class="j-sub">Заявка одразу приходить вам у Telegram</p></div></div>
-    <div class="j-t j-t3" id="j-t3" aria-hidden="true"><div><p>Демо до оплати</p><p class="j-sub">Покажемо на прикладі вашої ніші</p></div></div>
+    <button class="j-bell" id="j-bell" type="button" aria-label="Натиснути дзвінок"></button>
+    <p class="j-tip" id="j-tip" aria-hidden="true">Натисніть дзвінок</p>
+    <p class="j-ex" id="j-ex">Приклад</p>
+    <div class="j-t j-t1" id="j-t1" aria-hidden="true"><div><p>Клієнт пише о&nbsp;22:15</p><p class="j-sub">За стійкою нікого. Бот на місці</p></div></div>
+    <div class="j-t j-t2" id="j-t2" aria-hidden="true"><div><p>Відповідь за&nbsp;секунду</p><p class="j-sub">З ціною та вільним часом</p></div></div>
     <div class="j-card" id="j-card">
-      <div class="j-brand"><span class="j-dot" aria-hidden="true"></span><p class="j-name">Intromax</p></div>
-      <p class="j-line">Боти, сайти та автоматизація для малого бізнесу в Україні</p>
-      <a href="#hub-h0" class="btn btn-primary">Спробуйте бота просто тут</a>
+      <div class="j-card-in" id="j-card-in">
+        <p class="j-h">Доброго ранку. Заявка вже у вас</p>
+        <p class="j-line">Боти, сайти та автоматизація для малого бізнесу в Україні</p>
+        <a href="#hub-h0" class="btn btn-primary">Спробуйте бота просто тут</a>
+      </div>
     </div>
-    <div class="j-hint" id="j-hint" aria-hidden="true">Крутіть далі</div>
+    <div class="j-hint" id="j-hint" aria-hidden="true">Гортайте далі</div>
     <a class="j-skip" id="j-skip" href="#hub-h0">Пропустити<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v13M6 12l6 6 6-6"/></svg></a>
   </div>
 </div>
@@ -3487,7 +3510,7 @@ d.className+=(d.className?' ':'')+c})();</script>
 }
 </script>
 
-<script defer src="/lab/site/js/studio3d.js?v=202612230216"></script>
+<script defer src="/lab/site/js/studio3d.js?v=202612240300"></script>
 
 
 <nav class="rail" id="rail" aria-label="Розділи сторінки"></nav>
@@ -3502,6 +3525,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   <a href="#order" class="dock-cta">Заявка</a>
 </div>
 
-<script type="module" src="/lab/site/js/journey3d.js?v=202612230216"></script>
+<script type="module" src="/lab/site/js/journey3d.js?v=202612240300"></script>
 </body>
 </html>
