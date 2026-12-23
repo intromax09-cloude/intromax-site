@@ -2150,6 +2150,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   .pack .save{align-self:flex-start;border:0;border-radius:100px;background:var(--card-2);padding:6px 12px;font-size:13px;color:var(--soft);}
   .pack h3{font-size:24px;} .pack p,.pack .rows div{font-size:16px;} .pack .was{font-size:13px;}
   .pack .cost{margin-top:auto;padding-top:10px;} .pack .cost .pr{white-space:nowrap;} .pack .cost,.pack .cost .pr{font-size:clamp(25px,8vw,30px);font-weight:800;letter-spacing:-.025em;}
+  .pack .cost > span{display:block;margin-top:4px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--soft);}
   .pack .btn{width:100%;justify-content:center;min-height:50px;font-size:15px;}
   .pack .rows > div::before{content:'✓';color:var(--link);font-size:13px;top:1px;}
 
@@ -2248,7 +2249,7 @@ d.className+=(d.className?' ':'')+c})();</script>
   /* решта скриптів сторінки (js/*.js) — після надрукованого слова, без заставки — одразу; порядок виконання = порядок списку (async=false).
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
-  var V = '202612240300';
+  var V = '202612231048';
   var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'calculator', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras', 'signal'];
   var domDone = false, lazyWanted = false, lazySent = false, lazyFailed = false;
   /* файл не дійшов двічі (22.12.2026): відкрити всі вкладки, як без JS, і дати шлях до заявки — Telegram */
@@ -2592,9 +2593,12 @@ d.className+=(d.className?' ':'')+c})();</script>
         <p>Сторінка, яку не соромно надіслати в чаті: послуги, ціни, відповіді на питання і форма заявки.</p>
         <ul>
           <li>До 5 секцій, адаптація під телефон</li>
+          <li>Адмін-панель: самі змінюєте тексти, ціни, фото й графік</li>
           <li>Форма заявки — одразу вам у Telegram</li>
+          <li>Запис на час: клієнт отримує ваше підтвердження в Telegram</li>
           <li>Свій домен і SSL, без чужого бренду в адресі</li>
           <li>Завантажується за секунду навіть із мобільного</li>
+          <li>Базове SEO: заголовок і опис, sitemap, Search Console</li>
         </ul>
         <div class="svc-vars">
           <div><span>Свій домен</span><b>713–738 грн <small>на рік</small></b></div>
@@ -2611,10 +2615,11 @@ d.className+=(d.className?' ':'')+c})();</script>
         <h3>Розширений сайт або магазин</h3>
         <p>Коли однієї сторінки мало: каталог або магазин із кошиком, кілька форм під різні послуги, запис і базове SEO.</p>
         <ul>
+          <li>Адмін-панель: самі змінюєте товари, ціни, фото й тексти</li>
           <li>Каталог або меню з фото, цінами й пошуком</li>
           <li>Кошик, оформлення замовлення й оплата онлайн</li>
           <li>Окремі форми під кожну послугу</li>
-          <li>Запис або бронювання з підтвердженням</li>
+          <li>Запис або бронювання з підтвердженням, на запис — відповідь клієнту в Telegram</li>
           <li>Title, description, sitemap, Search Console</li>
         </ul>
         <div class="svc-vars">
@@ -2694,48 +2699,53 @@ d.className+=(d.className?' ':'')+c})();</script>
 
     <div class="packs">
       <div class="pack bloom">
-        <span class="save" data-full="економія до 15%">ціна запуску до 31 грудня</span>
-        <h3>Пакет «Старт»</h3>
-        <p>Мінімальний комплект, щоб клієнт побачив ціни на сайті й отримав відповідь у Direct.</p>
+        <span class="save" data-full="сайт і панель разом">ціна запуску до 31 грудня</span>
+        <h3>Пакет «Базовий»</h3>
+        <p>Сайт, який ви змінюєте самі. Заявки з нього приходять вам у Telegram.</p>
         <div class="rows">
-          <div>Бот у Instagram Direct</div>
           <div>Сайт-візитка з формою заявки</div>
+          <div>Адмін-панель: самі змінюєте тексти, ціни, фото й графік</div>
           <div>Заявки надходять вам у Telegram</div>
+          <div>Запис на час: клієнт отримує ваше підтвердження в Telegram</div>
         </div>
-        <div class="cost"><b class="pr" data-full="від 7 700 грн">від 5 400 грн</b></div>
-        <div class="was" data-promo>звичайна ціна <s>від 7 700 грн</s> · запуск 4–6 днів</div>
-        <div class="was" data-after hidden>окремо вийшло б <s>від 9 000 грн</s> · запуск 4–6 днів</div>
-        <button type="button" class="btn btn-primary btn-sm" data-lead="pack-start">Зібрати пакет</button>
+        <div class="cost pack-base"><b class="pr" data-full="від 4 500 грн">від 3 000 грн</b></div>
+        <div class="was" data-promo>звичайна ціна <s>від 4 500 грн</s> · запуск до тижня</div>
+        <div class="was" data-after hidden>запуск до тижня</div>
+        <button type="button" class="btn btn-primary btn-sm" data-lead="pack-base">Зібрати пакет</button>
       </div>
 
       <div class="pack bloom">
-        <span class="save" data-full="економія до 25%">ціна запуску до 31 грудня</span>
-        <h3>Пакет «Сайт + панель заявок»</h3>
-        <p>Сайт, з якого заявки не губляться: кожна потрапляє в панель зі статусом і приходить вам у Telegram.</p>
+        <span class="save" data-full="вигідніше, ніж окремо">ціна запуску до 31 грудня</span>
+        <h3>Пакет «Зручний»</h3>
+        <p>Клієнт записується на сайті сам, а всі заявки зібрані в одному місці.</p>
         <div class="rows">
-          <div>Сайт-візитка з формою заявки</div>
+          <div>Розширений сайт до 5 сторінок або розділів з онлайн-записом</div>
+          <div>Telegram-бот запису: клієнт бачить свою заявку й отримує підтвердження</div>
           <div>Панель заявок зі статусами: нова, в роботі, закрита</div>
-          <div>Сповіщення про кожну заявку в Telegram</div>
+          <div>Адмін-панель: самі змінюєте тексти, ціни, фото й графік</div>
+          <div>Одна проста автоматизація, наприклад нагадування клієнту про запис</div>
         </div>
-        <div class="cost pack-site"><b class="pr" data-full="від 4 900 грн">від 3 600 грн</b></div>
-        <div class="was" data-promo>звичайна ціна <s>від 4 900 грн</s> · запуск до тижня</div>
-        <div class="was" data-after hidden>окремо вийшло б <s>від 6 800 грн</s> · запуск до тижня</div>
-        <button type="button" class="btn btn-primary btn-sm" data-lead="pack-site">Зібрати пакет</button>
+        <div class="cost pack-comfort"><b class="pr" data-full="від 8 400 грн">від 5 900 грн</b></div>
+        <div class="was" data-promo>звичайна ціна <s>від 8 400 грн</s> · запуск 1–2 тижні</div>
+        <div class="was" data-after hidden>запуск 1–2 тижні</div>
+        <button type="button" class="btn btn-primary btn-sm" data-lead="pack-comfort">Зібрати пакет</button>
       </div>
 
       <div class="pack bloom">
-        <span class="save" data-full="економія до 20%">ціна запуску до 31 грудня</span>
-        <h3>Пакет «Система»</h3>
-        <p>Коли потік заявок уже є і його треба не тільки приймати, а й не втрачати далі.</p>
+        <span class="save" data-full="вигідніше, ніж окремо">ціна запуску до 31 грудня</span>
+        <h3>Пакет «Повний»</h3>
+        <p>Відповіді клієнтам удень і вночі та менше ручної роботи.</p>
         <div class="rows">
+          <div>Усе з пакета «Зручний»</div>
+          <div>Розширений сайт або магазин</div>
           <div>AI-агент у Direct і Telegram</div>
-          <div>Розширений сайт із каталогом</div>
-          <div>Один сценарій автоматизації: заявки → CRM → сповіщення</div>
+          <div>Автоматизація: заявки, статуси, сповіщення</div>
+          <div>Перший місяць підтримки безкоштовно</div>
         </div>
-        <div class="cost"><b class="pr" data-full="від 19 900 грн">від 14 000 грн</b></div>
-        <div class="was" data-promo>звичайна ціна <s>від 19 900 грн</s> · запуск 2–3 тижні</div>
-        <div class="was" data-after hidden>окремо вийшло б <s>від 24 900 грн</s> · запуск 2–3 тижні</div>
-        <button type="button" class="btn btn-primary btn-sm" data-lead="pack-system">Зібрати пакет</button>
+        <div class="cost pack-full"><b class="pr" data-full="від 15 000 грн">від 10 900 грн</b><span> + 1 800 грн/міс за AI-агента</span></div>
+        <div class="was" data-promo>звичайна ціна <s>від 15 000 грн</s> · запуск 2–3 тижні</div>
+        <div class="was" data-after hidden>запуск 2–3 тижні</div>
+        <button type="button" class="btn btn-primary btn-sm" data-lead="pack-full">Зібрати пакет</button>
       </div>
     </div>
 
@@ -3368,9 +3378,9 @@ d.className+=(d.className?' ':'')+c})();</script>
             </optgroup>
             <optgroup label="Пакети">
               <option>Аудит Instagram і сайту</option>
-              <option>Пакет «Старт»</option>
-              <option>Пакет «Сайт + панель заявок»</option>
-              <option>Пакет «Система»</option>
+              <option>Пакет «Базовий»</option>
+              <option>Пакет «Зручний»</option>
+              <option>Пакет «Повний»</option>
             </optgroup>
             <optgroup label="Інше">
               <option>Підтримка готового рішення</option>
@@ -3490,7 +3500,9 @@ d.className+=(d.className?' ':'')+c})();</script>
     {"@type":"Offer","name":"Сайт-візитка","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2026-12-31T23:59:59+02:00"}},
     {"@type":"Offer","name":"Розширений сайт або магазин","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":6300,"validThrough":"2026-12-31T23:59:59+02:00"}},
     {"@type":"Offer","name":"Аудит Instagram і сайту","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":300}},
-    {"@type":"Offer","name":"Пакет «Сайт + панель заявок»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3600,"validThrough":"2026-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Пакет «Базовий»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3000,"validThrough":"2026-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Пакет «Зручний»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":5900,"validThrough":"2026-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Пакет «Повний»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":10900,"validThrough":"2026-12-31T23:59:59+02:00"}},
     {"@type":"Offer","name":"Автоматизація процесів на n8n","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2026-12-31T23:59:59+02:00"}}
   ]
 }
@@ -3510,7 +3522,7 @@ d.className+=(d.className?' ':'')+c})();</script>
 }
 </script>
 
-<script defer src="/lab/site/js/studio3d.js?v=202612240300"></script>
+<script defer src="/lab/site/js/studio3d.js?v=202612231048"></script>
 
 
 <nav class="rail" id="rail" aria-label="Розділи сторінки"></nav>
@@ -3525,6 +3537,6 @@ d.className+=(d.className?' ':'')+c})();</script>
   <a href="#order" class="dock-cta">Заявка</a>
 </div>
 
-<script type="module" src="/lab/site/js/journey3d.js?v=202612240300"></script>
+<script type="module" src="/lab/site/js/journey3d.js?v=202612231048"></script>
 </body>
 </html>
