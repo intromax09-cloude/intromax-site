@@ -271,7 +271,7 @@
           el.addEventListener('click', function(){ b.toggle(el); });
         } else el.addEventListener('click', function(){ pick(b); });
       }
-      el.textContent = b.t;
+      el.textContent = label(b.t);
       if(b.wide || (!b.half && i === btns.length - 1 && btns.length % 2)) el.classList.add('wide');
       if(b.on) el.classList.add('on');
       if(b.k && b.toggle) el.setAttribute('data-k', b.k);
@@ -305,6 +305,8 @@
 
   /* у репліці гостя кнопка без емодзі на початку */
   function clean(t){ return t.replace(/^[^0-9A-Za-zЀ-ӿ«$]+\s/, ''); }
+  /* підпис кнопки — без емодзі (23.12.2026); «＋» біля страв у кошику лишається */
+  function label(t){ return t.charAt(0) === '＋' ? t : clean(t); }
   function pick(b){
     dropKb();
     bubble('out', clean(b.t), true);
@@ -420,9 +422,11 @@
   /* ---------- калькулятор набору: формула та сама, що в конструкторі ---------- */
   function kit(){ return window.IMX_KIT || null; }
   function quote(keys){ var K = kit(); return K && keys.length ? K.quote(keys) : null; }
+  /* назви на випадок, коли конструктор ще не завантажився (вітання повторного візиту йде раніше) */
+  var SVC = {'ig-bot':'Бот у Direct', 'tg-bot':'Telegram-бот', 'ai-agent':'AI-агент', site:'Сайт-візитка', 'site-pro':'Розширений сайт / магазин', automation:'Автоматизація процесів', tma:'Telegram Mini App'};
   function names(keys){
     var K = kit(), all = K ? K.items() : [];
-    return keys.map(function(k){ var n = k; all.forEach(function(it){ if(it.k === k) n = it.n; }); return n; });
+    return keys.map(function(k){ var n = SVC[k] || k; all.forEach(function(it){ if(it.k === k) n = it.n; }); return n; });
   }
   function priceNote(r){
     if(window.IMX_PROMO) return r.pack ? fmt(' Це ціна пакета «{pack}» до 31 грудня.', r)
@@ -446,7 +450,7 @@
         el.classList.toggle('on', st.calc[it.k]);
         el.setAttribute('aria-pressed', st.calc[it.k] ? 'true' : 'false');
         var sum = el.parentNode.querySelector('[data-sum]'), r = quote(chosen());
-        if(sum) sum.textContent = r ? fmt('✅ Порахувати: від {lo}', sums(r)) : '✅ Порахувати';
+        if(sum) sum.textContent = r ? fmt('Порахувати: від {lo}', sums(r)) : 'Порахувати';
       }, k:it.k};
     });
     var r0 = quote(chosen());
@@ -596,10 +600,10 @@
       var had = st.demo.cart[i];
       return {t:'＋ ' + it[0] + ' · ' + it[1] + (had ? '  ×' + had : ''), on:!!had, wide:true, toggle:function(el){
         st.demo.cart[i] = (st.demo.cart[i] || 0) + 1;
-        el.classList.add('on');
+        el.classList.add('on'); el.setAttribute('aria-pressed', 'true');
         el.textContent = '＋ ' + it[0] + ' · ' + it[1] + '  ×' + st.demo.cart[i];
         var c = cartSum(), done = el.parentNode.querySelector('[data-sum]');
-        done.textContent = fmt('🧾 Оформити · {sum}', {sum:money(c.sum)});
+        done.textContent = fmt('Оформити · {sum}', {sum:money(c.sum)});
         done.disabled = false;
       }};
     });

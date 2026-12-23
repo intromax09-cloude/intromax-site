@@ -5,6 +5,8 @@
     var d = document.createElement('details'); d.className = 'svc-more';
     d.innerHTML = '<summary>Детальніше</summary>';
     ul.parentNode.insertBefore(d, ul); d.appendChild(ul);
+    /* варіанти ціни й домен — туди ж */
+    var v = d.parentNode.querySelector('.svc-vars'); if(v) d.appendChild(v);
   });
   [].forEach.call(document.querySelectorAll('.support'), function(s){
     var h = s.querySelector('h3'); if(!h) return;
@@ -13,7 +15,7 @@
     while(s.firstChild) d.appendChild(s.firstChild);
     s.appendChild(d);
   });
-  var SEL = '.svc-grid,.packs,.cases,.terms-grid,.support-grid';
+  var SEL = '.packs,.cases,.terms-grid,.support-grid';
   [].forEach.call(document.querySelectorAll(SEL), function(row){
     var n = row.children.length;
     if(n < 2) return;

@@ -37,7 +37,15 @@
   });
   x.addEventListener('click', close);
   ov.addEventListener('mousedown', function(e){ if(e.target === ov) close(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  document.addEventListener('keydown', function(e){
+    if(!ov.classList.contains('open')) return;
+    if(e.key === 'Escape'){ close(); return; }
+    if(e.key !== 'Tab') return;
+    /* Tab не виходить за вікно: хрестик → вміст → хрестик */
+    var list = [x].concat([].filter.call(box.querySelectorAll('a[href],button'), function(b){ return b.getClientRects().length; }));
+    var i = list.indexOf(document.activeElement), n = i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+    e.preventDefault(); list[n].focus();
+  });
   box.addEventListener('click', function(e){
     var th = e.target.closest('.cm-thumbs button');
     if(th){
