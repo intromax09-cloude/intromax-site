@@ -89,10 +89,10 @@ const card = (a, level, cls) => `<a class="${cls}" href="/statti/${a.slug}/">
   <span class="go">Детальніше</span>
 </a>`;
 
-const NAV = [['/#services','Послуги й ціни'], ['/#cases','Кейси'], ['/#process','Як працюємо'], ['/#faq','Питання'], ['/#reviews','Відгуки'], ['/partners','Партнерам']];
-const navLinks = indent => NAV.map(([h, t]) => `${indent}<a href="${h}">${t}</a>`).join('\n') + `\n${indent}<a href="/statti/" aria-current="page">Статті</a>`;
+const NAV = [['/#services','Послуги й ціни'], ['/#order','Порахувати ціну'], ['/#cases','Кейси'], ['/#process','Як працюємо'], ['/#faq','Питання'], ['/#reviews','Відгуки']];
+const navLinks = indent => NAV.map(([h, t]) => `${indent}<a href="${h}">${t}</a>`).join('\n');
 
-function page({url, title, desc, type, head, main}){
+function page({url, title, desc, type, head, main, cls = ''}){
   return `<!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -103,7 +103,7 @@ ${GENERATED}
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${url}">
 <link rel="icon" href="/favicon-180.png">
-<meta name="theme-color" content="#161824">
+<meta name="theme-color" content="#131418">
 <meta property="og:type" content="${type}">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:site_name" content="Intromax">
@@ -117,30 +117,28 @@ ${GENERATED}
 <meta name="twitter:image" content="${SITE}/og-image.png">
 ${head}<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 ${read(path.join(__dirname, 'page.css')).trim()}
 </style>
 </head>
 <body>
-<div class="grain" aria-hidden="true"></div>
-
 <header>
   <nav>
     <a class="logo" href="/"><span class="logo-dot"></span>Intromax</a>
     <div class="navlinks">
 ${navLinks('      ')}
     </div>
-    <a class="nav-cta" href="/#order">Залишити заявку</a>
+    <a class="nav-cta" href="/?zayavka">Залишити заявку</a>
     <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
   </nav>
   <div class="mobile-menu" id="mobile-menu">
 ${navLinks('    ')}
-    <a class="btn btn-primary" href="/#order">Залишити заявку</a>
+    <a class="btn btn-primary" href="/?zayavka">Залишити заявку</a>
   </div>
 </header>
 
-<main>
+<main${cls ? ` class="${cls}"` : ''}>${cls === 'list' ? '\n  <div class="sg" aria-hidden="true"><b class="q"></b><b class="a"></b></div>' : ''}
   <div class="wrap">
 ${main}
   </div>
@@ -175,7 +173,7 @@ ${main}
         <a href="/#cases">Кейси</a>
         <a href="/#reviews">Відгуки</a>
         <a href="/partners">Партнерам</a>
-        <a href="/statti/">Статті</a>
+        <a href="/statti/" aria-current="page">Статті</a>
       </div>
     </div>
     <div class="foot-row">
@@ -202,7 +200,7 @@ ${main}
 }
 
 function listPage(items){
-  return page({url:'/statti/', title:LIST_TITLE + ' | Intromax', desc:LIST_DESC, type:'website', head:'', main:
+  return page({url:'/statti/', title:LIST_TITLE + ' | Intromax', desc:LIST_DESC, type:'website', head:'', cls:'list', main:
 `    <div class="list-head"><h1>Статті та <em>новини</em></h1></div>
     <div class="cards">
 ${items.map(a => card(a, 2, 'card surface')).join('\n')}
@@ -252,7 +250,7 @@ ${a.theses.map(t => '<li>' + t + '</li>').join('\n')}
 ${a.tag === 'Новина' ? `        <h2>Хочете стати партнером?</h2>
         <a class="btn btn-primary" href="/partners">Умови партнерства</a>` : `        <h2>Готові перестати <em>губити</em> заявки?</h2>
         <p>Опишіть завдання у формі — відповімо протягом доби з ціною, строком і демо під вашу нішу.</p>
-        <a class="btn btn-primary" href="/#order">Залишити заявку</a>`}
+        <a class="btn btn-primary" href="/?zayavka">Залишити заявку</a>`}
       </div>
     </article>${others.length ? `
     <div class="others">

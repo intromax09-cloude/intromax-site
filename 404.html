@@ -8,25 +8,36 @@
 <link rel="icon" href="/favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--ink:#13141c;--text:#eee9db;--text-dim:#9997ab;--amber:#f2a93c;--line-strong:#4b4e66;}
+  /* вид «Система» (23.12.2026): «404» — синя бульбашка-відповідь */
+  :root{--ink:#131418;--ink-3:#2c2f36;--text:#f5f5f7;--sig:#2563f5;--link:#8fb0ff;--sig-fill:linear-gradient(155deg,#2e68f5 0,#2563f5 42%,#1745dc 100%);}
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:var(--ink);color:var(--text);font-family:'Manrope',sans-serif;font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;}
-  main{max-width:640px;margin:0 auto;padding:72px 24px;}
-  .logo{font-family:'Unbounded',sans-serif;font-weight:700;font-size:17px;color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:10px;}
-  .logo::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);}
-  h1{font-family:'Unbounded',sans-serif;font-size:clamp(22px,6vw,36px);line-height:1.2;margin:56px 0 16px;overflow-wrap:break-word;}
-  p{color:var(--text-dim);margin-bottom:32px;}
+  body{background:var(--ink);color:var(--text);font-family:'Manrope',sans-serif;font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  :focus-visible{outline:2px solid var(--link);outline-offset:3px;}
+  main{position:relative;isolation:isolate;max-width:1240px;min-height:100vh;min-height:100svh;margin:0 auto;padding:22px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 56px;align-items:center;}
+  .logo{grid-column:1 / -1;justify-self:start;font-weight:800;font-size:19px;letter-spacing:-.03em;color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:9px;min-height:44px;}
+  .logo::before{content:'';width:8px;height:8px;border-radius:50%;background:#4c86ff;}
+  h1{font-weight:800;font-size:clamp(38px,5.4vw,72px);letter-spacing:-.045em;line-height:1;margin-bottom:20px;text-wrap:balance;}
+  p{color:#c9ccd6;max-width:44ch;margin-bottom:32px;}
   nav{display:flex;flex-wrap:wrap;gap:12px;}
-  nav a{color:var(--text);text-decoration:none;border:1px solid var(--line-strong);border-radius:100px;padding:11px 18px;}
-  nav a:first-child{background:var(--amber);border-color:var(--amber);color:var(--ink);font-weight:600;}
-  nav a:hover,nav a:focus-visible{border-color:var(--amber);}
+  nav a{display:inline-flex;align-items:center;min-height:48px;color:var(--text);text-decoration:none;font-weight:700;font-size:15px;border-radius:100px;padding:0 24px;background:var(--ink-3);}
+  nav a:hover{background:#3a3d46;}
+  nav a:first-child{background:var(--sig);color:#fff;} nav a:first-child:hover{background:#2e68f5;}
+  .msg{display:flex;flex-direction:column;gap:18px;font-weight:800;}
+  .msg i,.msg b{display:grid;place-items:center;font-style:normal;animation:pop .85s cubic-bezier(.3,1.5,.5,1) both;}
+  .msg i{width:150px;height:78px;border-radius:28px 28px 28px 14px;background:#30343d;transform-origin:0 100%;}
+  .msg i::after{content:'';width:72px;height:12px;background:radial-gradient(circle 6px,#7d8494 96%,transparent) 0 0/24px 12px repeat-x;}
+  .msg b{align-self:flex-end;width:92%;aspect-ratio:1.55;border-radius:120px 120px 18px 120px;background:var(--sig-fill);box-shadow:0 0 140px 10px rgba(37,99,245,.34);font-size:clamp(96px,13vw,190px);letter-spacing:-.06em;line-height:1;transform-origin:100% 100%;animation-delay:.3s;}
+  @keyframes pop{0%{transform:scale(.12);opacity:0;}30%{opacity:1;}100%{transform:none;opacity:1;}}
+  @media (max-width:800px){ main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:28px;align-content:start;} .msg{order:1;} .msg i{width:104px;height:56px;border-radius:22px 22px 22px 10px;} .msg i::after{scale:.75;} .msg b{width:78%;border-radius:64px 64px 14px 64px;} .txt{order:2;} nav a{flex:1 1 100%;justify-content:center;} }
+  @media (prefers-reduced-motion:reduce){ .msg i,.msg b{animation:none;} }
 </style>
 </head>
 <body>
 <main>
   <a class="logo" href="/">Intromax</a>
+  <div class="txt">
   <h1>Такої сторінки немає</h1>
   <p>Посилання застаріло або в адресі помилка. Послуги, ціни й форма заявки — на головній.</p>
   <nav>
@@ -34,6 +45,8 @@
     <a href="/statti/">Статті та новини</a>
     <a href="/en/" lang="en" hreflang="en">English</a>
   </nav>
+  </div>
+  <div class="msg" aria-hidden="true"><i></i><b>404</b></div>
 </main>
 </body>
 </html>

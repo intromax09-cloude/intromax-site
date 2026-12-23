@@ -8,7 +8,7 @@
 <meta name="description" content="Передайте нам клієнта, якому потрібна автоматизація: боти, сайти, AI-агенти, CRM, Mini App. 20% від суми за розробку, за кожне третє замовлення 30%. Або робота під вашим брендом.">
 <link rel="canonical" href="https://intromax.com.ua/partners">
 <link rel="icon" href="/favicon-180.png">
-<meta name="theme-color" content="#161824">
+<meta name="theme-color" content="#131418">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:site_name" content="Intromax">
@@ -22,53 +22,38 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* Та сама візуальна мова, що на головній (index.html): кольори, кнопки, поверхні, фон, підвал. */
   :root{
-    --ink:#161824;--ink-2:#1d2030;--ink-3:#272b3e;--text:#eee9db;--text-dim:#b9b4a8;
-    --amber:#f2a93c;--amber-dim:#8a6a2c;--green:#7bc99a;
-    --line:rgba(238,233,219,.12);--line-strong:rgba(238,233,219,.27);
-    --radius:16px;--ease:cubic-bezier(.32,.72,0,1);
+    --ink-0:#0c0d10;--ink:#131418;--ink-2:#1f2126;--ink-3:#2c2f36;--text:#f5f5f7;--text-dim:#a6a9b3;--soft:#d5d8e2;
+    --sig:#2563f5;--sig-hi:#2e68f5;--sig-lo:#1745dc;--link:#8fb0ff;--sig-fill:linear-gradient(155deg,var(--sig-hi) 0,var(--sig) 42%,var(--sig-lo) 100%);
+    --line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.2);--line-btn:rgba(255,255,255,.44);
+    --radius:24px;--ease:cubic-bezier(.32,.72,0,1);
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;scrollbar-color:rgba(238,233,219,.22) var(--ink);}
+  html{scroll-behavior:smooth;scrollbar-color:rgba(255,255,255,.22) var(--ink);}
   body{background:var(--ink);color:var(--text);font-family:'Manrope',sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
   h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.08;text-wrap:balance;}
-  h1 em,h2 em{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;color:var(--amber);letter-spacing:0;font-size:1.06em;}
   a{color:inherit;text-decoration:none;}
   img{max-width:100%;display:block;}
   ul,ol{list-style:none;}
-  .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;}
   .wrap{max-width:1240px;margin:0 auto;padding:0 24px;}
   section{padding:104px 0;position:relative;z-index:1;scroll-margin-top:76px;}
-  :focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  :focus-visible{outline:2px solid var(--link);outline-offset:3px;}
 
-  .grain{position:fixed;inset:0;pointer-events:none;z-index:0;
-    background:
-      radial-gradient(1100px 700px at 100% -8%,rgba(168,154,236,.17),transparent 62%),
-      radial-gradient(900px 640px at -6% 38%,rgba(242,169,60,.11),transparent 64%),
-      radial-gradient(1000px 700px at 78% 108%,rgba(242,169,60,.09),transparent 62%);}
-  .grain::before{content:'';position:absolute;inset:0;
-    background-image:radial-gradient(rgba(238,233,219,.16) 1px,transparent 1.3px);background-size:30px 30px;
-    -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 42%,#000 20%,transparent 78%);
-    mask-image:radial-gradient(ellipse 85% 75% at 50% 42%,#000 20%,transparent 78%);}
-  .tint-amber{background:linear-gradient(180deg,rgba(242,169,60,.06),rgba(242,169,60,.012) 45%,transparent 80%);}
-  .tint-plum{background:linear-gradient(180deg,rgba(168,154,236,.075),rgba(168,154,236,.015) 45%,transparent 80%);}
-  .tint-line::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(1240px,100%);height:1px;
-    background:linear-gradient(90deg,transparent,var(--line-strong) 18%,var(--line-strong) 82%,transparent);}
 
   /* шапка */
   header{position:sticky;top:0;z-index:50;border-bottom:1px solid transparent;transition:background .45s var(--ease),border-color .45s var(--ease);}
-  header.stuck,header.open{background:rgba(19,20,28,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:var(--line);}
+  header.stuck,header.open{background:var(--ink);border-bottom-color:var(--line);}
   nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;max-width:1240px;margin:0 auto;}
-  .logo{font-weight:800;font-size:19px;letter-spacing:-.03em;display:flex;align-items:center;gap:9px;min-height:42px;}
-  .logo-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);}
+  .logo{font-weight:800;font-size:19px;letter-spacing:-.03em;display:flex;align-items:center;gap:9px;min-height:44px;}
+  .logo-dot{width:8px;height:8px;border-radius:50%;background:var(--link);}
   .navlinks{display:flex;gap:26px;font-size:14px;font-weight:500;color:var(--text-dim);}
   .navlinks a{white-space:nowrap;transition:color .3s var(--ease);}
   .navlinks a:hover,.navlinks a[aria-current]{color:var(--text);}
-  .nav-cta{font-size:13.5px;font-weight:700;background:var(--amber);color:#1a1206;padding:10px 18px;border-radius:100px;white-space:nowrap;}
-  .nav-cta:hover{background:#f7b650;}
+  .nav-cta{font-size:13.5px;font-weight:700;background:var(--link);color:#fff;padding:10px 18px;border-radius:100px;white-space:nowrap;}
+  .nav-cta:hover{background:var(--sig-hi);}
   .burger{display:none;width:42px;height:42px;border-radius:12px;background:transparent;border:1px solid var(--line);cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:4px;}
   .burger span{display:block;width:16px;height:1.6px;background:var(--text);border-radius:2px;}
   .burger span{transition:transform .25s ease,opacity .2s ease;}
@@ -87,19 +72,18 @@
   .btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:14px 24px;border-radius:100px;border:1px solid transparent;
     transition:transform .5s var(--ease),background .3s var(--ease),border-color .3s var(--ease);}
   .btn:hover{transform:translateY(-1px);}
-  .btn-primary{background:var(--amber);color:#1a1206;}
-  .btn-primary:hover{background:#f7b650;}
+  .btn-primary{background:var(--link);color:#fff;}
+  .btn-primary:hover{background:var(--sig-hi);}
   .btn-ghost{border-color:var(--line-strong);color:var(--text);}
-  .btn-ghost:hover{border-color:rgba(238,233,219,.45);background:rgba(238,233,219,.04);}
-  .btn .arr{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;margin:-6px -12px -6px 2px;background:rgba(26,18,6,.14);transition:transform .5s var(--ease);}
+  .btn-ghost:hover{border-color:transparent;background:#3a3d46;}
+  .btn .arr{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;margin:-6px -12px -6px 2px;background:rgba(255,255,255,.18);transition:transform .5s var(--ease);}
   .btn .arr svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
   .btn:hover .arr{transform:translate(2px,-1px);}
-  .more{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:14.5px;color:var(--amber);border-bottom:0;}
+  .more{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:14.5px;color:var(--link);border-bottom:0;}
   .more:hover{text-decoration:underline;text-underline-offset:4px;}
 
   /* поверхня карток, як на головній */
-  .surface{background:linear-gradient(180deg,rgba(238,233,219,.035),rgba(238,233,219,.012)),var(--ink-2);
-    border:1px solid var(--line);border-radius:var(--radius);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);}
+  .surface{background:var(--ink-2);border-radius:var(--radius);}
 
   /* перший екран */
   .hero{padding:24px 0 72px;}
@@ -120,12 +104,11 @@
   .hands-3d.live canvas{opacity:1;}
   .hands-3d.live img,.hands-3d.wait img{opacity:0;}
   .hands-tag{position:absolute;top:0;font-size:13px;color:var(--text-dim);line-height:1.4;}
-  .hands-tag b{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.15;color:var(--amber);}
+  .hands-tag b{display:block;font-weight:800;font-size:30px;line-height:1.15;letter-spacing:-.03em;color:#fff;}
   .hands-tag.you{left:0;}
   .hands-tag.we{right:0;text-align:right;}
-  .hands-tag.we b{color:var(--text);}
   .rate{text-align:center;color:var(--text-dim);font-size:15px;line-height:1.5;margin-top:-4px;}
-  .rate b{display:block;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:66px;letter-spacing:-.04em;color:var(--amber);line-height:1.1;margin-bottom:4px;font-variant-numeric:tabular-nums;}
+  .rate b{display:block;font-weight:800;font-size:66px;letter-spacing:-.045em;color:#fff;line-height:1.1;margin-bottom:4px;font-variant-numeric:tabular-nums;}
   .rate span{display:block;max-width:34ch;margin:0 auto;}
   .rate .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
   /* поки скрипт не поставив стартове «0%», число приховане (без вспышки 20% → 0%); без скрипта через 1.5 с з'являється «20%» */
@@ -138,7 +121,7 @@
   .facts li{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:22px 28px;border-left:1px solid var(--line);}
   .facts li:first-child{border-left:0;padding-left:0;}
   .facts li:last-child{padding-right:0;}
-  .facts b{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:30px;letter-spacing:-.04em;color:var(--amber);line-height:1.1;white-space:nowrap;}
+  .facts b{font-weight:800;font-size:30px;letter-spacing:-.035em;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;}
   .facts span{font-size:14px;color:var(--text-dim);line-height:1.5;}
 
   .head{max-width:760px;margin-bottom:48px;}
@@ -147,10 +130,10 @@
   /* що можна передати */
   .give{border-top:1px solid var(--line);}
   .give .row{display:grid;grid-template-columns:1.25fr 1fr 150px;gap:24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);}
-  .give .labels{padding:14px 0;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);}
+  .give .labels{padding:14px 0;font-size:13px;color:var(--text-dim);}
   .say{justify-self:start;background:var(--ink-3);border-radius:16px 16px 16px 4px;padding:11px 16px;font-size:15px;}
   .give strong{font-weight:700;font-size:16px;}
-  .term-t{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);text-align:right;}
+  .term-t{font-size:15px;color:var(--text-dim);text-align:right;}
   .labels span:last-child{text-align:right;}
   .after{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:20px;color:var(--text-dim);font-size:15px;}
   .after a.inline{color:var(--text);text-decoration:underline;text-underline-offset:3px;}
@@ -168,15 +151,15 @@
   .plan h3{font-size:22px;margin-bottom:20px;letter-spacing:-.02em;}
   .plan ul{display:flex;flex-direction:column;gap:11px;margin-bottom:28px;}
   .plan ul li{font-size:14.5px;color:var(--text-dim);padding-left:20px;position:relative;line-height:1.5;}
-  .plan ul li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--amber);}
+  .plan ul li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--text-dim);}
   .calc-ex{margin-top:auto;border-top:1px dashed var(--line-strong);padding-top:18px;}
-  .calc-ex .cap{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px;}
+  .calc-ex .cap{font-size:13px;color:var(--text-dim);margin-bottom:10px;}
   .calc-ex dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;}
   .calc-ex dt{font-size:14px;color:var(--text-dim);}
-  .calc-ex dd{font-family:'JetBrains Mono',monospace;font-size:15px;white-space:nowrap;}
+  .calc-ex dd{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;}
   .calc-ex .total{border-top:1px solid var(--line);margin-top:4px;padding-top:12px;}
   .calc-ex .total dt{color:var(--text);font-weight:600;}
-  .calc-ex .total dd{font-size:24px;font-weight:600;color:var(--amber);}
+  .calc-ex .total dd{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#fff;}
   .calc-ex p{font-size:12.5px;color:var(--text-dim);margin-top:8px;}
 
   /* правила й роботи */
@@ -197,16 +180,16 @@
   /* кроки */
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:s;}
   .steps li{counter-increment:s;border-top:1px solid var(--line-strong);padding-top:20px;font-size:15.5px;position:relative;}
-  .steps li::before{content:'0' counter(s);display:block;font-family:'JetBrains Mono',monospace;color:var(--amber);font-size:13px;margin-bottom:12px;}
+  .steps li::before{content:'0' counter(s);display:block;color:var(--link);font-weight:700;font-size:15px;margin-bottom:12px;font-variant-numeric:tabular-nums;}
 
   /* питання */
   .faq{border-top:1px solid var(--line);}
   .faq details{border-bottom:1px solid var(--line);}
   .faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;position:relative;font-weight:600;font-size:17px;line-height:1.4;}
   .faq summary::-webkit-details-marker{display:none;}
-  .faq summary:hover{color:var(--amber);}
+  .faq summary:hover{color:var(--link);}
   .faq summary::after{content:'';position:absolute;right:6px;top:27px;width:10px;height:10px;border-right:1.8px solid var(--text-dim);border-bottom:1.8px solid var(--text-dim);transform:rotate(45deg);}
-  .faq details[open] summary::after{transform:rotate(-135deg);border-color:var(--amber);}
+  .faq details[open] summary::after{transform:rotate(-135deg);border-color:var(--link);}
   .faq details p{color:var(--text-dim);font-size:14.5px;line-height:1.68;max-width:72ch;padding-bottom:24px;}
   .faq a{text-decoration:underline;text-underline-offset:3px;}
 
@@ -217,9 +200,9 @@
   /* підвал */
   footer{border-top:1px solid var(--line);padding:36px 0;position:relative;z-index:1;}
   .foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:32px 48px;padding-bottom:32px;border-bottom:1px solid var(--line);margin-bottom:24px;}
-  .foot-grid .t{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:14px;}
+  .foot-grid .t{font-size:13px;color:var(--text-dim);margin-bottom:14px;}
   .foot-col a{display:block;font-size:14px;padding:6px 0;}
-  .foot-col a:hover{color:var(--amber);}
+  .foot-col a:hover{color:var(--link);}
   .foot-about{font-size:13.5px;color:var(--text-dim);max-width:34ch;margin:12px 0 16px;}
   .foot-contacts{display:flex;flex-wrap:wrap;gap:10px;}
   .foot-contacts .btn{font-size:13px;padding:10px 18px;}
@@ -270,27 +253,96 @@
   }
   @media (max-width:480px){ .steps{grid-template-columns:1fr;} }
   @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} .btn,.work{transition:none;} }
+
+  /* ===== «СИСТЕМА» (23.12.2026), як на головній: графіт, один яскравий колір — синій, одна гарнітура ===== */
+  h1 em,h2 em{font:inherit;letter-spacing:inherit;color:inherit;}
+  :focus-visible{outline-color:var(--link);}
+  ::selection{background:var(--sig);color:#fff;}
+  .logo-dot{background:#4c86ff;}
+  header{padding-top:env(safe-area-inset-top,0px);}
+  header.stuck,header.open{background:var(--ink);}
+  nav{padding-top:14px;padding-bottom:14px;}
+  .navlinks{gap:2px;}
+  .navlinks a{display:inline-flex;align-items:center;min-height:44px;padding:0 13px;border-radius:100px;}
+  .nav-cta{display:inline-flex;align-items:center;min-height:44px;background:transparent;color:var(--text);border:1px solid var(--line-btn);}
+  .nav-cta:hover{background:transparent;border-color:var(--link);}
+  .burger{width:44px;height:44px;border-color:var(--line-strong);}
+  .mobile-menu a{min-height:48px;}
+  @media (max-width:1100px){ .navlinks{gap:0;} .navlinks a{padding:0 9px;font-size:13px;} }
+  @media (max-width:900px){ .navlinks,.nav-cta{display:none;} nav{padding-top:6px;padding-bottom:6px;} }
+  .btn{min-height:48px;}
+  .btn-primary{background:var(--sig);color:#fff;} .btn-primary:hover{background:var(--sig-hi);}
+  .btn .arr{background:rgba(255,255,255,.18);}
+  .btn-ghost{background:var(--ink-3);border-color:transparent;} .btn-ghost:hover{background:#3a3d46;border-color:transparent;}
+  .surface{background:var(--ink-2);border:0;border-radius:24px;box-shadow:none;}
+  .sg{position:absolute;inset:0;overflow:hidden;overflow:clip;z-index:-1;pointer-events:none;}
+  .sg b{position:absolute;display:block;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border-radius:min(120px,calc(var(--h) * .36));}
+  .sg .a{background:var(--sig-fill);border-bottom-right-radius:18px;transform-origin:100% 100%;box-shadow:0 0 140px 10px rgba(37,99,245,.3);}
+  .sg .q{background:#30343d;border-bottom-left-radius:14px;transform-origin:0 100%;}
+  .sg b{animation:sgPop .85s cubic-bezier(.3,1.5,.5,1) both;} .sg .a{animation-delay:.24s;}
+  @supports (animation-timeline:view()){ .sg.v b{animation:sgPop linear both;animation-timeline:view();animation-range:entry 10% cover 34%;} }
+  @keyframes sgPop{0%{transform:scale(.12);opacity:0;}30%{opacity:1;}100%{transform:none;opacity:1;}}
+  @media (max-width:900px){ .sg .q{display:none;} .sg .a{box-shadow:0 0 90px 6px rgba(37,99,245,.28);} }
+  @media (prefers-reduced-motion:reduce){ .sg b,.sg.v b{animation:none;} }
+  .foot-grid .t{font-family:inherit;font-size:13px;letter-spacing:0;text-transform:none;}
+  footer{background:var(--ink-0);border-top:0;}
+  .foot-col a{display:flex;align-items:center;min-height:44px;padding:0;} .foot-col a:hover,.foot-row a:hover{color:var(--link);}
+  .foot-row a{display:inline-flex;align-items:center;min-height:44px;padding:0;}
+
+  /* --- сторінка партнерам --- */
+  section{padding:88px 0;isolation:isolate;}
+  .hero{padding:40px 0 72px;}
+  .hero h1{color:#8d93a6;line-height:1;letter-spacing:-.045em;} .hero h1 em{color:#fff;}
+  .hero .lead{color:#c9ccd6;}
+  /* ставка — відповідь бота: синя бульбашка */
+  .rate{width:fit-content;max-width:min(400px,100%);margin:6px auto 0;padding:18px 32px 24px;border-radius:44px 44px 14px 44px;background:var(--sig-fill);color:#fff;box-shadow:0 0 120px 6px rgba(37,99,245,.32);}
+  .rate b{color:#fff;}
+  .facts{border:0;gap:16px;} .facts li,.facts li:first-child,.facts li:last-child{padding:22px 26px;border:0;border-radius:24px;background:var(--ink-2);} .facts span{font-size:15px;}
+  .credit a{text-decoration-color:var(--line-btn);}
+  /* рядки: наводиш — синя відповідь заливає рядок, як у послугах на головній */
+  .give{border:0;border-radius:24px;overflow:hidden;background:var(--ink-2);}
+  .give .row{position:relative;isolation:isolate;overflow:hidden;padding:18px 26px;} .give .row:last-child{border-bottom:0;} .give .labels{padding:14px 26px;}
+  .give .row:not(.labels)::before{content:'';position:absolute;z-index:-1;inset:0;background:var(--sig-fill);border-radius:0 90px 20px 0;transform:translateX(-101%);transition:transform .42s cubic-bezier(.2,.8,.2,1);}
+  .say{border-radius:18px 18px 18px 5px;} .give strong{font-size:17px;} .give .term-t,.give strong{transition:color .2s ease;}
+  @media (hover:hover) and (min-width:901px){ .give .row:not(.labels):hover::before{transform:none;} .give .row:not(.labels):hover .term-t{color:#fff;} }
+  .who b{font-size:18px;} .who span,.plan ul li,.rule p,.faq details p,.work span{font-size:16px;} .calc-ex dt{font-size:15px;} .calc-ex p{font-size:14px;}
+  .plan{padding:34px 32px;} .plan ul li::before{top:10px;} .calc-ex{border-top:1px solid var(--line);}
+  .work:hover{transform:translateY(-3px);} .work img{border:0;}
+  .works-head .more,.after .more{min-height:44px;} .after a.inline{color:var(--link);}
+  .faq{border-top:0;} .faq details[open] summary::after{border-color:var(--link);}
+  .cta{position:relative;isolation:isolate;overflow:hidden;padding:84px 40px;} .cta p{color:var(--soft);font-size:17px;}
+  /* бульбашки: --x --y --w --h */
+  #give .sg{--x:64%;--y:30px;--w:44%;--h:330px;} #two .sg{--x:-9%;--y:260px;--w:42%;--h:420px;} #rules .sg{--x:66%;--y:34px;--w:44%;--h:300px;}
+  #two .sg .a{border-radius:min(120px,calc(var(--h) * .36));border-bottom-left-radius:18px;transform-origin:0 100%;}
+  @media (max-width:900px){ #give .sg{--x:46%;--y:-70px;--w:76%;--h:230px;} #two .sg{--x:-30%;--y:560px;--w:90%;--h:420px;} #rules .sg{--x:52%;--y:-60px;--w:74%;--h:220px;} }
+  @media (max-width:720px){
+    section{padding:56px 0;} .hero{padding:18px 0 44px;} .hero h1{font-size:clamp(38px,11.2vw,46px);}
+    .rate{order:5;margin:14px 0 0 auto;padding:14px 26px 20px;border-radius:34px 34px 12px 34px;} .rate b{font-size:52px;}
+    .facts{gap:10px;margin-top:10px;} .facts li,.facts li:first-child,.facts li:last-child{grid-template-columns:92px 1fr;padding:16px 18px;border:0;}
+    .give{border-radius:22px;} .give .row{padding:16px 18px;} .plan{padding:26px 22px;} .cta{padding:52px 22px;}
+    .actions .btn{flex:1 1 100%;justify-content:center;}
+  }
+  @media (max-width:374px){ .give .row{grid-template-columns:1fr;} .term-t{text-align:left;} .facts li,.facts li:first-child,.facts li:last-child{grid-template-columns:78px 1fr;} .facts b{font-size:23px;} }
 </style>
 </head>
 <body>
-<div class="grain" aria-hidden="true"></div>
-
 <header>
   <nav>
     <a class="logo" href="/"><span class="logo-dot"></span>Intromax</a>
     <div class="navlinks">
       <a href="/#services">Послуги й ціни</a>
+      <a href="/#order">Порахувати ціну</a>
       <a href="/#cases">Кейси</a>
       <a href="/#process">Як працюємо</a>
       <a href="/#faq">Питання</a>
       <a href="/#reviews">Відгуки</a>
-      <a href="/partners" aria-current="page">Партнерам</a>
     </div>
     <a class="nav-cta" href="https://t.me/Intromax_tech?text=%D0%94%D0%BE%D0%B1%D1%80%D0%B8%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%89%D0%BE%D0%B4%D0%BE%20%D0%BF%D0%B0%D1%80%D1%82%D0%BD%D0%B5%D1%80%D1%81%D1%82%D0%B2%D0%B0.">Написати нам</a>
     <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
   </nav>
   <div class="mobile-menu" id="mobile-menu">
     <a href="/#services">Послуги й ціни</a>
+    <a href="/#order">Порахувати ціну</a>
     <a href="/#cases">Кейси</a>
     <a href="/#process">Як працюємо</a>
     <a href="/#faq">Питання</a>
@@ -312,7 +364,7 @@
       </div>
       <div class="hands" id="hands">
         <div class="hands-stage">
-          <div class="hands-3d" id="hands-3d"><picture><source media="(max-width:720px)" srcset="/img/partners/fallback-375.webp?v=69666872"><img src="/img/partners/fallback.webp?v=8d6c31c2" alt="" width="590" height="232"></picture><canvas id="hands-cv" aria-hidden="true"></canvas></div>
+          <div class="hands-3d" id="hands-3d"><picture><source media="(max-width:720px)" srcset="/img/partners/fallback-375.webp?v=e286b8a0"><img src="/img/partners/fallback.webp?v=03fa76de" alt="" width="590" height="232"></picture><canvas id="hands-cv" aria-hidden="true"></canvas></div>
           <div class="hands-tag you"><b>Ви</b>приводите клієнта</div>
           <div class="hands-tag we"><b>Ми</b>робимо розробку</div>
         </div>
@@ -326,7 +378,8 @@
     </div>
   </section>
 
-  <section id="give" class="tint-amber tint-line">
+  <section id="give">
+    <div class="sg v" aria-hidden="true"><b class="a"></b></div>
     <div class="wrap">
       <div class="head"><h2>Що можна <em>передати</em></h2></div>
       <div class="give">
@@ -346,7 +399,7 @@
     </div>
   </section>
 
-  <section class="tint-line">
+  <section>
     <div class="wrap split">
       <h2>Якщо ви працюєте з <em>бізнесом</em></h2>
       <ul class="who">
@@ -359,7 +412,8 @@
     </div>
   </section>
 
-  <section class="tint-plum tint-line">
+  <section id="two">
+    <div class="sg v" aria-hidden="true"><b class="a"></b></div>
     <div class="wrap">
       <div class="head"><h2>Два варіанти співпраці</h2></div>
       <div class="two">
@@ -404,7 +458,8 @@
     </div>
   </section>
 
-  <section class="tint-line">
+  <section id="rules">
+    <div class="sg v" aria-hidden="true"><b class="a"></b></div>
     <div class="wrap">
       <div class="head"><h2>За якими правилами ми <em>працюємо</em></h2></div>
       <div class="rules">
@@ -433,7 +488,7 @@
     </div>
   </section>
 
-  <section class="tint-amber tint-line">
+  <section>
     <div class="wrap">
       <div class="head"><h2>Як це відбувається</h2></div>
       <ol class="steps">
@@ -445,7 +500,7 @@
     </div>
   </section>
 
-  <section class="tint-line">
+  <section>
     <div class="wrap split">
       <h2>Перед тим як написати</h2>
       <div class="faq">
@@ -508,7 +563,8 @@
         <a href="/#faq">Часті запитання</a>
         <a href="/#cases">Кейси</a>
         <a href="/#reviews">Відгуки</a>
-        <a href="/partners">Партнерам</a>
+        <a href="/partners" aria-current="page">Партнерам</a>
+        <a href="/statti/">Статті</a>
       </div>
     </div>
     <div class="foot-row">
@@ -518,7 +574,7 @@
   </div>
 </footer>
 
-<script src="/img/partners/hand.js?v=1c71def2"></script>
+<script src="/img/partners/hand.js?v=19e350fc"></script>
 <script>
 (function(){
   var head = document.querySelector('header'), burger = document.getElementById('burger');
