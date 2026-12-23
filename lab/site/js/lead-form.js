@@ -212,16 +212,17 @@
   function fieldHtml(f, idx, preset){
     var id = 'lf-' + f.name;
     var req = f.req ? ' <span class="req">*</span>' : '';
+    var err = f.req ? '<span class="err" id="' + id + '-err" hidden></span>' : '';
     var hint = f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '';
     if(f.t === 'text'){
       return '<label class="field" for="' + id + '">' + esc(f.label) + req +
         '<input type="text" id="' + id + '" name="' + f.name + '"' + (f.name === 'name' ? ' autocomplete="name"' : '') + ' enterkeyhint="next" maxlength="120" placeholder="' + esc(f.ph || '') + '">' +
-        hint + '</label>';
+        err + hint + '</label>';
     }
     if(f.t === 'area'){
       return '<label class="field" for="' + id + '">' + esc(f.label) + req +
         '<textarea id="' + id + '" name="' + f.name + '" rows="3" maxlength="900" placeholder="' + esc(f.ph || '') + '"></textarea>' +
-        hint + '</label>';
+        err + hint + '</label>';
     }
     var multi = f.t === 'multi';
     var type = multi ? 'checkbox' : 'radio';
@@ -232,7 +233,7 @@
       html += '<input type="' + type + '" id="' + oid + '" name="' + f.name + '" value="' + esc(o) + '"' + checked + '>' +
               '<label for="' + oid + '">' + esc(o) + '</label>';
     });
-    return html + '</div>' + hint + '</div>';
+    return html + '</div>' + err + hint + '</div>';
   }
 
   function render(key, preset){
@@ -242,7 +243,7 @@
     var all = cfg.fields.concat(COMMON);
     var html =
       '<div class="lead-head">' +
-        '<div class="svc-ico' + (cfg.plum ? ' plum-ico' : '') + '"><svg viewBox="0 0 24 24">' + cfg.icon + '</svg></div>' +
+        '<div class="svc-ico"><svg viewBox="0 0 24 24">' + cfg.icon + '</svg></div>' +
         '<div><h3 id="lead-title">' + esc(cfg.title) + '</h3>' +
         '<div class="sub">' + esc(cfg.sub) + '</div></div>' +
       '</div>' +
@@ -254,18 +255,13 @@
     html +=
         '<button type="submit" class="btn btn-primary lead-submit" id="lead-submit">Надіслати заявку →</button>' +
         '<div id="lead-status" role="status" aria-live="polite"></div>' +
+        '<p class="lead-when">Відповімо протягом доби</p>' +
         '<p class="lead-legal">Надсилаючи форму, ви погоджуєтесь із <a href="/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>' +
       '</form>';
     pane.innerHTML = html;
     var pre = window.IMX_LEADPRE && window.IMX_LEADPRE[key];
     window.IMX_LEADPRE = null;
     if(pre) Object.keys(pre).forEach(function(n){ var f = pane.querySelector('[name="' + n + '"]'); if(f && !f.value) f.value = pre[n]; });
-    if(cfg.plum){
-      var ico = pane.querySelector('.svc-ico svg');
-      if(ico) ico.style.stroke = 'var(--plum)';
-      var wrap = pane.querySelector('.svc-ico');
-      if(wrap){ wrap.style.background = 'rgba(168,154,236,.10)'; wrap.style.borderColor = 'rgba(168,154,236,.28)'; }
-    }
     wireForm(all);
   }
 
@@ -309,44 +305,46 @@
     }
 
     form.addEventListener('input', function(e){
-      var w = e.target.closest('.field');
-      if(w) w.classList.remove('invalid');
-      clearBad(e.target);
+      var f = byName(e.target.name);
+      if(f){ e.target._touched = true; showErr(f, ''); }
       if(status.classList.contains('err')) setStatus('', false);
     });
-    form.addEventListener('change', function(e){
-      var w = e.target.closest('.field');
-      if(w) w.classList.remove('invalid');
+    form.addEventListener('change', function(e){ var f = byName(e.target.name); if(f) showErr(f, check(f)); });
+    /* пішли з поля: підказуємо поруч із ним. Порожнє поле, якого не торкались, не сварить */
+    form.addEventListener('focusout', function(e){
+      var f = byName(e.target.name);
+      if(f && (f.t === 'text' || f.t === 'area') && (e.target._touched || e.target.value.trim())) showErr(f, check(f));
     });
 
     /* телефон від 9 цифр, пошта, нік чи посилання латиницею: «123» чи «так» відповісти нікуди */
     function reachable(v){
       return v.replace(/\D/g, '').length >= 9 || /\S+@\S+\.\S+/.test(v) || /(?=[\w.]*[a-z])[\w.]{4,}/i.test(v);
     }
-    function clearBad(el){
-      if(el && el.removeAttribute){ el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+    function byName(n){ return all.filter(function(f){ return f.req && f.name === n; })[0]; }
+    function firstInput(f){ return form.querySelector('[name="' + f.name + '"]'); }
+    /* текст помилки або порожній рядок */
+    function check(f){
+      if(f.t === 'multi' || f.t === 'opts') return form.querySelector('input[name="' + f.name + '"]:checked') ? '' : 'Оберіть варіант, будь ласка.';
+      var v = firstInput(f).value.trim();
+      if(v.length < (f.t === 'area' ? 5 : 2)) return 'Заповніть, будь ласка: ' + f.label.toLowerCase() + '.';
+      if(f.name === 'contact' && !reachable(v)) return 'Перевірте контакт: потрібен @нік, телефон (+380…) або пошта.';
+      return '';
+    }
+    function showErr(f, msg){
+      var el = firstInput(f), box = document.getElementById('lf-' + f.name + '-err');
+      el.closest('.field').classList.toggle('invalid', !!msg);
+      if(box){ box.textContent = msg; box.hidden = !msg; }
+      if(msg){ el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'lf-' + f.name + '-err'); }
+      else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
     }
 
     function validate(){
       var bad = null;
-      form.querySelectorAll('.field').forEach(function(w){ w.classList.remove('invalid'); });
       all.forEach(function(f){
-        if(!f.req || bad) return;
-        var wrap, ok;
-        if(f.t === 'multi' || f.t === 'opts'){
-          wrap = form.querySelector('[data-group="' + f.name + '"]');
-          ok = !!form.querySelector('input[name="' + f.name + '"]:checked');
-        } else {
-          var el = form.querySelector('[name="' + f.name + '"]');
-          wrap = el.closest('.field');
-          ok = el.value.trim().length >= (f.t === 'area' ? 5 : 2);
-        }
-        var msg = 'Заповніть, будь ласка: ' + f.label.toLowerCase() + '.';
-        if(ok && f.name === 'contact' && !reachable(el.value)){ ok = false; msg = 'Перевірте контакт: потрібен @нік, телефон (+380…) або пошта.'; }
-        if(!ok){
-          wrap.classList.add('invalid');
-          bad = {wrap:wrap, msg:msg};
-        }
+        if(!f.req) return;
+        var msg = check(f);
+        showErr(f, msg);
+        if(msg && !bad) bad = {el:firstInput(f), msg:msg};
       });
       return bad;
     }
@@ -368,13 +366,8 @@
       var bad = validate();
       if(bad){
         setStatus(bad.msg, true);
-        var focusable = bad.wrap.querySelector('input,textarea,select');
-        if(focusable){
-          focusable.setAttribute('aria-invalid', 'true');
-          focusable.setAttribute('aria-describedby', 'lead-status');
-          focusable.focus();
-        }
-        bad.wrap.scrollIntoView({block:'center', behavior:'smooth'});
+        bad.el.focus({preventScroll:true});
+        bad.el.closest('.field').scrollIntoView({block:'center', behavior:'smooth'});
         return;
       }
       btn.disabled = true;
@@ -423,7 +416,8 @@
     overlay.classList.add('open');
     document.documentElement.classList.add('modal-lock');
     box.setAttribute('tabindex','-1');
-    box.focus();
+    box.focus({preventScroll:true});
+    overlay.scrollTop = 0;
   }
   function close(){
     overlay.classList.remove('open');
@@ -443,6 +437,14 @@
   document.getElementById('lead-done-close').addEventListener('click', close);
   overlay.addEventListener('mousedown', function(e){ if(e.target === overlay) close(); });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && overlay.classList.contains('open')) close();
+    if(!overlay.classList.contains('open')) return;
+    if(e.key === 'Escape'){ close(); return; }
+    if(e.key !== 'Tab') return;
+    /* Tab не виходить за вікно */
+    var list = [].filter.call(box.querySelectorAll('a[href],button,input,textarea,select'), function(x){ return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length; });
+    if(!list.length) return;
+    var first = list[0], last = list[list.length - 1], at = document.activeElement;
+    if(!box.contains(at) || (e.shiftKey && (at === first || at === box))){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if(!e.shiftKey && at === last){ e.preventDefault(); first.focus(); }
   });
 })();

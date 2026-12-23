@@ -1,7 +1,7 @@
 /* ТОЧКИ ПІД КУРСОРОМ. Полотно малює і саму сітку (замість .grain::before, клас dg-on), і підсвітку,
    тож точки збігаються за будь-якого масштабу екрана. Крок 30px, центри у (15+30i, 15+30j), маска як у .grain::before.
-   Точки біля миші розгораються й гаснуть шлейфом. Колір — протилежний фону: на синьому фоні бурштин,
-   у розділах з бурштиновим відтінком (.tint-amber) — бузковий. Лише миша; телефон і reduced-motion — вимкнено. */
+   Точки біля миші розгораються й гаснуть шлейфом. Колір: синій,
+   у розділах .tint-amber — світліший блакитний. Лише миша; телефон і reduced-motion — вимкнено. */
 (function(){
   var cv = document.getElementById('dot-glow');
   if (!cv || !cv.getContext) return;
@@ -9,7 +9,7 @@
   if (!mq.matches) return;
   var ctx = cv.getContext('2d');
   var STEP = 30, OFF = 15, R = 170, DPR = 1;
-  var AMBER = [242,169,60], PLUM = [176,160,255];
+  var AMBER = [76,134,255], PLUM = [143,176,255];
   var col = AMBER.slice(), target = AMBER;
   var mx = -9999, my = -9999, sx = -9999, sy = -9999, on = false, raf = 0;
   var energy = new Map();
@@ -18,7 +18,7 @@
     var w = innerWidth, h = innerHeight;
     base.width = cv.width; base.height = cv.height;
     bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    bctx.fillStyle = 'rgba(238,233,219,.16)';
+    bctx.fillStyle = 'rgba(255,255,255,.16)';
     bctx.beginPath();
     for (var x = OFF; x < w + STEP; x += STEP) for (var y = OFF; y < h + STEP; y += STEP){ bctx.moveTo(x + 1.15, y); bctx.arc(x, y, 1.15, 0, 6.2832); }
     bctx.fill();

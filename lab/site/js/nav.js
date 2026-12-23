@@ -13,6 +13,11 @@
       burger.classList.toggle('open', open);
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Escape' || !menu.classList.contains('open')) return;
+      menu.classList.remove('open'); burger.classList.remove('open');
+      burger.setAttribute('aria-expanded','false'); burger.focus();
+    });
     menu.addEventListener('click', function(e){
       if(e.target.closest('a')){
         menu.classList.remove('open');
