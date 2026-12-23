@@ -188,11 +188,11 @@
     }
   };
 
-  /* пресети для двох кнопок пакетів */
+  /* пресети для кнопок пакетів */
   var PRESETS = {
-    'pack-start':{form:'pack', items:['Бот у Direct','Сайт-візитка']},
-    'pack-site':{form:'pack', items:['Сайт-візитка','Автоматизація процесів']},
-    'pack-system':{form:'pack', items:['AI-агент','Розширений сайт','Автоматизація процесів']}
+    'pack-base':{form:'pack', title:'Пакет «Базовий»', items:['Сайт-візитка']},
+    'pack-comfort':{form:'pack', title:'Пакет «Зручний»', items:['Розширений сайт','Telegram-бот','Автоматизація процесів']},
+    'pack-full':{form:'pack', title:'Пакет «Повний»', items:['Розширений сайт','AI-агент','Telegram-бот','Автоматизація процесів']}
   };
 
   var overlay = document.getElementById('lead-modal');
@@ -201,7 +201,7 @@
   var done    = document.getElementById('lead-done-pane');
   if(!overlay || !pane) return;
 
-  var lastFocus = null, currentKey = null;
+  var lastFocus = null, currentKey = null, currentTitle = '';
 
   function esc(s){
     return String(s == null ? '' : s)
@@ -240,11 +240,12 @@
     var cfg = FORMS[key];
     if(!cfg) return;
     currentKey = key;
+    currentTitle = (preset && preset.title) || cfg.title; /* назва пакета йде і в заявку */
     var all = cfg.fields.concat(COMMON);
     var html =
       '<div class="lead-head">' +
         '<div class="svc-ico"><svg viewBox="0 0 24 24">' + cfg.icon + '</svg></div>' +
-        '<div><h3 id="lead-title">' + esc(cfg.title) + '</h3>' +
+        '<div><h3 id="lead-title">' + esc(currentTitle) + '</h3>' +
         '<div class="sub">' + esc(cfg.sub) + '</div></div>' +
       '</div>' +
       '<form id="lead-form" novalidate>' +
@@ -351,7 +352,7 @@
 
     function copyOut(fields){
       var cfg = FORMS[currentKey];
-      var lines = ['Заявка з сайту Intromax', cfg.title, ''];
+      var lines = ['Заявка з сайту Intromax', currentTitle, ''];
       collect(fields).forEach(function(r){ lines.push(r.label + ': ' + r.value); });
       var msg = lines.join('\n');
       function go(){ window.open(TG_URL, '_blank', 'noopener'); }
@@ -380,7 +381,7 @@
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({
           type: currentKey,
-          title: FORMS[currentKey].title,
+          title: currentTitle,
           fields: collect(all),
           page: location.href
         })

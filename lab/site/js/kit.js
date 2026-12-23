@@ -62,8 +62,7 @@
   function showPrice(x){ return window.IMX_MONEY(x); }
   function keys(){ return ITEMS.filter(function(it){ return picked[it.k]; }); }
 
-  /* знижка росте з кількістю послуг: 2 — до 15%, далі +5% за кожну наступну (3 — 20%, 4 — 25%, 5 — 30%).
-     Пакети «Старт» (2 послуги) і «Система» (3 послуги) лягають у цю саму шкалу. */
+  /* знижка росте з кількістю послуг: 2 — до 15%, далі +5% за кожну наступну (3 — 20%, 4 — 25%, 5 — 30%). */
   function calc(){
     var sel = keys(), n = sel.length;
     if(!n) return null;
@@ -82,18 +81,14 @@
       return r;
     }
     if(PROMO){
-      /* до 31 грудня: ціни запуску на кожну послугу і ще 10% за дві й більше.
-         Комплекти, що збігаються з пакетами «Старт» і «Система», коштують як ці пакети */
+      /* до 31 грудня: ціни запуску на кожну послугу і ще 10% за дві й більше */
       r.pct = 10;
       r.lo = round10(lo * 0.9); r.hi = round10(hi * 0.9);
-      if(n === 2 && has('ig-bot') && has('site')){ r.lo = 120; r.hi = 240; r.pack = 'Старт'; }
-      if(n === 3 && has('ai-agent') && has('site-pro') && has('automation')){ r.lo = 310; r.hi = 580; r.pack = 'Система'; }
       return r;
     }
     r.pct = Math.min(30, 15 + (n - 2) * 5);
     r.lo = round10(lo * (1 - r.pct / 100));
     r.hi = round10(hi * (1 - r.pct / 100));
-    if(n === 2 && has('ig-bot') && has('site')){ r.lo = 170; r.hi = 330; }
     return r;
   }
 
