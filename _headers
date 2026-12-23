@@ -18,7 +18,10 @@
 /lab/site/3d/*
   Cache-Control: public, max-age=604800
 
-/lab/site/js/*
+/js/*
+  Cache-Control: public, max-age=604800
+
+/en/js/*
   Cache-Control: public, max-age=604800
 
 /og-image.png
