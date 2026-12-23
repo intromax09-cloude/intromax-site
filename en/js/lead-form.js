@@ -448,4 +448,12 @@
     if(!box.contains(at) || (e.shiftKey && (at === first || at === box))){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
     else if(!e.shiftKey && at === last){ e.preventDefault(); first.focus(); }
   });
+
+  /* пряме посилання на форму зі статей: /?zayavka. Чекаємо, поки заставка відпустить сторінку */
+  if(/[?&]zayavka(?:[=&]|$)/.test(location.search)){
+    (function wait(){
+      if(document.getElementById('intro') || document.documentElement.classList.contains('intro-lock')) return setTimeout(wait, 150);
+      open('unsure', null);
+    })();
+  }
 })();

@@ -5,7 +5,11 @@
    Після зміни цього файлу або handshake-anim.glb оновити ?v= у partners.html. */
 (function () {
   /* кольори світіння пишуться в кадр без перетворень */
-  var HALO_A = [0.95, 0.64, 0.22], HALO_B = [0.22, 0.46, 1.0], HALO_STRENGTH = 1.25, HALO_SCALE = 3;
+  var HALO_A = [0.62, 0.68, 0.82], HALO_B = [0.15, 0.39, 0.96], HALO_STRENGTH = 1.25, HALO_SCALE = 3;
+
+  /* кольори «Системи» (23.12.2026): «Ви» — світло-сірий, «Ми» — синій сайту #2563f5. Лінійні RGB поверх матеріалів моделі */
+  var PAINT = { A_skin: [0.80, 0.82, 0.88], A_shirt: [0.93, 0.94, 0.97], A_button: [0.10, 0.11, 0.14], A_jacket: [0.30, 0.32, 0.38], A_glow: [0.62, 0.70, 0.95],
+    B_skin: [0.0185, 0.125, 0.86], B_shirt: [0.90, 0.92, 0.97], B_button: [0.75, 0.80, 0.92], B_jacket: [0.010, 0.040, 0.30], B_glow: [0.07, 0.24, 1.0] };
 
   function create(THREE, RoomEnvironment, canvas, gltf, opts) {
     opts = opts || {};
@@ -21,18 +25,18 @@
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     pm.dispose();
 
-    var key = new THREE.DirectionalLight(0xfff1dc, 1.55); key.position.set(-1.6, 2.4, 2.2); scene.add(key);
+    var key = new THREE.DirectionalLight(0xffffff, 1.55); key.position.set(-1.6, 2.4, 2.2); scene.add(key);
     var fill = new THREE.DirectionalLight(0xbfd0ff, 0.35); fill.position.set(2.2, -0.4, 1.4); scene.add(fill);
-    var backW = new THREE.DirectionalLight(0xffb457, 1.9); backW.position.set(-2.2, 0.8, -1.6); scene.add(backW);
+    var backW = new THREE.DirectionalLight(0xdfe6ff, 1.9); backW.position.set(-2.2, 0.8, -1.6); scene.add(backW);
     var backC = new THREE.DirectionalLight(0x4d7dff, 3.0); backC.position.set(2.2, 0.9, -1.6); scene.add(backC);
 
-    /* крайка: тепла ліворуч, холодна праворуч */
+    /* крайка: світла ліворуч, синя праворуч */
     function rim(mat, strength) {
       mat.onBeforeCompile = function (s) {
         s.uniforms.uRim = { value: strength };
         s.fragmentShader = 'uniform float uRim;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>',
           '#include <emissivemap_fragment>\n{ float f = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 3.0);\n' +
-          '  vec3 rc = mix(vec3(0.95,0.50,0.10), vec3(0.07,0.24,1.0), smoothstep(-0.35, 0.35, normal.x));\n' +
+          '  vec3 rc = mix(vec3(0.50,0.56,0.70), vec3(0.07,0.24,1.0), smoothstep(-0.35, 0.35, normal.x));\n' +
           '  totalEmissiveRadiance += rc * f * uRim; }');
       };
       mat.customProgramCacheKey = function () { return 'rim'; };
@@ -46,6 +50,7 @@
     gltf.scene.traverse(function (o) {
       if (!o.isMesh) return;
       var mat = o.material, name = mat.name || '';
+      if (PAINT[name] && !done[name]) mat.color.setRGB(PAINT[name][0], PAINT[name][1], PAINT[name][2]);
       o.frustumCulled = false;                       /* кістки виносять сітку за її початкові межі */
       o.userData.halo = name.charAt(0) === 'B' ? flatB : flatA;
       if (/_glow$/.test(name)) {
@@ -54,7 +59,7 @@
       } else if (!done[name]) {
         done[name] = mat;
         mat.side = THREE.DoubleSide;
-        if (name === 'A_skin') mat.color.multiplyScalar(0.8);      /* кремова шкіра не вибілюється під ключовим світлом */
+        if (name === 'A_skin') mat.color.multiplyScalar(0.8);      /* світла шкіра не вибілюється під ключовим світлом */
         mat.envMapIntensity = /_skin$/.test(name) ? 0.55 : 0.5;
         rim(mat, /_skin$/.test(name) ? 0.75 : name.charAt(0) === 'B' ? 0.85 : 0.4);
       }
