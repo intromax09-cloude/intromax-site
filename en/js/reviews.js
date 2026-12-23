@@ -278,6 +278,60 @@
         sc.scrollBy({ left: dir * stepPx(), behavior: smooth ? 'smooth' : 'auto' });
       });
     });
+    /* палець (23.12.2026): стрічка йде за пальцем, легкого руху вбік досить на одну картку. Вертикаль лишається сторінці
+       (touch-action:pan-y у стилях). Миша не чіпається: нею виділяють текст, для неї є стрілки */
+    var drag = null, anim = 0, swiped = 0;
+    function stops(){
+      var max = sc.scrollWidth - sc.clientWidth, first = sc.firstElementChild ? sc.firstElementChild.offsetLeft : 0;
+      return [].map.call(sc.children, function(c){ return Math.min(max, c.offsetLeft - first); })
+        .filter(function(v, i, a){ return !i || v - a[i - 1] > 2; });
+    }
+    function nearest(list, x){ return list.reduce(function(b, v){ return Math.abs(v - x) < Math.abs(b - x) ? v : b; }, list[0]); }
+    function glide(to){
+      cancelAnimationFrame(anim);
+      var from = sc.scrollLeft, t0 = 0, ms = smooth ? 380 : 0;
+      (function step(t){
+        if(t && !t0) t0 = t;
+        var k = ms ? Math.min(1, t ? (t - t0) / ms : 0) : 1;
+        sc.scrollLeft = from + (to - from) * (1 - Math.pow(1 - k, 4));
+        if(k < 1) anim = requestAnimationFrame(step); else { anim = 0; sc.classList.remove('dragging'); }
+      })(0);
+    }
+    sc.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' || !e.isPrimary || sc.scrollWidth - sc.clientWidth <= 2) return;
+      cancelAnimationFrame(anim); anim = 0;
+      drag = {id: e.pointerId, x: e.clientX, y: e.clientY, left: sc.scrollLeft, on: false, lx: e.clientX, lt: e.timeStamp, v: 0};
+    });
+    sc.addEventListener('pointermove', function(e){
+      if(!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      if(!drag.on){
+        if(Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+        drag.on = true; drag.x = e.clientX; dx = 0;
+        sc.classList.add('dragging');
+      }
+      var dt = e.timeStamp - drag.lt;
+      if(dt > 0){ drag.v = drag.v * .6 + (e.clientX - drag.lx) / dt * .4; drag.lx = e.clientX; drag.lt = e.timeStamp; }
+      sc.scrollLeft = drag.left - dx;
+    });
+    function drop(e){
+      if(!drag || e.pointerId !== drag.id) return;
+      var d = drag, list = stops(), now = sc.scrollLeft; drag = null;
+      if(!d.on){ if(sc.classList.contains('dragging')) glide(nearest(list, now)); return; }
+      swiped = Date.now();
+      var moved = now - d.left, v = e.timeStamp - d.lt > 90 ? 0 : -d.v, to = nearest(list, now + v * 120);
+      /* легкий свайп: щонайменше одна картка в бік руху; повернув палець назад — лишаємось */
+      if(Math.abs(moved) > 18 && moved * v >= 0){
+        var start = nearest(list, d.left), i = list.indexOf(start) + (moved > 0 ? 1 : -1);
+        if(to === start && list[i] !== undefined) to = list[i];
+      }
+      glide(to);
+    }
+    sc.addEventListener('pointerup', drop);
+    sc.addEventListener('pointercancel', drop);
+    /* кінець свайпу — не натиск: вікно подробиць не відкриваємо */
+    sc.addEventListener('click', function(e){ if(Date.now() - swiped < 350){ e.preventDefault(); e.stopPropagation(); } }, true);
+
     sc.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', layout);
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
