@@ -7,7 +7,7 @@
  *          (у лічильники не входить); alerted — про затримку вже повідомили; code — код нагадування про дзвінок.
  * Зберігаємо лише те, що й так іде в Telegram: поля форми, тип, назву й адресу сторінки.
  */
-import { escapeHtml, sha256 } from './rem.js';
+import { escapeHtml, sha256, kyivToUtc } from './rem.js';
 
 export const SEND_TIMEOUT_MS = 8000;
 export const DUP_MS = 10 * 60 * 1000;        // така сама заявка за 10 хв — повторна відправка, а не нова
@@ -115,7 +115,7 @@ export function message(lead, late) {
   }
   /* 25 найдовших полів не вміщаються і так: ріжемо без тегів, щоб не лишити незакритий */
   const plain = lead.fields.map((f) => clip(f.label, 40) + ': ' + clip(f.value, 100)).join('\n');
-  return head.concat([escapeHtml(plain.slice(0, 3500)) + '…\n(повний текст — у базі)'], foot).join('\n');
+  return head.concat([escapeHtml(clip(plain, 3500)) + '\n(повний текст — у базі)'], foot).join('\n');
 }
 
 /* sendMessage із тайм-аутом. {ok:true, mid} або {ok:false, err, retryAfter} */
@@ -184,23 +184,25 @@ export async function leadsTick(env, now) {
       lines.push('№' + row.id + ' від ' + when(row.ts) + (contact ? ' · ' + contact : '') + ' · причина: ' + clip(row.err || 'невідома', 120));
     }
     lines.push('Досилаємо самі щогодини. Список: /leads');
+    /* спершу позначаємо: два одночасні виклики годинника не надішлють два попередження */
+    const mine = [];
+    for (const row of stuck.results) {
+      const c = await db.prepare('UPDATE lead SET alerted=1 WHERE id=? AND alerted=0').bind(row.id).run();
+      if (c.meta.changes) mine.push(row.id);
+    }
+    if (!mine.length) return out;
     /* без parse_mode: саме тут повідомлення не повинно впасти через розмітку */
     const r = await sendTelegram(env, { text: lines.join('\n') });
-    if (r.ok) {
-      for (const row of stuck.results) await db.prepare('UPDATE lead SET alerted=1 WHERE id=?').bind(row.id).run();
-      out.alerted = stuck.results.length;
-    }
+    if (r.ok) out.alerted = mine.length;
+    else for (const id of mine) await db.prepare('UPDATE lead SET alerted=0 WHERE id=?').bind(id).run();
   }
   return out;
 }
 
-/* північ за Києвом того ж дня, що й ms (зсув поясу враховано) */
+/* північ за Києвом того ж дня, що й ms (і в дні переведення годинника) */
 function kyivMidnight(ms) {
-  const p = {};
-  new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
-    .formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
-  const sinceMidnight = (+p.hour * 3600 + +p.minute * 60 + +p.second) * 1000 + (ms % 1000);
-  return ms - sinceMidnight;
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  return kyivToUtc(date, '00:00');
 }
 
 /* відповідає на /leads; true — команда наша. Викликає /api/tg лише для робочого чату */

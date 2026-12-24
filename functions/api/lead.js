@@ -80,7 +80,12 @@ export async function onRequestPost({ request, env }) {
       created: now
     };
     try { await env.REM.put('rem:' + code, JSON.stringify(rem), { expirationTtl: Math.round((at - now) / 1000) + 3 * 3600 }); }
-    catch (e) { code = ''; console.error('lead: нагадування не поставлено: ' + e.message); }
+    catch (e) {
+      code = '';
+      console.error('lead: нагадування не поставлено: ' + e.message);
+      /* щоб повторна відправка не віддала код, якого нема в KV */
+      if (saved) { try { await env.DB.prepare("UPDATE lead SET code='' WHERE id=?").bind(saved.row.id).run(); } catch (x) { /* не критично */ } }
+    }
   }
 
   /* 3. у Telegram. Заявка вже в базі, тож будь-який збій далі людині не показуємо */
