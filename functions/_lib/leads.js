@@ -169,6 +169,42 @@ export async function deliver(env, db, row, now) {
   return 'failed';
 }
 
+/* Особисті дані з повідомлення про заявку в чаті. Видалити своє повідомлення бот може лише 48 годин,
+   а переписати — будь-коли, тож замінюємо текст. true — прибирати більше нема чого (замінено або Telegram
+   відмовив назавжди, напр. повідомлення вже видалили); false — Telegram не відповів, спробуємо пізніше */
+async function redact(env, row) {
+  if (!env.TG_TOKEN || !env.TG_CHAT_ID) return false;
+  try {
+    const res = await fetch('https://api.telegram.org/bot' + env.TG_TOKEN + '/editMessageText', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: env.TG_CHAT_ID, message_id: row.mid, text: 'Заявка №' + row.id + ' видалена: минув строк зберігання, ' + KEEP_MONTHS + ' місяців.' }),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS)
+    });
+    if (res.ok) return true;
+    if (res.status !== 400 && res.status !== 403) return false;
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* відповідь без JSON */ }
+    console.error('lead: повідомлення про заявку №' + row.id + ' не переписано: ' + ((data && data.description) || res.status));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* строк зберігання: спершу чат, потім база. Повертає, скільки заявок прибрано */
+async function forget(env, db, now) {
+  const old = await db.prepare('SELECT id, mid FROM lead WHERE ts<? ORDER BY id LIMIT ?').bind(monthsAgo(now, KEEP_MONTHS), PER_TICK).all();
+  let n = 0;
+  for (const row of old.results) {
+    /* Telegram не відповідає — не чекаємо на нього ще кілька разів */
+    if (row.mid && !(await redact(env, row))) break;
+    await db.prepare('DELETE FROM lead WHERE id=?').bind(row.id).run();
+    n++;
+  }
+  return n;
+}
+
 /* годинник: прибирає заявки, старші за KEEP_MONTHS місяців, досилає недоставлені
    й один раз повідомляє, якщо заявка застрягла */
 export async function leadsTick(env, now) {
@@ -177,8 +213,8 @@ export async function leadsTick(env, now) {
   await db.prepare('DELETE FROM lead_use WHERE ts<?').bind(now - KEEP_USE_MS).run();
   /* збій прибирання не має зупиняти досилку */
   try {
-    const old = await db.prepare('DELETE FROM lead WHERE ts<?').bind(monthsAgo(now, KEEP_MONTHS)).run();
-    if (old.meta.changes) console.log('lead: прибрано заявок, старших за ' + KEEP_MONTHS + ' місяців: ' + old.meta.changes);
+    const gone = await forget(env, db, now);
+    if (gone) console.log('lead: прибрано заявок, старших за ' + KEEP_MONTHS + ' місяців: ' + gone);
   } catch (e) { console.error('lead: старі заявки не прибрано: ' + e.message); }
   const out = { sent: 0, failed: 0, pending: 0, alerted: 0 };
   const due = await db.prepare("SELECT * FROM lead WHERE status='new' AND next_try<=? ORDER BY id LIMIT ?").bind(now, PER_TICK).all();
