@@ -32,6 +32,14 @@ const TABLES = [
 
 const LIMIT_IP = 10;                          // заявок з однієї IP-адреси на годину; змінна LEAD_LIMIT_IP перекриває
 const KEEP_USE_MS = 24 * 3600 * 1000;
+export const KEEP_MONTHS = 12;                // строк зберігання заявки, як у політиці конфіденційності
+
+/* та сама мить n календарних місяців тому; з 29 лютого виходить 1 березня */
+export function monthsAgo(ms, n) {
+  const d = new Date(ms);
+  d.setUTCMonth(d.getUTCMonth() - n);
+  return d.getTime();
+}
 
 export async function ensure(db) {
   for (const sql of TABLES) await db.prepare(sql).run();
@@ -158,11 +166,17 @@ export async function deliver(env, db, row, now) {
   return 'failed';
 }
 
-/* годинник: досилає недоставлені й один раз повідомляє, якщо заявка застрягла */
+/* годинник: прибирає заявки, старші за KEEP_MONTHS місяців, досилає недоставлені
+   й один раз повідомляє, якщо заявка застрягла */
 export async function leadsTick(env, now) {
   const db = env.DB;
   await ensure(db);
   await db.prepare('DELETE FROM lead_use WHERE ts<?').bind(now - KEEP_USE_MS).run();
+  /* збій прибирання не має зупиняти досилку */
+  try {
+    const old = await db.prepare('DELETE FROM lead WHERE ts<?').bind(monthsAgo(now, KEEP_MONTHS)).run();
+    if (old.meta.changes) console.log('lead: прибрано заявок, старших за ' + KEEP_MONTHS + ' місяців: ' + old.meta.changes);
+  } catch (e) { console.error('lead: старі заявки не прибрано: ' + e.message); }
   const out = { sent: 0, failed: 0, pending: 0, alerted: 0 };
   const due = await db.prepare("SELECT * FROM lead WHERE status='new' AND next_try<=? ORDER BY id LIMIT ?").bind(now, PER_TICK).all();
   for (const row of due.results) {
