@@ -1,89 +1,98 @@
 /**
  * POST /api/lead  — заявки з форм послуг на сайті.
  * Тіло: {type, title, fields:[{label,value}], page, call?:{date:'YYYY-MM-DD', time:'HH:MM'}}
- * Шле повідомлення в Telegram. Потрібні змінні оточення:
+ * Заявка спершу зберігається в D1 (привʼязка DB, _lib/leads.js), потім іде в Telegram. Не дійшла —
+ * людина все одно бачить «заявку прийняли», а /api/tick досилає. Без бази (або коли вона не
+ * відповідає) працює як раніше: лише Telegram, і помилка, якщо він не прийняв.
+ * Потрібні змінні оточення:
  *   TG_TOKEN   — токен бота від @BotFather   (тип Secret)
  *   TG_CHAT_ID — ваш chat id                 (тип Secret)
+ *   LEAD_LIMIT_IP — необовʼязково: заявок з однієї IP-адреси на годину (за замовчуванням 10)
  * Якщо до проєкту привʼязано KV-простір REM і в заявці є дзвінок (call), ставить нагадування
  * і повертає {ok, code, bot}: сайт показує кнопку t.me/<bot>?start=r_<code>, щоб клієнт
  * увімкнув нагадування собі. Нам нагадування приходить у будь-якому разі (див. /api/tick).
  */
-import { escapeHtml, kyivToUtc, botName, newCode } from '../_lib/rem.js';
+import { kyivToUtc, botName, newCode } from '../_lib/rem.js';
+import { clip, save, deliver, message, sendTelegram, overLimit } from '../_lib/leads.js';
 
 const MAX_BODY = 12000;
 const MAX_AHEAD = 60 * 86400 * 1000;
 
-function clip(s, n) {
-  s = String(s == null ? '' : s).trim();
-  return s.length > n ? s.slice(0, n) + '…' : s;
-}
+const reply = (text, status) => new Response(text, { status });
 
 export async function onRequestPost({ request, env }) {
-  if (!env.TG_TOKEN || !env.TG_CHAT_ID) {
-    return new Response('Not configured', { status: 500 });
-  }
+  if (!env.DB && (!env.TG_TOKEN || !env.TG_CHAT_ID)) return reply('Not configured', 500);
 
   let data;
   try {
     const raw = await request.text();
-    if (raw.length > MAX_BODY) return new Response('Too large', { status: 413 });
+    if (raw.length > MAX_BODY) return reply('Too large', 413);
     data = JSON.parse(raw);
   } catch (e) {
-    return new Response('Bad request', { status: 400 });
+    return reply('Bad request', 400);
   }
+  if (!data || typeof data !== 'object') return reply('Bad request', 400);
 
   // пастка для ботів: живі люди це поле не бачать
-  if (data.company) return new Response('OK', { status: 200 });
+  if (data.company) return reply('OK', 200);
 
-  const fields = Array.isArray(data.fields) ? data.fields.slice(0, 25) : [];
-  if (!fields.length) return new Response('Empty', { status: 400 });
+  const fields = (Array.isArray(data.fields) ? data.fields.slice(0, 25) : [])
+    .filter((f) => f && typeof f === 'object')
+    .map((f) => ({ label: clip(f.label, 80), value: clip(f.value, 900) }));
+  if (!fields.length) return reply('Empty', 400);
 
-  const lines = [];
-  lines.push('<b>🟠 Нова заявка з сайту</b>');
-  lines.push('<b>' + escapeHtml(clip(data.title || data.type || 'Заявка', 80)) + '</b>');
-  lines.push('');
-  for (const f of fields) {
-    lines.push('<b>' + escapeHtml(clip(f.label, 80)) + ':</b> ' + escapeHtml(clip(f.value, 900)));
+  if (await overLimit(request, env, Date.now())) return reply('Too many requests', 429);
+
+  const lead = { type: clip(data.type, 80), title: clip(data.title || data.type || 'Заявка', 80), page: clip(data.page, 120), fields };
+
+  const now = Date.now();
+  let at = 0;
+  const call = data.call;
+  if (env.REM && call && /^\d{4}-\d{2}-\d{2}$/.test(call.date || '') && /^\d{2}:\d{2}$/.test(call.time || '')) {
+    const t = kyivToUtc(call.date, call.time);
+    if (t > now && t < now + MAX_AHEAD) at = t;
   }
-  lines.push('');
-  lines.push('<i>' + escapeHtml(clip(data.page || '', 120)) + '</i>');
+  let code = at ? newCode() : '';
 
-  const res = await fetch('https://api.telegram.org/bot' + env.TG_TOKEN + '/sendMessage', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: env.TG_CHAT_ID,
-      text: lines.join('\n'),
-      parse_mode: 'HTML',
-      disable_web_page_preview: true
-    })
-  });
+  /* 1. у базу */
+  let saved = null;
+  if (env.DB) {
+    try { saved = await save(env.DB, Object.assign({ code }, lead), now); }
+    catch (e) { console.error('lead: не збереглась у базі: ' + e.message); }
+  }
+  /* без бази — тільки Telegram: не прийняв, то й людині помилка, інакше заявка зникне */
+  if (!saved) {
+    const r = await sendTelegram(env, { text: message(lead), parse_mode: 'HTML' });
+    if (!r.ok) return reply('Telegram error', 502);
+  }
 
-  if (!res.ok) {
-    return new Response('Telegram error', { status: 502 });
+  /* 2. нагадування про дзвінок; повторна відправка бере вже поставлене */
+  if (saved && saved.duplicate) code = saved.row.code;
+  else if (at) {
+    const pick = (label) => { const f = fields.find((x) => x.label === label); return f ? clip(f.value, 200) : ''; };
+    const rem = {
+      at,
+      label: pick('Дзвінок') || (call.date + ' ' + call.time),
+      contact: pick('Контакт'),
+      niche: pick('Ніша'),
+      topic: pick('Що цікавить'),
+      chat: 0,
+      created: now
+    };
+    try { await env.REM.put('rem:' + code, JSON.stringify(rem), { expirationTtl: Math.round((at - now) / 1000) + 3 * 3600 }); }
+    catch (e) { code = ''; console.error('lead: нагадування не поставлено: ' + e.message); }
+  }
+
+  /* 3. у Telegram. Заявка вже в базі, тож будь-який збій далі людині не показуємо */
+  if (saved) {
+    try { await deliver(env, env.DB, saved.row, Date.now()); }
+    catch (e) { console.error('lead: не надіслано, досилає /api/tick: ' + e.message); }
   }
 
   const out = { ok: true };
-  const call = data.call;
-  if (env.REM && call && /^\d{4}-\d{2}-\d{2}$/.test(call.date || '') && /^\d{2}:\d{2}$/.test(call.time || '')) {
-    const at = kyivToUtc(call.date, call.time);
-    const now = Date.now();
-    if (at > now && at < now + MAX_AHEAD) {
-      const pick = (label) => { const f = fields.find((x) => x.label === label); return f ? clip(f.value, 200) : ''; };
-      const code = newCode();
-      const rem = {
-        at,
-        label: pick('Дзвінок') || (call.date + ' ' + call.time),
-        contact: pick('Контакт'),
-        niche: pick('Ніша'),
-        topic: pick('Що цікавить'),
-        chat: 0,
-        created: now
-      };
-      await env.REM.put('rem:' + code, JSON.stringify(rem), { expirationTtl: Math.round((at - now) / 1000) + 3 * 3600 });
-      out.code = code;
-      out.bot = await botName(env);
-    }
+  if (code) {
+    out.code = code;
+    try { out.bot = await botName(env); } catch (e) { out.bot = ''; }
   }
   return new Response(JSON.stringify(out), {
     status: 200,

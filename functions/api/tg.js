@@ -7,13 +7,15 @@
  *  3) чати клієнтів: Start за посиланням t.me/<бот>?start=r_<код> привʼязує чат до нагадування про дзвінок;
  *  4) AI-агент сайту: reply на картку «🤖❓ не знав відповіді» додає відповідь у його базу, /kb і /kbdel N — доповнення;
  *  5) відгуки з сайту: кнопки «Опублікувати», «Відхилити», «Сховати», «Перекласти ще раз» і /reviews —
- *     список опублікованих у робочому чаті (functions/_lib/reviews.js).
+ *     список опублікованих у робочому чаті (functions/_lib/reviews.js);
+ *  6) /leads у робочому чаті: лічильник заявок із сайту (functions/_lib/leads.js).
  * Перевірка справжності: заголовок X-Telegram-Bot-Api-Secret-Token (секрет виводиться з токена).
  */
 import { webhookSecret, send, escapeHtml, tg } from '../_lib/rem.js';
 import { getChat, findBySid, acked, closeChat, reply, code, GONE_MS } from '../_lib/chat.js';
 import { teach, kbCommand } from '../_lib/ai.js';
 import { reviewCallback, reviewsCommand } from '../_lib/reviews.js';
+import { leadsCommand } from '../_lib/leads.js';
 
 const SITE = 'https://intromax.com.ua';
 
@@ -94,6 +96,7 @@ async function onOperator(msg, text, env) {
   if (replyTo && await teach(env, db, replyTo, text, now)) return ok();
   if (text && await kbCommand(env, db, text)) return ok();
   if (text && await reviewsCommand(env, db, text)) return ok();
+  if (text && await leadsCommand(env, db, text)) return ok();
   /* одруківка в команді («/review», «/clsoe») не має потрапити гостю на сайт */
   if (/^\/[\p{L}\d_]/u.test(text) && !/^\/(start|help|close)(@\w+)?$/i.test(text)) {
     await send(env, me, 'Такої команди немає, гостю нічого не передано. Список команд: /help');
@@ -115,7 +118,7 @@ async function onOperator(msg, text, env) {
   }
 
   if (/^\/(start|help)(@\w+)?$/i.test(text)) {
-    await send(env, me, 'Це робочий чат Intromax. Сюди приходять заявки з сайту, нагадування про дзвінки й повідомлення гостей із живого чату.\nВідповідь гостю: reply на його картку (або просто повідомлення, якщо відкритий чат один). /close — завершити чат.\nAI-агент сайту: reply на картку 🤖❓ додає відповідь у його базу. /kb — доповнення бази, /kbdel N — прибрати одне.\n/reviews — опубліковані відгуки з форми сайту, кнопка «Сховати».');
+    await send(env, me, 'Це робочий чат Intromax. Сюди приходять заявки з сайту, нагадування про дзвінки й повідомлення гостей із живого чату.\nВідповідь гостю: reply на його картку (або просто повідомлення, якщо відкритий чат один). /close — завершити чат.\nAI-агент сайту: reply на картку 🤖❓ додає відповідь у його базу. /kb — доповнення бази, /kbdel N — прибрати одне.\n/reviews — опубліковані відгуки з форми сайту, кнопка «Сховати».\n/leads — скільки заявок із сайту за день, тиждень і місяць.');
     return ok();
   }
   if (!chat) {
