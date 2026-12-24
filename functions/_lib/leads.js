@@ -172,6 +172,8 @@ export async function leadsTick(env, now) {
   }
   const count = await db.prepare("SELECT COUNT(*) AS n FROM lead WHERE status='new'").first();
   out.pending = count.n;
+  /* для відкритої відповіді /api/tick: чисел там немає, лише чи є зависші */
+  out.stuck = !!(await db.prepare("SELECT 1 AS x FROM lead WHERE status='new' AND ts<=? LIMIT 1").bind(now - ALERT_MS).first());
   const stuck = await db.prepare("SELECT * FROM lead WHERE status='new' AND alerted=0 AND ts<=? ORDER BY id LIMIT 10").bind(now - ALERT_MS).all();
   if (stuck.results.length) {
     const lines = ['⚠️ Заявка з сайту не дійшла в Telegram і чекає в базі' + (out.pending > 1 ? ' (усього таких: ' + out.pending + ')' : '') + ':'];
@@ -216,18 +218,19 @@ export async function leadsCommand(env, db, text) {
   return true;
 }
 
-/* команда /leads у робочому чаті: скільки заявок за сьогодні, 7 і 30 днів (тестові не рахуються) */
+/* команда /leads у робочому чаті: скільки заявок за сьогодні, 7 і 30 днів (тестові не рахуються)
+   і скільки всього в базі, з них тестових */
 export async function leadsReport(db, now) {
   await ensure(db);
   const count = async (since) => (await db.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(status='new'), 0) AS p FROM lead WHERE test=0 AND ts>=?").bind(since).first());
   const today = await count(kyivMidnight(now));
   const week = await count(now - 7 * 86400000);
   const month = await count(now - 30 * 86400000);
-  const all = await db.prepare('SELECT COUNT(*) AS n, MIN(ts) AS first FROM lead WHERE test=0').first();
+  const all = await db.prepare('SELECT COUNT(*) AS n, COALESCE(SUM(test), 0) AS t, MIN(ts) AS first FROM lead').first();
   const last = await db.prepare('SELECT id, ts, title, type, status, test FROM lead ORDER BY id DESC LIMIT 7').all();
   const line = (name, r) => name + ': <b>' + r.n + '</b>' + (r.p ? ' (ще не доставлено: ' + r.p + ')' : '');
   const out = ['📊 <b>Заявки з сайту</b>', line('Сьогодні', today), line('За 7 днів', week), line('За 30 днів', month),
-    'Усього в базі: ' + all.n + (all.first ? ', з ' + when(all.first) : '')];
+    'Усього в базі: ' + all.n + ' (з них тестових: ' + all.t + ')' + (all.first ? ', з ' + when(all.first) : '')];
   if (last.results.length) {
     out.push('', 'Останні:');
     for (const r of last.results) {

@@ -10,6 +10,8 @@
  * досилає картки відгуків, що не дійшли, і перекладає опубліковані відгуки без перекладу. Без ключа: виклик
  * робить лише те, що вже настало (нагадування, картки, переклади з паузами, лічильником спроб і добовими
  * межами), тому зловживати ним нема чим.
+ * Відповідь бачить будь-хто, тож чисел заявок і нагадувань про дзвінки в ній немає: лише leads.stuck —
+ * є чи немає заявки, що довше за чверть години не дійшла в Telegram. Числа — командою /leads у робочому чаті.
  */
 import { webhookSecret, send, escapeHtml, dueAt, minutesLeft, kyivTime, STALE_MS } from '../_lib/rem.js';
 import { tg } from '../_lib/rem.js';
@@ -20,11 +22,11 @@ import { leadsTick } from '../_lib/leads.js';
 export async function onRequestGet({ request, env }) {
   if (!env.TG_TOKEN || !env.TG_CHAT_ID || !env.REM) return new Response('Not configured', { status: 500 });
   const now = Date.now();
-  const out = { webhook: 'ok', checked: 0, sent: 0, dropped: 0 };
+  const out = { webhook: 'ok' };
 
   /* заявки: досилаємо ті, що не дійшли до Telegram, і кажемо власнику про застряглі. Першими: далі йдуть
      виклики Telegram, які при недоступному Telegram обривають годинник */
-  if (env.DB) { try { out.leads = await leadsTick(env, now); } catch (e) { out.leads = 'failed'; console.error('lead: годинник: ' + e.message); } }
+  if (env.DB) { try { out.leads = { stuck: (await leadsTick(env, now)).stuck }; } catch (e) { out.leads = 'failed'; console.error('lead: годинник: ' + e.message); } }
 
   /* ключ із версією: коли змінюється набір allowed_updates, вебхук реєструється наново */
   if (!(await env.REM.get('tg:webhook:v2'))) {
@@ -45,8 +47,7 @@ export async function onRequestGet({ request, env }) {
     if (!raw) continue;
     let rem;
     try { rem = JSON.parse(raw); } catch (e) { await env.REM.delete(k.name); continue; }
-    out.checked++;
-    if (rem.at + STALE_MS < now) { await env.REM.delete(k.name); out.dropped++; continue; }
+    if (rem.at + STALE_MS < now) { await env.REM.delete(k.name); continue; }
     if (dueAt(rem) > now) continue;
 
     const left = minutesLeft(rem, now);
@@ -60,7 +61,6 @@ export async function onRequestGet({ request, env }) {
       (rem.topic ? '\nЩо цікавить: ' + escapeHtml(rem.topic) : '') +
       '\nКлієнт нагадування ' + (rem.chat ? 'отримав у Telegram' : 'не вмикав'));
     await env.REM.delete(k.name);
-    out.sent++;
   }
 
   /* живий чат: розмови старші за 30 днів прибираємо */
