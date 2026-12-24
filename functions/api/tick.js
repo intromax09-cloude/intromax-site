@@ -17,7 +17,7 @@ import { webhookSecret, send, escapeHtml, dueAt, minutesLeft, kyivTime, STALE_MS
 import { tg } from '../_lib/rem.js';
 import { purge } from '../_lib/chat.js';
 import { reviewsTick, translationsTick } from '../_lib/reviews.js';
-import { leadsTick } from '../_lib/leads.js';
+import { leadsTick, remember } from '../_lib/leads.js';
 
 export async function onRequestGet({ request, env }) {
   if (!env.TG_TOKEN || !env.TG_CHAT_ID || !env.REM) return new Response('Not configured', { status: 500 });
@@ -55,11 +55,13 @@ export async function onRequestGet({ request, env }) {
     if (rem.chat) {
       await send(env, rem.chat, '🔔 Нагадування: дзвінок з Intromax ' + when + ', о <b>' + kyivTime(rem.at) + '</b> за Києвом.\nЯкщо плани змінились, напишіть нам: @Intromax_tech');
     }
-    await send(env, env.TG_CHAT_ID, '🔔 Дзвінок ' + when + ': <b>' + escapeHtml(rem.label) + '</b>' +
+    const note = await send(env, env.TG_CHAT_ID, '🔔 Дзвінок ' + when + ': <b>' + escapeHtml(rem.label) + '</b>' +
       '\nКонтакт: ' + escapeHtml(rem.contact || '—') +
       (rem.niche ? '\nНіша: ' + escapeHtml(rem.niche) : '') +
       (rem.topic ? '\nЩо цікавить: ' + escapeHtml(rem.topic) : '') +
       '\nКлієнт нагадування ' + (rem.chat ? 'отримав у Telegram' : 'не вмикав'));
+    /* у повідомленні контакт: прибереться разом із заявкою за строком */
+    await remember(env.DB, note && note.result && note.result.message_id, rem.created || now);
     await env.REM.delete(k.name);
   }
 

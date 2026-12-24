@@ -27,12 +27,15 @@ const TABLES = [
   'CREATE INDEX IF NOT EXISTS lead_ts ON lead (ts)',
   'CREATE INDEX IF NOT EXISTS lead_dup ON lead (dup, ts)',
   /* лічильник заявок з однієї адреси за годину: k = «година:хеш IP» (саму адресу не зберігаємо) */
-  'CREATE TABLE IF NOT EXISTS lead_use (k TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL)'
+  'CREATE TABLE IF NOT EXISTS lead_use (k TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL)',
+  /* інші повідомлення в чаті з контактом людини (попередження, нагадування): щоб прибрати їх за строком */
+  'CREATE TABLE IF NOT EXISTS lead_msg (mid INTEGER PRIMARY KEY, ts INTEGER NOT NULL)'
 ];
 
 const LIMIT_IP = 10;                          // заявок з однієї IP-адреси на годину; змінна LEAD_LIMIT_IP перекриває
 const KEEP_USE_MS = 24 * 3600 * 1000;
 export const KEEP_MONTHS = 12;                // строк зберігання заявки, як у політиці конфіденційності
+const GIVE_UP_MS = 30 * 24 * 3600 * 1000;     // скільки після строку ще пробуємо переписати повідомлення в чаті
 
 /* та сама мить n календарних місяців тому; якщо такого числа там немає (29 лютого) — північ 1 березня:
    усе за лютий уже старше строку, а березневе ще ні */
@@ -169,24 +172,35 @@ export async function deliver(env, db, row, now) {
   return 'failed';
 }
 
-/* Особисті дані з повідомлення про заявку в чаті. Видалити своє повідомлення бот може лише 48 годин,
-   а переписати — будь-коли, тож замінюємо текст. true — прибирати більше нема чого (замінено або Telegram
-   відмовив назавжди, напр. повідомлення вже видалили); false — Telegram не відповів, спробуємо пізніше */
-async function redact(env, row) {
+/* запамʼятати повідомлення з контактом; ts — час заявки, від нього рахується строк */
+export async function remember(db, mid, ts) {
+  if (!db || !mid) return;
+  try {
+    await ensure(db);
+    await db.prepare('INSERT OR IGNORE INTO lead_msg (mid, ts) VALUES (?, ?)').bind(mid, ts).run();
+  } catch (e) { console.error('lead: повідомлення ' + mid + ' не записано: ' + e.message); }
+}
+
+/* Видалити своє повідомлення бот може лише 48 годин, а переписати — будь-коли, тож замінюємо текст.
+   true — прибирати більше нема чого (переписано або повідомлення вже немає); false — спробуємо пізніше */
+const GONE = /message to edit not found|message can't be edited|message is not modified|MESSAGE_ID_INVALID/i;
+
+async function redact(env, mid, text) {
   if (!env.TG_TOKEN || !env.TG_CHAT_ID) return false;
   try {
     const res = await fetch('https://api.telegram.org/bot' + env.TG_TOKEN + '/editMessageText', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: env.TG_CHAT_ID, message_id: row.mid, text: 'Заявка №' + row.id + ' видалена: минув строк зберігання, ' + KEEP_MONTHS + ' місяців.' }),
+      body: JSON.stringify({ chat_id: env.TG_CHAT_ID, message_id: mid, text }),
       signal: AbortSignal.timeout(SEND_TIMEOUT_MS)
     });
     if (res.ok) return true;
-    if (res.status !== 400 && res.status !== 403) return false;
     let data = null;
     try { data = await res.json(); } catch (e) { /* відповідь без JSON */ }
-    console.error('lead: повідомлення про заявку №' + row.id + ' не переписано: ' + ((data && data.description) || res.status));
-    return true;
+    const why = (data && data.description) || 'HTTP ' + res.status;
+    if (GONE.test(why)) return true;
+    console.error('lead: повідомлення ' + mid + ' не переписано: ' + why);
+    return false;
   } catch (e) {
     return false;
   }
@@ -194,11 +208,22 @@ async function redact(env, row) {
 
 /* строк зберігання: спершу чат, потім база. Повертає, скільки заявок прибрано */
 async function forget(env, db, now) {
-  const old = await db.prepare('SELECT id, mid FROM lead WHERE ts<? ORDER BY id LIMIT ?').bind(monthsAgo(now, KEEP_MONTHS), PER_TICK).all();
+  const cut = monthsAgo(now, KEEP_MONTHS);
+  const term = 'минув строк зберігання, ' + KEEP_MONTHS + ' місяців.';
+  /* не вдається переписати й через місяць після строку — з бази прибираємо все одно */
+  const done = async (mid, ts, text) => !mid || (await redact(env, mid, text)) || ts < cut - GIVE_UP_MS;
+
+  const msgs = await db.prepare('SELECT mid, ts FROM lead_msg WHERE ts<? ORDER BY ts LIMIT ?').bind(cut, PER_TICK).all();
+  for (const m of msgs.results) {
+    if (!(await done(m.mid, m.ts, 'Повідомлення за заявкою видалене: ' + term))) break;
+    await db.prepare('DELETE FROM lead_msg WHERE mid=?').bind(m.mid).run();
+  }
+
+  const old = await db.prepare('SELECT id, ts, mid FROM lead WHERE ts<? ORDER BY id LIMIT ?').bind(cut, PER_TICK).all();
   let n = 0;
   for (const row of old.results) {
     /* Telegram не відповідає — не чекаємо на нього ще кілька разів */
-    if (row.mid && !(await redact(env, row))) break;
+    if (!(await done(row.mid, row.ts, 'Заявка №' + row.id + ' видалена: ' + term))) break;
     await db.prepare('DELETE FROM lead WHERE id=?').bind(row.id).run();
     n++;
   }
@@ -248,7 +273,7 @@ export async function leadsTick(env, now) {
     if (!mine.length) return out;
     /* без parse_mode: саме тут повідомлення не повинно впасти через розмітку */
     const r = await sendTelegram(env, { text: lines.join('\n') });
-    if (r.ok) out.alerted = mine.length;
+    if (r.ok) { out.alerted = mine.length; await remember(db, r.mid, stuck.results[0].ts); }
     else for (const id of mine) await db.prepare('UPDATE lead SET alerted=0 WHERE id=?').bind(id).run();
   }
   return out;
