@@ -132,7 +132,7 @@
     pack: function(){ return [[
       '“Basic” package: a one-page website with an admin panel, requests sent to your Telegram, and time-slot booking with the confirmation sent to the client in Telegram. ' + pack('base') + ', launch within a week.',
       '“Comfort” package: an extended website with online booking, a Telegram booking bot with confirmation, a request panel, an admin panel and simple automation. ' + pack('comfort') + ', launch in 1–2 weeks.',
-      '“Full” package: everything in “Comfort”, a website or store, an AI agent, automation and the first month of support. ' + pack('full') + ' + $40/month for the agent, launch in 2–3 weeks.'
+      '“Full” package: everything in “Comfort”, a website or store, an AI agent, automation and the first month of support (monitoring and a reply within a day). ' + pack('full') + ' + $40/month for the agent, launch in 2–3 weeks.'
     ], [
       {t:'✍️ Order a package', go:'lead', topic:'Service package'},
       {t:'🧮 Build my own set', go:'calc'},
@@ -214,7 +214,7 @@
     f_demo: function(){ return [['Yes. After your request we build a demo for your task: a bot with your services and prices, a page mockup or an automation diagram. You get a link and try it yourself. It is free and non-binding.'], [{t:'👆 Try the bot as a customer', go:'demo', wide:true}, LEAD, BACK]]; },
     f_pay: function(){ return [['Payment after the result: you pay once you have seen a working result. You can pay by bank card or in cryptocurrency. We give the exact price within a day of your request and fix it before work starts.'], [MORE_FAQ, LEAD, BACK]]; },
     f_time: function(){ return [['Basic bot — 2–3 days. Landing page — up to a week. AI agent or extended website — 1–2 weeks. Telegram Mini App — 2–3 weeks. Automation flow — from one day if we already have access.'], [MORE_FAQ, LEAD, BACK]]; },
-    f_support: function(){ return [['Support is optional: the bot and the website work without it. It covers edits to flows and texts, watching platform updates and a reply from us within a day. It costs $10–50 a month.'], [MORE_FAQ, LEAD, BACK]]; }
+    f_support: function(){ return [['Support is optional: the bot and the website work without it. It covers edits to flows and texts, watching platform updates and a reply from us within a day. For the first month after the project is delivered, edits are free without a subscription. It costs $10–50 a month.'], [MORE_FAQ, LEAD, BACK]]; }
   };
 
   /* ---------- стан ---------- */
