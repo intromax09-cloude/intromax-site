@@ -201,8 +201,9 @@ export async function leadsTick(env, now) {
 
 /* північ за Києвом того ж дня, що й ms (і в дні переведення годинника) */
 function kyivMidnight(ms) {
-  const date = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
-  return kyivToUtc(date, '00:00');
+  const p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; });
+  return kyivToUtc(p.year + '-' + p.month + '-' + p.day, '00:00');
 }
 
 /* відповідає на /leads; true — команда наша. Викликає /api/tg лише для робочого чату */
