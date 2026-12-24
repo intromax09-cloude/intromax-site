@@ -34,13 +34,13 @@ const LIMIT_IP = 10;                          // заявок з однієї IP
 const KEEP_USE_MS = 24 * 3600 * 1000;
 export const KEEP_MONTHS = 12;                // строк зберігання заявки, як у політиці конфіденційності
 
-/* та сама мить n календарних місяців тому; якщо такого числа там немає (29 лютого) — останній день
-   потрібного місяця, щоб не видалити заявку раніше строку */
+/* та сама мить n календарних місяців тому; якщо такого числа там немає (29 лютого) — північ 1 березня:
+   усе за лютий уже старше строку, а березневе ще ні */
 export function monthsAgo(ms, n) {
   const d = new Date(ms);
   const day = d.getUTCDate();
   d.setUTCMonth(d.getUTCMonth() - n);
-  if (d.getUTCDate() !== day) d.setUTCDate(0);
+  if (d.getUTCDate() !== day) d.setUTCHours(0, 0, 0, 0);
   return d.getTime();
 }
 
