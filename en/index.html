@@ -539,13 +539,13 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
   }
   #intro-logo{
     position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
-    display:flex;align-items:center;gap:14px;
+    display:flex;align-items:center;gap:.4737em; /* пропорції як у логотипа шапки (9 і 8 px при 19px): сідає точно на нього */
     font-family:'Manrope',sans-serif;font-weight:800;letter-spacing:-.03em;
     font-size:clamp(34px,7vw,64px);color:var(--text);white-space:nowrap;
     transition:none;
   }
   #intro-dot{
-    width:.28em;height:.28em;border-radius:50%;background:var(--amber);
+    width:.421em;height:.421em;border-radius:50%;background:var(--amber);
     opacity:0;flex-shrink:0;
     box-shadow:0 0 0 rgba(76,134,255,0);
   }
@@ -1666,21 +1666,22 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
   .j-hint::after{content:'';display:block;width:1px;height:22px;margin:8px 0 0 .6em;background:linear-gradient(var(--j-ring,#4c86ff),transparent);}
 
   /* невидима кнопка поверх дзвінка, підказка, «Приклад» біля умовних повідомлень */
-  .j-bell,.j-tip,.j-ex,.j-ring{display:none;}
+  .j-bell,.j-tip,.j-ring{display:none;}
   html.j-on .j-bell{display:block;position:absolute;left:0;top:0;width:44px;height:44px;z-index:3;margin:0;padding:0;border:0;background:none;cursor:pointer;border-radius:50% 50% 18% 18%;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none;}
   html.j-on .j-bell[hidden]{display:none;}
   html.j-on .j-bell:focus-visible{outline:2px solid var(--j-ring,#4c86ff);outline-offset:4px;}
   html.j-on .j-tip{display:block;position:absolute;left:0;top:0;z-index:5;margin:0;pointer-events:none;white-space:nowrap;font-family:'Manrope',sans-serif;font-size:13px;line-height:20px;font-weight:600;letter-spacing:.01em;color:var(--j-text,#f5f5f7);opacity:0;}
-  html.j-on .j-ex{display:block;position:absolute;left:0;top:0;z-index:3;margin:0;pointer-events:none;font-family:'Manrope',sans-serif;font-size:12px;line-height:18px;font-weight:600;color:var(--j-text2,#a6a9b3);opacity:0;visibility:hidden;}
-  html.j-on .j-ex.day{color:var(--j-ink2,#3a3d45);}
   html.j-on.j-lite .j-ring{display:block;position:absolute;z-index:0;border-radius:50%;border:2px solid var(--j-ring,#4c86ff);opacity:0;pointer-events:none;}
   html.j-lite .j-ring.go{animation:jring .9s ease-out 1;}
   @keyframes jring{0%{opacity:.9;transform:scale(.8);}100%{opacity:0;transform:scale(1.6);}}
 
   /* світлий ранок під шапкою: темний текст (клас ставить і знімає сцена) */
-  header,header .logo,header .nav-right a,header .navlinks a,header .burger span{transition:color .25s ease,background-color .25s ease,border-color .25s ease;}
+  header,header .logo,header .nav-right a,header .navlinks a,header .burger span{transition:color .5s ease,background-color .5s ease,border-color .5s ease;}
+  html.j-on [data-hero].reveal{animation-name:heroin;} /* після заставки перший екран лише проявляється, без зсуву */
+  @keyframes heroin{to{opacity:1;transform:none;}}
+  html.j-on [data-hero].bloom{transform:none;}
   /* шапка над подорожжю прозора: колір під нею міняє сама сцена, без окремої смуги */
-  html.j-on:not(.j-under) header,html.j-on:not(.j-under) header.stuck{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html.j-on:not(.j-under) header,html.j-on:not(.j-under) header.stuck{background:rgba(19,20,24,var(--j-hk,0));border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;}
   html.j-day header .logo,html.j-day header .brand-link,html.j-day header .navlinks a,html.j-day header .lang a,html.j-day header .lang span,html.j-day header .nav-cta{color:var(--j-ink,#161824);}
   html.j-day header .lang a.on,html.j-day header .lang a[aria-current]{color:var(--j-ink,#161824);}
   html.j-day header .nav-cta,html.j-day header .burger{border-color:rgba(22,24,36,.4);}
@@ -2406,7 +2407,7 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
   /* решта скриптів сторінки (js/*.js) — після надрукованого слова, без заставки — одразу; порядок виконання = порядок списку (async=false).
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
-  var V = '202612251710';
+  var V = '202612252000';
   var LAZY = ['money', '/reviews-data.js?v=2026113002', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras', 'signal', 'motion'];
   var domDone = false, lazyWanted = false, lazySent = false, lazyFailed = false;
   /* файл не дійшов двічі (22.12.2026): відкрити всі вкладки, як без JS, і дати шлях до заявки — Telegram */
@@ -2633,7 +2634,6 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
     </section>
     <button class="j-bell" id="j-bell" type="button" aria-label="Ring the bell"></button>
     <p class="j-tip" id="j-tip" aria-hidden="true">Ring the bell</p>
-    <p class="j-ex" id="j-ex">Example</p>
     <div class="j-t j-t1" id="j-t1" aria-hidden="true"><div><p>A customer writes at 22:15</p><p class="j-sub">Nobody at the desk. The bot is there</p></div></div>
     <div class="j-t j-t2" id="j-t2" aria-hidden="true"><div><p>A reply in a second</p><p class="j-sub">With the price and a free slot</p></div></div>
     <div class="j-card" id="j-card">
@@ -3222,7 +3222,6 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
         </div>
         <div class="proc-right">
           <div class="pp-switch" role="group" aria-label="Product example">
-            <span class="mono">Example</span>
             <button type="button" class="on" data-pv="a">Booking app</button>
             <button type="button" data-pv="m">Marketplace</button>
             <button type="button" data-pv="i">Internal tool</button>
@@ -3658,11 +3657,11 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
 }
 </script>
 
-<script defer src="/en/js/studio3d.js?v=202612251710"></script>
+<script defer src="/en/js/studio3d.js?v=202612252000"></script>
 
 
 <div class="dock" id="dock"><a href="#order" class="dock-cta" data-lead="unsure">Get in touch</a></div>
 
-<script type="module" src="/en/js/journey3d.js?v=202612251710"></script>
+<script type="module" src="/en/js/journey3d.js?v=202612252000"></script>
 </body>
 </html>

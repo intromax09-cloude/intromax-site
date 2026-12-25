@@ -42,7 +42,7 @@ const SCREENS = 4;
 const TK = [[0, 0], [.1, 0], [.86, 1], [1.14, 1], [1.88, 2], [SCREENS, 2]];
 /* S2 -> S3 (ранок) — не від прокрутки, а анімація за часом після порога: де б не зупинились, видно або ніч, або ранок.
    Світає повільно й через синю годину, без стрибка з чорного в біле */
-const DAWN_ON = 2.28, DAWN_OFF = 2.2, DAWN_OUT = 1.5, DAWN_MS = 2500;
+const DAWN_A = 2.1, DAWN_B = 2.8; // світанок — лише від прокрутки: сам, за часом, не грає й після розвороту нікуди не «доїжджає»
 const tOf = j => { if (j <= 0) return 0; for (let i = 1; i < TK.length; i++) if (j <= TK[i][0]) { const a = TK[i - 1], b = TK[i]; return a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0]); } return 3; };
 const duskOf = t => sm3(2, 2.5, t), dayOf = t => sm3(2.34, 2.92, t);
 
@@ -109,8 +109,8 @@ function frameAt(t) {
   return { s: lerp(a.s, b.s, f), ox: lerp(a.ox, b.ox, f), oy: lerp(a.oy, b.oy, f) };
 }
 
-/* ---------- HTML поверх сцени: стійка, світанок, кнопка-дзвінок, підказка, «Приклад», об'ємні плашки ---------- */
-const UI = { btn: $('j-bell'), tip: $('j-tip'), ex: $('j-ex'), dusk: $('j-dusk'), day: $('j-day'), ring: $('j-ring'), cache: '', q1: $('j-b1'), q2: $('j-b2'), card: $('j-b3'), rod: $('j-rod'), waves: $('j-waves') };
+/* ---------- HTML поверх сцени: стійка, світанок, кнопка-дзвінок, підказка, об'ємні плашки ---------- */
+const UI = { btn: $('j-bell'), tip: $('j-tip'), dusk: $('j-dusk'), day: $('j-day'), ring: $('j-ring'), cache: '', q1: $('j-b1'), q2: $('j-b2'), card: $('j-b3'), rod: $('j-rod'), waves: $('j-waves') };
 /* товщина плашки: стос однакових заокруглених шарів углиб; при повороті видно торець */
 ['q1', 'q2', 'card'].forEach(k => { const b = UI[k] && UI[k].firstElementChild; if (!b) return; const n = PH ? 7 : 11, f = b.firstElementChild; for (let i = n; i > 0; i--) { const s = document.createElement('i'); s.className = 'j-e'; s.style.setProperty('--i', (i / n).toFixed(3)); b.insertBefore(s, f); } });
 /* розмір плашки — за її стадією (один раз на розмір вікна), далі лише transform: текст не переверстується під час прокрутки */
@@ -142,8 +142,6 @@ function domWaves(o) {
   const e = UI.waves; if (!e) return; const v = o > .01 ? o.toFixed(3) : '0'; if (e._v === v) return; e._v = v;
   e.style.opacity = v; e.style.visibility = v === '0' ? 'hidden' : 'visible'; e.classList.toggle('on', v !== '0');
 }
-/* «Приклад» — біля повідомлень і листка: [x, y, вирівнювання праворуч] в одиницях сцени */
-const EX = PH ? [[1.3, 1.86], [1.6, 1.74], [CARD.x + CARD.w / 2, .98]] : [[1.2, 1.99], [1.5, 1.74], [2.42, 2.98]];
 function place(t, f) {
   const bx = bellX(t), day = dayOf(t), key = [t.toFixed(3), f.s.toFixed(1), f.ox.toFixed(0), f.oy.toFixed(0), LAY.W].join();
   if (key === UI.cache) return; UI.cache = key;
@@ -162,13 +160,6 @@ function place(t, f) {
     else if (sk && x + tw / 2 > sk.x - 8 && y + 20 > sk.y - 8) { x = Math.max(8 + tw / 2, x - .34 * f.s - 8 - tw / 2); y = f.oy - 1.86 * f.s - 10; } // низький екран: підказка ліворуч від кнопки дзвінка, а не під «Пропустити»
     UI.tip.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translateX(-50%)';
   }
-  if (UI.ex) {
-    const n = t < 1.5 ? 0 : t < 2.4 ? 1 : 2, o = n === 0 ? trap(t, .7, .95, 1.15, 1.4) : n === 1 ? trap(t, 1.6, 1.9, 2.02, 2.2) : sm3(2.78, 2.96, t);
-    const p = EX[n], el = UI.ex.style; el.opacity = o.toFixed(3); el.visibility = o < .01 ? 'hidden' : 'visible';
-    const w = UI.ex.offsetWidth || 70;
-    el.transform = 'translate(' + clamp(f.ox + p[0] * f.s - w, 8, LAY.W - w - 8).toFixed(1) + 'px,' + (f.oy - p[1] * f.s - 9).toFixed(1) + 'px)';
-    UI.ex.classList.toggle('day', day > .5);
-  }
 }
 
 /* ---------- тексти стадій і тема шапки ---------- */
@@ -178,13 +169,15 @@ function jSet(el, o, y, keepVis) {
   el.style.opacity = o < .002 ? 0 : o.toFixed(3); if (!keepVis) el.style.visibility = o < .01 ? 'hidden' : 'visible';
   el.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : '';
 }
-function jText(j, t, under) {
+const HEAD = document.querySelector('header'); let headK = '';
+function jText(j, t, under, hk) {
+  const k = hk.toFixed(2); if (HEAD && k !== headK) { headK = k; HEAD.style.setProperty('--j-hk', k); } // шапка темніє поступово, поки аркуш під'їжджає
   const o0 = 1 - sm3(.12, .38, j), o1 = trap(j, .56, .8, 1.16, 1.36), o2 = sm3(1.56, 1.8, j) * (1 - sm3(2.02, 2.24, t)), o3 = sm3(2.56, 2.88, t) * (1 - sm3(3.62, 3.9, j));
   jSet(JT.hero, o0, -24 * (1 - o0)); jSet(JT.t1, o1, j < 1 ? 24 * (1 - o1) : -24 * (1 - o1)); jSet(JT.t2, o2, j < 2 ? 24 * (1 - o2) : -24 * (1 - o2));
   jSet(JT.card, o3, j < 3.2 ? 0 : -24 * (1 - o3), true); JT.card.classList.toggle('live', o3 > .5); // без в'їзду знизу: кнопка не наїжджає на листок
   jSet(JT.hint, o0, 0);
   if (JT.skip) { const os = 1 - sm3(3.3, 3.62, j); jSet(JT.skip, os, 0); JT.skip.tabIndex = os < .5 ? -1 : 0; }
-  CL.toggle('j-day', dayOf(t) > .4 && !under); // ранок: шапка й «Пропустити» темним по світлому, перехід кольору — у CSS
+  CL.toggle('j-day', dayOf(t) > .4 && hk < .5); // ранок: шапка й «Пропустити» темним по світлому, перехід кольору — у CSS
   CL.toggle('j-under', under); // аркуш під шапкою: за його заокругленими кутами темно, а не ранок
 }
 
@@ -197,7 +190,7 @@ function posters(both, onScroll) {
   for (let k = 0; k < (both ? 2 : 1); k++) {
     const im = new Image(); im.alt = ''; im.decoding = 'async';
     im.onload = () => { im.classList.add('ok'); dirtyLay = true; if (!k) dbg.poster = 'shown'; };
-    POST.el.appendChild(im); POST.imgs.push(im);
+    im.style.opacity = 0; POST.el.appendChild(im); POST.imgs.push(im); // без місця не показуємо: інакше на кадр миготить на весь екран
   }
   if (both) {
     const rest = () => { const d = POST.imgs[1]; if (d && !d.src) d.src = src(1); };
@@ -477,12 +470,10 @@ function loop(now) {
   if (PH || window.IMX_LENIS || covered || Math.abs(tgt - J.js) > 1.2) J.js = tgt; // 1.2 — стрибок якорем: без «прольоту» крізь стадії
   else J.js += clamp((tgt - J.js) * (1 - Math.exp(-dt / 160)), -.08, .08);
   if (Math.abs(tgt - J.js) < 2e-4) J.js = tgt;
-  if (J.js > DAWN_ON) J.up = true; else if (J.js < DAWN_OFF) J.up = false;
-  if (covered) J.u = J.up ? 1 : 0; else J.u = clamp(J.u + (J.up ? dt * (1 + 2.5 * sm3(2.5, 3.1, J.js)) : -dt * 1.8) / DAWN_MS, 0, 1); // хто гортає швидко, теж побачить ранок
-  /* назад ранок згортається разом із прокруткою (від DAWN_OFF до DAWN_OUT), а стадія лишається неперервною: інакше вона стрибала з 2 одразу в 1 і камера смикалась */
-  J.u = Math.min(J.u, clamp((J.js - DAWN_OUT) / (DAWN_OFF - DAWN_OUT), 0, 1));
+  J.u = clamp((J.js - DAWN_A) / (DAWN_B - DAWN_A), 0, 1);
   J.t = tOf(J.js) + J.u; dbg.t = +J.t.toFixed(3);
-  jText(J.js, J.t, sy > hubTop - (LAY.head || 73) - 34);
+  const edge = hubTop - (LAY.head || 73); // аркуш хабу торкнувся шапки
+  jText(J.js, J.t, sy > edge - 2, clamp((sy - edge + 170) / 170, 0, 1));
   if (UI.btn) { const off = covered || J.js > 3.5; if (UI.btn.hidden !== off) UI.btn.hidden = off; }
   if (R) R.frame(now, dt, J.t, covered, jumped);
 }

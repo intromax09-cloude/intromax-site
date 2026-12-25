@@ -1175,7 +1175,7 @@
       },
       function(){ bubble('out' + cls, n.q, true); },
       function(){ bubble('in' + cls, n.a, true); },
-      function(){ bubble('in demo-tag' + cls, 'This is a sample, but your bot will answer the same way: in a second, even at night.', true); },
+      function(){ bubble('in demo-tag' + cls, 'Your bot will answer the same way: in a second, even at night.', true); },
       function(){
         var btns = [{t:'Try the bot as a customer', go:'demo', wide:true}, {t:'Prices', go:'price', half:true}, {t:'Request', go:'lead', half:true}];
         if(quick) btns.push({t:'Other', go:'niche-reset', wide:true});

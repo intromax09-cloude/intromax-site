@@ -1175,7 +1175,7 @@
       },
       function(){ bubble('out' + cls, n.q, true); },
       function(){ bubble('in' + cls, n.a, true); },
-      function(){ bubble('in demo-tag' + cls, 'Приклад умовний, але так само ваш бот відповість за секунду, навіть уночі.', true); },
+      function(){ bubble('in demo-tag' + cls, 'Так само ваш бот відповість за секунду, навіть уночі.', true); },
       function(){
         var btns = [{t:'Спробувати бота як клієнт', go:'demo', wide:true}, {t:'Ціни', go:'price', half:true}, {t:'Заявка', go:'lead', half:true}];
         if(quick) btns.push({t:'Інший', go:'niche-reset', wide:true});
