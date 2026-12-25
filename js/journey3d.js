@@ -72,10 +72,15 @@ const probe = document.createElement('div'); probe.style.cssText = 'position:fix
 document.body.appendChild(probe);
 const LAY = { W: 0, H: 0, vis: 0, box: [] };
 const offs = el => { let x = 0, y = 0, e = el; while (e && e !== stage) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
+let visW = 0, visMin = 0;
 function measure() {
   if (!stage) return;
   LAY.W = stage.clientWidth || innerWidth; LAY.H = stage.offsetHeight || innerHeight; LAY.vis = Math.min(probe.offsetHeight || innerHeight, LAY.H);
   if (JM !== 'j-on') LAY.vis = LAY.H;
+  else if (PH) { /* панелі вбудованого браузера ховаються й вертаються: дзвінок стоїть за найменшою видимою висотою і не стрибає */
+    if (LAY.W !== visW) { visW = LAY.W; visMin = LAY.vis; } else if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) visMin = Math.min(visMin, LAY.vis);
+    LAY.vis = visMin;
+  }
   const sk = $('j-skip'); LAY.skip = sk && sk.offsetParent ? offs(sk) : null;
   const hd = document.querySelector('header'); LAY.head = hd ? hd.offsetHeight : 73;
   const els = [[document.querySelector('#top .hero-text')], [document.querySelector('#j-t1 > div')], [document.querySelector('#j-t2 > div')], [$('j-card-in')]];
@@ -153,7 +158,8 @@ function place(t, f) {
     const o = 1 - sm3(0, .12, t); UI.tip.style.opacity = o.toFixed(3); UI.tip.style.visibility = o < .01 ? 'hidden' : 'visible';
     const tw = UI.tip.offsetWidth || 130, sk = LAY.skip;
     let x = f.ox + bx * f.s, y = Math.min(f.oy + (PH ? .36 : .42) * f.s, LAY.vis - (PH ? 40 : 34));
-    if (sk && x + tw / 2 > sk.x - 8 && y + 20 > sk.y - 8) { x = Math.max(8 + tw / 2, x - .34 * f.s - 8 - tw / 2); y = f.oy - 1.86 * f.s - 10; } // низький екран: підказка ліворуч від кнопки дзвінка, а не під «Пропустити»
+    if (PH && sk && y + 20 > sk.y - 8) x = Math.max(8 + tw / 2, Math.min(x, sk.x - 8 - tw / 2)); // телефон: лише вбік, бо вище — кнопки першого екрана
+    else if (sk && x + tw / 2 > sk.x - 8 && y + 20 > sk.y - 8) { x = Math.max(8 + tw / 2, x - .34 * f.s - 8 - tw / 2); y = f.oy - 1.86 * f.s - 10; } // низький екран: підказка ліворуч від кнопки дзвінка, а не під «Пропустити»
     UI.tip.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translateX(-50%)';
   }
   if (UI.ex) {
@@ -471,7 +477,7 @@ function loop(now) {
   else J.js += clamp((tgt - J.js) * (1 - Math.exp(-dt / 160)), -.08, .08);
   if (Math.abs(tgt - J.js) < 2e-4) J.js = tgt;
   if (J.js > DAWN_ON) J.up = true; else if (J.js < DAWN_OFF) J.up = false;
-  if (covered) J.u = J.up ? 1 : 0; else J.u = clamp(J.u + (J.up ? dt * (1 + 2.5 * sm3(2.9, 3.4, J.js)) : -dt * 1.8) / DAWN_MS, 0, 1); // хто гортає швидко, теж побачить ранок
+  if (covered) J.u = J.up ? 1 : 0; else J.u = clamp(J.u + (J.up ? dt * (1 + 2.5 * sm3(2.5, 3.1, J.js)) : -dt * 1.8) / DAWN_MS, 0, 1); // хто гортає швидко, теж побачить ранок
   J.t = J.u > 0 ? 2 + J.u : tOf(J.js); dbg.t = +J.t.toFixed(3);
   jText(J.js, J.t, sy > hubTop - (LAY.head || 73) - 34);
   if (UI.btn) { const off = covered || J.js > 3.5; if (UI.btn.hidden !== off) UI.btn.hidden = off; }
