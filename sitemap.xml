@@ -45,9 +45,15 @@
 <!-- BLOG -->
   <url>
     <loc>https://intromax.com.ua/statti/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/vidkliuchennia-svitla-i-zaiavky/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://intromax.com.ua/statti/onlain-zapys-chy-dzvinky/</loc>
