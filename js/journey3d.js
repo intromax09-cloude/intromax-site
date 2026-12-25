@@ -42,7 +42,7 @@ const SCREENS = 4;
 const TK = [[0, 0], [.1, 0], [.86, 1], [1.14, 1], [1.88, 2], [SCREENS, 2]];
 /* S2 -> S3 (ранок) — не від прокрутки, а анімація за часом після порога: де б не зупинились, видно або ніч, або ранок.
    Світає повільно й через синю годину, без стрибка з чорного в біле */
-const DAWN_ON = 2.28, DAWN_OFF = 2.2, DAWN_MS = 2500;
+const DAWN_ON = 2.28, DAWN_OFF = 2.2, DAWN_OUT = 1.5, DAWN_MS = 2500;
 const tOf = j => { if (j <= 0) return 0; for (let i = 1; i < TK.length; i++) if (j <= TK[i][0]) { const a = TK[i - 1], b = TK[i]; return a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0]); } return 3; };
 const duskOf = t => sm3(2, 2.5, t), dayOf = t => sm3(2.34, 2.92, t);
 
@@ -473,12 +473,15 @@ function loop(now) {
   const sy = scrollY, H = stageH, hubTop = SCREENS * H, tgt = clamp(sy / H, 0, SCREENS);
   const jumped = Math.abs(sy - perfSy) > 400; perfSy = sy;
   const covered = sy >= hubTop - 1; // хаб закрив вікно
-  if (covered || Math.abs(tgt - J.js) > 1.2) J.js = tgt; // стрибок якорем: без «прольоту» крізь стадії
+  /* телефон (рідна прокрутка) і ПК з Lenis уже плавні: власне наздоганяння після розвороту ще везло б сцену в старий бік */
+  if (PH || window.IMX_LENIS || covered || Math.abs(tgt - J.js) > 1.2) J.js = tgt; // 1.2 — стрибок якорем: без «прольоту» крізь стадії
   else J.js += clamp((tgt - J.js) * (1 - Math.exp(-dt / 160)), -.08, .08);
   if (Math.abs(tgt - J.js) < 2e-4) J.js = tgt;
   if (J.js > DAWN_ON) J.up = true; else if (J.js < DAWN_OFF) J.up = false;
   if (covered) J.u = J.up ? 1 : 0; else J.u = clamp(J.u + (J.up ? dt * (1 + 2.5 * sm3(2.5, 3.1, J.js)) : -dt * 1.8) / DAWN_MS, 0, 1); // хто гортає швидко, теж побачить ранок
-  J.t = J.u > 0 ? 2 + J.u : tOf(J.js); dbg.t = +J.t.toFixed(3);
+  /* назад ранок згортається разом із прокруткою (від DAWN_OFF до DAWN_OUT), а стадія лишається неперервною: інакше вона стрибала з 2 одразу в 1 і камера смикалась */
+  J.u = Math.min(J.u, clamp((J.js - DAWN_OUT) / (DAWN_OFF - DAWN_OUT), 0, 1));
+  J.t = tOf(J.js) + J.u; dbg.t = +J.t.toFixed(3);
   jText(J.js, J.t, sy > hubTop - (LAY.head || 73) - 34);
   if (UI.btn) { const off = covered || J.js > 3.5; if (UI.btn.hidden !== off) UI.btn.hidden = off; }
   if (R) R.frame(now, dt, J.t, covered, jumped);
