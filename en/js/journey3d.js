@@ -482,14 +482,16 @@ function relayout() {
   measure(); sizeMsgs(); stageH = stage.offsetHeight || innerHeight; UI.cache = ''; dirtyLay = true;
   if (relayoutGL) relayoutGL();
 }
-/* змінилась лише висота вікна (клавіатура чату, панель браузера): подорож міряється у lvh, тому тримаємо хаб на місці */
-const hubEl = $('hub'), KEEP = { w: innerWidth, top: 0, y: 0 };
+/* змінилась лише висота вікна (клавіатура чату, панель браузера): подорож міряється у lvh, тому тримаємо хаб на місці.
+   Порівнюємо тільки місце хабу в документі: воно не залежить від прокрутки. Не порівнювати з запам'ятованим scrollY — resize
+   приходить раніше за scroll, і під час інерції сторінку відкидало назад (телефон дьоргався) */
+const hubEl = $('hub'), KEEP = { w: innerWidth, top: 0 };
 const hubTop = () => hubEl ? hubEl.getBoundingClientRect().top + scrollY : 0;
 function keepHub() {
   if (!hubEl) return;
-  const was = KEEP.top - KEEP.y, same = innerWidth === KEEP.w, inHub = KEEP.top > 0 && KEEP.y >= KEEP.top - 1, d = hubEl.getBoundingClientRect().top - was;
-  if (same && inHub && Math.abs(d) > 2) scrollBy({ top: d, behavior: 'instant' });
-  KEEP.w = innerWidth; KEEP.top = hubTop(); KEEP.y = scrollY;
+  const top = hubTop(), d = top - KEEP.top;
+  if (innerWidth === KEEP.w && KEEP.top > 0 && Math.abs(d) > 2 && scrollY >= KEEP.top - 1) scrollBy({ top: d, behavior: 'instant' });
+  KEEP.w = innerWidth; KEEP.top = top;
 }
 const onResize = () => { if (rzP) return; rzP = true; requestAnimationFrame(() => { rzP = false; relayout(); }); };
 
@@ -498,9 +500,8 @@ async function boot() {
   if (JM === 'j-m') { if (canvas) canvas.remove(); if (POST.el) POST.el.remove(); dbg.mode = 'none-phone'; return; }
   if (JM === 'j-svg' || JM === 'j-rm') { if (canvas) canvas.remove(); stillBoot(JM === 'j-rm' ? 'rm-static' : 'svg'); return; }
   relayout();
-  KEEP.top = hubTop(); KEEP.y = scrollY;
+  KEEP.top = hubTop();
   addEventListener('resize', () => { keepHub(); onResize(); });
-  addEventListener('scroll', () => { if (innerWidth === KEEP.w) KEEP.y = scrollY; }, { passive: true });
   if (window.ResizeObserver) { const ro = new ResizeObserver(onResize); [stage, document.querySelector('#top .hero-text'), document.querySelector('#j-t1 > div'), document.querySelector('#j-t2 > div'), $('j-card-in')].forEach(e => e && ro.observe(e)); }
   if (UI.btn) UI.btn.addEventListener('click', ring);
   if (LITE && !CAP) { if (canvas) canvas.remove(); liteBoot(); return; }
