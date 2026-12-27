@@ -45,9 +45,15 @@
 <!-- BLOG -->
   <url>
     <loc>https://intromax.com.ua/statti/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/chomu-kliient-ne-povertaietsia/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://intromax.com.ua/statti/suma-prodazhiv-2027/</loc>
