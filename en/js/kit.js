@@ -32,7 +32,7 @@
       d:'An app inside Telegram: booking, a catalogue with a cart and payment, a customer account with bonuses, an owner panel.',
       ico:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 5h3M9.5 13l5-2.2-2.2 5-0.6-2.2z"/>'},
     {k:'support', n:'Support of an existing solution', direct:true, price:'$10–50 / mo', term:'monthly, optional',
-      d:'Edits to scripts and texts, keeping an eye on platform updates and a reply from us within a day.',
+      d:'Edits to scripts and texts, keeping an eye on platform updates and a reply from us within 4 hours.',
       ico:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'}
   ];
   /* lo/hi — ціни запуску, flo/fhi — звичайні. Після завершення акції конструктор рахує за звичайними */

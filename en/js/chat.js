@@ -132,7 +132,7 @@
     pack: function(){ return [[
       '“Basic” package: a one-page website with an admin panel, requests sent to your Telegram, and time-slot booking with the confirmation sent to the client in Telegram. ' + pack('base') + ', launch within a week.',
       '“Comfort” package: an extended website with online booking, a Telegram booking bot with confirmation, a request panel, an admin panel and simple automation. ' + pack('comfort') + ', launch in 1–2 weeks.',
-      '“Full” package: everything in “Comfort”, a website or store, an AI agent, automation and the first month of support (monitoring and a reply within a day). ' + pack('full') + ' + $40/month for the agent, launch in 2–3 weeks.'
+      '“Full” package: everything in “Comfort”, a website or store, an AI agent, automation and the first month of support (monitoring and a reply within 4 hours). ' + pack('full') + ' + $40/month for the agent, launch in 2–3 weeks.'
     ], [
       {t:'✍️ Order a package', go:'lead', topic:'Service package'},
       {t:'🧮 Build my own set', go:'calc'},
@@ -212,9 +212,9 @@
     f_ban: function(){ return [['Accounts get blocked for mass messaging strangers. The bot only replies to people who messaged you first and runs through the official Meta connection. That is an allowed use.'], [MORE_FAQ, LEAD, BACK]]; },
     f_miss: function(){ return [['It does not make answers up. Questions outside the flow go to you, and after the “call a human” button the bot goes quiet in that chat. You can test it right here: type something unusual or press “🙋 Call a human”.'], [{t:'🙋 Call a human', go:'human'}, MORE_FAQ, BACK]]; },
     f_demo: function(){ return [['Yes. After your request we build a demo for your task: a bot with your services and prices, a page mockup or an automation diagram. You get a link and try it yourself. It is free and non-binding.'], [{t:'👆 Try the bot as a customer', go:'demo', wide:true}, LEAD, BACK]]; },
-    f_pay: function(){ return [['Payment after the result: you pay once you have seen a working result. You can pay by bank card or in cryptocurrency. We give the exact price within a day of your request and fix it before work starts.'], [MORE_FAQ, LEAD, BACK]]; },
+    f_pay: function(){ return [['Payment after the result: you pay once you have seen a working result. You can pay by bank card or in cryptocurrency. We give the exact price within 4 hours of your request and fix it before work starts.'], [MORE_FAQ, LEAD, BACK]]; },
     f_time: function(){ return [['Basic bot — 2–3 days. Landing page — up to a week. AI agent or extended website — 1–2 weeks. Telegram Mini App — 2–3 weeks. Automation flow — from one day if we already have access.'], [MORE_FAQ, LEAD, BACK]]; },
-    f_support: function(){ return [['Support is optional: the bot and the website work without it. It covers edits to flows and texts, watching platform updates and a reply from us within a day. For the first month after the project is delivered, edits are free without a subscription. It costs $10–50 a month.'], [MORE_FAQ, LEAD, BACK]]; }
+    f_support: function(){ return [['Support is optional: the bot and the website work without it. It covers edits to flows and texts, watching platform updates and a reply from us within 4 hours. For the first month after the project is delivered, edits are free without a subscription. It costs $10–50 a month.'], [MORE_FAQ, LEAD, BACK]]; }
   };
 
   /* ---------- стан ---------- */
@@ -905,7 +905,7 @@
           st.brief = 'full';
           store.set('imxLead', '1');
           bubble('in', (wasCall ? 'Call booked ✅ ' + wasCall + ' Kyiv time. We will message you before the call to confirm.'
-            : 'Request sent ✅ We will reply within a day with a price, a timeline and a demo for your niche.') +
+            : 'Request sent ✅ We will reply within 4 hours. Then: a price, a timeline and a demo for your niche.') +
             (night() ? fmt('\nIt is {hm} in Kyiv now, so we will write in the morning. The bot, as you can see, works at night too.', kyiv()) : ''));
           if(wasCall && r.code && r.bot){
             /* нагадування клієнту: він сам вмикає його кнопкою Start у нашому Telegram-боті */

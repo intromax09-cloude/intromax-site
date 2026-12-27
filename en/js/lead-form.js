@@ -256,7 +256,7 @@
     html +=
         '<button type="submit" class="btn btn-primary lead-submit" id="lead-submit">Send the request →</button>' +
         '<div id="lead-status" role="status" aria-live="polite"></div>' +
-        '<p class="lead-when">We reply within a day</p>' +
+        '<p class="lead-when">We reply within 4 hours</p>' +
         '<p class="lead-legal">By sending the form you agree to the <a href="/en/privacy" target="_blank" rel="noopener">privacy policy</a>.</p>' +
       '</form>';
     pane.innerHTML = html;

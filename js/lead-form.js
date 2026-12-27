@@ -256,7 +256,7 @@
     html +=
         '<button type="submit" class="btn btn-primary lead-submit" id="lead-submit">Надіслати заявку →</button>' +
         '<div id="lead-status" role="status" aria-live="polite"></div>' +
-        '<p class="lead-when">Відповімо протягом доби</p>' +
+        '<p class="lead-when">Відповімо протягом 4 годин</p>' +
         '<p class="lead-legal">Надсилаючи форму, ви погоджуєтесь із <a href="/privacy" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>' +
       '</form>';
     pane.innerHTML = html;
