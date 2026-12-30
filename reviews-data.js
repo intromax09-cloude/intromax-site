@@ -1,4 +1,4 @@
-/* Відгуки замовників із Freelancehunt (знято 29.11.2026 зі сторінки freelancehunt.com/my/reviews).
+/* Відгуки замовників із Freelancehunt (знято 29.11.2026, доповнено 30.12.2026 зі сторінки freelancehunt.com/my/reviews).
    text — {uk, ru, en}: український оригінал дослівний (за рішенням 25.11.2026 з нього прибрано лише імʼя виконавця),
    ru та en — переклади, їх показують мовні версії сторінки. Прізвища скорочені.
    Спільний файл для головної (uk/en/ru) і /lab/site/. Нові відгуки з форми сайту сюди не пишуться:
@@ -8,6 +8,85 @@
    task (завдання), done (що зроблено), tech (технічні рішення), result. Лише перевірені факти про роботу
    на дату відгуку; назв проєктів, адрес, імен, сум і схем захисту обʼєктів тут немає. */
 window.IMX_REVIEWS = [
+  {
+    name: 'Микола М.',
+    source: 'freelancehunt',
+    service: {
+      uk: 'Диспетчеризація теплового пункту',
+      en: 'Heating substation monitoring',
+      ru: 'Диспетчеризация теплового пункта'
+    },
+    rating: 5,
+    date: '2026-12-23',
+    text: {
+      uk: 'Гарний фахівець, знає свою справу, рекомендую.',
+      ru: 'Хороший специалист, знает своё дело, рекомендую.',
+      en: 'A good specialist who knows his job, I recommend him.'
+    }
+  },
+  {
+    name: 'Сергій П.',
+    source: 'freelancehunt',
+    service: {
+      uk: 'Бот автоматичної купівлі товарів',
+      en: 'Automatic purchasing bot',
+      ru: 'Бот автоматической покупки товаров'
+    },
+    rating: 5,
+    date: '2026-12-19',
+    text: {
+      uk: 'Все чудово, замовлення виконане вчасно, все доступно та зрозуміло. Рекомендую до співпраці.',
+      ru: 'Всё отлично, заказ выполнен вовремя, всё доступно и понятно. Рекомендую к сотрудничеству.',
+      en: 'Everything was great, the order was completed on time, everything is accessible and clear. I recommend working with them.'
+    },
+    details: {
+      uk: {
+        task: 'Автоматично купувати нові товари потрібної категорії в інтернет-магазині: там виграє той, хто перший оформив і оплатив замовлення.',
+        done: [
+          'Скрипт раз на 20 секунд перевіряє свіжі надходження й відбирає товари за правилами замовника.',
+          'Сам оформлює замовлення з доставкою у відділення Нової пошти: оплата карткою або накладним платежем.',
+          'У Telegram одразу приходять номер замовлення та посилання на оплату.',
+          'Запуск трьома файлами: налаштування, перевірка без замовлення та старт. До них інструкція українською.'
+        ],
+        tech: [
+          'Node.js без сторонніх бібліотек, потрібна програма вже лежить в архіві: окремо нічого встановлювати не треба.',
+          'Режим перевірки проходить усі кроки без справжнього замовлення.',
+          '72 автотести на імітації магазину.'
+        ],
+        result: 'Замовник установив скрипт, прийняв роботу й залишив відгук. Здали за три дні.'
+      },
+      en: {
+        task: 'Automatically buy new items of a required category in an online store, where whoever places and pays the order first gets the item.',
+        done: [
+          'The script checks new arrivals every 20 seconds and picks items by the client’s rules.',
+          'It places the order itself with delivery to a Nova Poshta branch, paid by card or cash on delivery.',
+          'The order number and a payment link arrive in Telegram right away.',
+          'Three launch files: setup, a check with no order, and start. With instructions in Ukrainian.'
+        ],
+        tech: [
+          'Node.js with no third-party libraries, and the runtime is already in the archive: nothing else to install.',
+          'A check mode walks through every step without placing a real order.',
+          '72 automated tests against an imitation of the store.'
+        ],
+        result: 'The client installed the script, accepted the work and left a review. Delivered in three days.'
+      },
+      ru: {
+        task: 'Автоматически покупать новые товары нужной категории в интернет-магазине: там выигрывает тот, кто первым оформил и оплатил заказ.',
+        done: [
+          'Скрипт раз в 20 секунд проверяет свежие поступления и отбирает товары по правилам заказчика.',
+          'Сам оформляет заказ с доставкой в отделение Новой почты: оплата картой или наложенным платежом.',
+          'В Telegram сразу приходят номер заказа и ссылка на оплату.',
+          'Запуск тремя файлами: настройка, проверка без заказа и старт. К ним инструкция на украинском.'
+        ],
+        tech: [
+          'Node.js без сторонних библиотек, нужная программа уже лежит в архиве: отдельно ничего устанавливать не надо.',
+          'Режим проверки проходит все шаги без настоящего заказа.',
+          '72 автотеста на имитации магазина.'
+        ],
+        result: 'Заказчик установил скрипт, принял работу и оставил отзыв. Сдали за три дня.'
+      }
+    }
+  },
   {
     name: 'Микола М.',
     source: 'freelancehunt',
