@@ -45,9 +45,15 @@
 <!-- BLOG -->
   <url>
     <loc>https://intromax.com.ua/statti/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/porozhnie-vikontse/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://intromax.com.ua/statti/chy-vidriznyt-mahazyn-vid-kopii/</loc>
