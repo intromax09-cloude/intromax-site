@@ -162,7 +162,7 @@
       BACK
     ]]; },
     price: function(){ return [[
-      (window.IMX_PROMO ? 'Launch prices, valid until 31 December:' : 'Prices:') +
+      (window.IMX_PROMO ? 'Launch prices:' : 'Prices:') +
       '\nDirect bot: ' + svc('ig-bot') +
       '\nTelegram bot: ' + svc('tg-bot') +
       '\nAI agent: ' + svc('ai-agent') +
@@ -436,8 +436,8 @@
   function priceNote(r){
     if(r.pack) return r.how === 'part' ? fmt(' Cheaper as the “{pack}” package: it has these services and more.', r)
       : r.how === 'plus' ? fmt(' This is the “{pack}” package plus the other services at a discount.', r)
-      : fmt(window.IMX_PROMO ? ' This is the “{pack}” package price until 31 December.' : ' This is the “{pack}” package price.', r);
-    if(window.IMX_PROMO) return fmt(' Regular price from {wasLo}; the launch price is valid until 31 December.', sums(r));
+      : fmt(window.IMX_PROMO ? ' This is the “{pack}” package price.' : ' This is the “{pack}” package price.', r);
+    if(window.IMX_PROMO) return fmt(' Regular price from {wasLo}.', sums(r));
     return r.pct ? fmt(' Separately it would be from {wasLo}, you save up to {pct}%.', sums(r)) : '';
   }
   function calcStart(pre){

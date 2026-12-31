@@ -126,7 +126,7 @@
     if(!r.pack) return '';
     if(r.how === 'part') return 'cheaper as the “' + r.pack + '” package: it has these services and more';
     if(r.how === 'plus') return 'the “' + r.pack + '” package plus the other services at a discount';
-    return PROMO ? 'price of the “' + r.pack + '” package until 31 December' : 'price of the “' + r.pack + '»';
+    return PROMO ? 'price of the “' + r.pack + '” package' : 'price of the “' + r.pack + '»';
   }
 
   function renderSum(){
@@ -151,7 +151,7 @@
     elTotal.textContent = 'from ' + showPrice(r.lo);
     if(PROMO){
       elWas.innerHTML = 'regular price <s>from ' + showPrice(r.wasLo) + '</s> · launch in ' + r.term;
-      elSave.textContent = r.note || packText(r) || (r.pct ? 'launch price and another −' + r.pct + '% for the set' : 'launch price until 31 December');
+      elSave.textContent = r.note || packText(r) || (r.pct ? 'launch price and another −' + r.pct + '% for the set' : 'launch price');
       elSave.hidden = false;
     } else if(r.pack || r.hint){
       elWas.textContent = 'launch in ' + r.term;

@@ -126,7 +126,7 @@
     if(!r.pack) return '';
     if(r.how === 'part') return 'дешевше пакетом «' + r.pack + '»: у ньому є ці послуги й інші';
     if(r.how === 'plus') return 'пакет «' + r.pack + '» і решта послуг зі знижкою';
-    return PROMO ? 'ціна пакета «' + r.pack + '» до 31 грудня' : 'ціна пакета «' + r.pack + '»';
+    return PROMO ? 'ціна пакета «' + r.pack + '»' : 'ціна пакета «' + r.pack + '»';
   }
 
   function renderSum(){
@@ -151,7 +151,7 @@
     elTotal.textContent = 'від ' + showPrice(r.lo);
     if(PROMO){
       elWas.innerHTML = 'звичайна ціна <s>від ' + showPrice(r.wasLo) + '</s> · запуск ' + r.term;
-      elSave.textContent = r.note || packText(r) || (r.pct ? 'ціна запуску та ще −' + r.pct + '% за комплект' : 'ціна запуску до 31 грудня');
+      elSave.textContent = r.note || packText(r) || (r.pct ? 'ціна запуску та ще −' + r.pct + '% за комплект' : 'ціна запуску');
       elSave.hidden = false;
     } else if(r.pack || r.hint){
       elWas.textContent = 'запуск ' + r.term;

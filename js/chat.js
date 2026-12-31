@@ -162,7 +162,7 @@
       BACK
     ]]; },
     price: function(){ return [[
-      (window.IMX_PROMO ? 'Ціни запуску, діють до 31 грудня:' : 'Ціни:') +
+      (window.IMX_PROMO ? 'Ціни запуску:' : 'Ціни:') +
       '\nБот у Direct: ' + svc('ig-bot') +
       '\nTelegram-бот: ' + svc('tg-bot') +
       '\nAI-агент: ' + svc('ai-agent') +
@@ -436,8 +436,8 @@
   function priceNote(r){
     if(r.pack) return r.how === 'part' ? fmt(' Дешевше пакетом «{pack}»: у ньому є ці послуги й інші.', r)
       : r.how === 'plus' ? fmt(' Це пакет «{pack}» і решта послуг зі знижкою.', r)
-      : fmt(window.IMX_PROMO ? ' Це ціна пакета «{pack}» до 31 грудня.' : ' Це ціна пакета «{pack}».', r);
-    if(window.IMX_PROMO) return fmt(' Звичайна ціна від {wasLo}, ціна запуску діє до 31 грудня.', sums(r));
+      : fmt(window.IMX_PROMO ? ' Це ціна пакета «{pack}».' : ' Це ціна пакета «{pack}».', r);
+    if(window.IMX_PROMO) return fmt(' Звичайна ціна від {wasLo}.', sums(r));
     return r.pct ? fmt(' Окремо вийшло б від {wasLo}, економія до {pct}%.', sums(r)) : '';
   }
   function calcStart(pre){

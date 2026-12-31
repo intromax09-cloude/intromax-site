@@ -2407,7 +2407,7 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
   /* решта скриптів сторінки (js/*.js) — після надрукованого слова, без заставки — одразу; порядок виконання = порядок списку (async=false).
      Чекаємо саме DOMContentLoaded, а не readyState: до цієї події ще не виконались defer-скрипт IMX3D і модуль.
      Після правки будь-якого файлу js/ змінити V тут і ?v= у тегах studio3d / journey3d */
-  var V = '202612271200';
+  var V = '202612312330';
   var LAZY = ['money', '/reviews-data.js?v=2026123001', 'reviews', 'nav', 'lead-form', 'cases', 'niche', 'chat', 'process', 'promo', 'kit', 'hub', 'card-dots', 'dot-glow', 'try-bot', 'ui-extras', 'signal', 'motion'];
   var domDone = false, lazyWanted = false, lazySent = false, lazyFailed = false;
   /* файл не дійшов двічі (22.12.2026): відкрити всі вкладки, як без JS, і дати шлях до заявки — Telegram */
@@ -2687,7 +2687,7 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
       <p class="lead">Біля кожної послуги її ціна, строк запуску й абонплата. Усе в одному місці, без окремої таблиці цін. Точну цифру називаємо протягом 4 годин після заявки, і після старту роботи вона не змінюється.</p>
     </div>
 
-    <p class="promo-note" data-promo>Ціни запуску діють до 31 грудня 2026. Далі повертаються звичайні, вони закреслені поруч.</p>
+    <p class="promo-note" data-promo>Зараз діють ціни запуску. Звичайні ціни, вони закреслені поруч.</p>
     <div class="svc-grid">
       <div class="svc-set">
       <p>Боти</p>
@@ -2881,7 +2881,7 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
 
     <div class="packs">
       <div class="pack bloom">
-        <span class="save" data-full="сайт і панель разом">ціна запуску до 31 грудня</span>
+        <span class="save" data-full="сайт і панель разом">ціна запуску</span>
         <h3>Пакет «Базовий»</h3>
         <p>Сайт, який ви змінюєте самі. Заявки з нього приходять вам у Telegram.</p>
         <div class="rows">
@@ -2900,7 +2900,7 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
       </div>
 
       <div class="pack bloom">
-        <span class="save" data-full="вигідніше, ніж окремо">ціна запуску до 31 грудня</span>
+        <span class="save" data-full="вигідніше, ніж окремо">ціна запуску</span>
         <h3>Пакет «Зручний»</h3>
         <p>Клієнт записується на сайті сам, а всі заявки зібрані в одному місці.</p>
         <div class="rows">
@@ -2920,7 +2920,7 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
       </div>
 
       <div class="pack bloom">
-        <span class="save" data-full="вигідніше, ніж окремо">ціна запуску до 31 грудня</span>
+        <span class="save" data-full="вигідніше, ніж окремо">ціна запуску</span>
         <h3>Пакет «Повний»</h3>
         <p>Відповіді клієнтам удень і вночі та менше ручної роботи.</p>
         <div class="rows">
@@ -3016,7 +3016,7 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
         </div>
         <div class="kit-save" id="kit-save" hidden></div>
         <button type="button" class="btn btn-primary" id="kit-go" disabled>Отримати точну ціну</button>
-        <p class="kit-fine" data-promo>До 31 грудня діють ціни запуску. За дві й більше послуг додаємо ще 10% знижки.</p>
+        <p class="kit-fine" data-promo>Зараз діють ціни запуску. За дві й більше послуг додаємо ще 10% знижки.</p>
         <p class="kit-fine" data-after hidden>Знижка зростає з кожною послугою: до 15% за дві, до 20% за три, до 25% за чотири, до 30% за пʼять.</p>
         <p class="kit-fine">Розрахунок орієнтовний. Точну цифру називаємо до початку роботи, і далі вона не змінюється.</p>
         <button type="button" class="kit-unsure" data-lead="unsure">Не знаєте, що обрати? Опишіть завдання словами</button>
@@ -3807,17 +3807,17 @@ if(/(^| )j-on( |$)/.test(document.documentElement.className)&&!/ j-ph/.test(docu
   "areaServed":{"@type":"Country","name":"UA"},
   "sameAs":["https://www.instagram.com/intromax.tech/","https://t.me/Intromax_tech"],
   "makesOffer":[
-    {"@type":"Offer","name":"Бот у Instagram Direct","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"Telegram-бот","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"AI-агент","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":8100,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"Telegram Mini App","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":8100,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"Сайт-візитка","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"Розширений сайт або магазин","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":6300,"validThrough":"2026-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Бот у Instagram Direct","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Telegram-бот","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"AI-агент","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":8100,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Telegram Mini App","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":8100,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Сайт-візитка","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Розширений сайт або магазин","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":6300,"validThrough":"2027-12-31T23:59:59+02:00"}},
     {"@type":"Offer","name":"Аудит Instagram і сайту","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":300}},
-    {"@type":"Offer","name":"Пакет «Базовий»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3000,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"Пакет «Зручний»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":5900,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"Пакет «Повний»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":10900,"validThrough":"2026-12-31T23:59:59+02:00"}},
-    {"@type":"Offer","name":"Автоматизація процесів на n8n","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2026-12-31T23:59:59+02:00"}}
+    {"@type":"Offer","name":"Пакет «Базовий»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3000,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Пакет «Зручний»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":5900,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Пакет «Повний»","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":10900,"validThrough":"2027-12-31T23:59:59+02:00"}},
+    {"@type":"Offer","name":"Автоматизація процесів на n8n","priceSpecification":{"@type":"PriceSpecification","priceCurrency":"UAH","minPrice":3100,"validThrough":"2027-12-31T23:59:59+02:00"}}
   ]
 }
 </script>
