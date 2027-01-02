@@ -45,9 +45,15 @@
 <!-- BLOG -->
   <url>
     <loc>https://intromax.com.ua/statti/</loc>
-    <lastmod>2027-01-01</lastmod>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://intromax.com.ua/statti/tykhyi-tyzhden-u-sichni/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://intromax.com.ua/statti/pershoho-sichnia-vy-pratsiuiete/</loc>
